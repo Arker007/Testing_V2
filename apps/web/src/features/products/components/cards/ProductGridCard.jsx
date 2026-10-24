@@ -1,5 +1,5 @@
 import React from "react";
-import { ProductCard } from "@/shared/ui";
+import ProductCard from "./ProductCard";
 
 function ProductGridCard(props) {
   return <ProductCard variant="grid" {...props} />;

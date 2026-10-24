@@ -96,37 +96,6 @@ const extractProductSpec = (product) => {
   return null;
 };
 
-// Automatically classify industrial attribute micro-badges
-const getItemBadge = (name = "") => {
-  const n = name.toLowerCase();
-  if (n.includes("racking") || n.includes("rackable")) return "RACKING";
-  if (n.includes("reversible")) return "REVERSIBLE";
-  if (n.includes("euro standard") || n.includes("ispm-15") || n.includes("export"))
-    return "EXPORT GRADE";
-  if (n.includes("2-way") || n.includes("2way")) return "2-WAY";
-  if (n.includes("steel-reinforced")) return "STEEL CORE";
-  if (n.includes("cleanroom") || n.includes("hygiene") || n.includes("food"))
-    return "FOOD GRADE";
-  if (n.includes("cold storage") || n.includes("-30°c")) return "COLD STORAGE";
-  if (n.includes("chemical") || n.includes("acid")) return "CHEMICAL SAFE";
-  if (n.includes("tongue") || n.includes("groove")) return "INTERLOCK";
-  if (n.includes("lumber") || n.includes("profile") || n.includes("plank"))
-    return "RECYCLED LUMBER";
-  if (n.includes("post")) return "POST";
-  if (n.includes("decking")) return "DECKING";
-  if (n.includes("cast iron") || n.includes("heritage")) return "HERITAGE";
-  if (n.includes("memorial")) return "MEMORIAL";
-  if (n.includes("accessible") || n.includes("ada") || n.includes("wheelchair"))
-    return "ADA COMPLIANT";
-  if (n.includes("tree")) return "TREE SURROUND";
-  if (n.includes("picnic")) return "PICNIC";
-  if (n.includes("courtyard") || n.includes("plaza")) return "COURTYARD";
-  if (n.includes("heavy-duty") || n.includes("heavy duty") || n.includes("4x4") || n.includes("6x6"))
-    return "HEAVY DUTY";
-  if (n.includes("custom") || n.includes("skid") || n.includes("bespoke"))
-    return "CUSTOM";
-  return "HEAVY DUTY";
-};
 
 // Helper to test if a product belongs to a category definition
 const isProductMatchingCategory = (p, cat) => {
@@ -406,23 +375,9 @@ export default function MegaMenu({
       : [];
 
     return matched.slice(0, 6).map((p) => {
-      let badge = null;
-      if (p.badge) {
-        const b = String(p.badge).trim().toUpperCase();
-        badge = b === "CUSTOMIZABLE" ? "CUSTOM" : b;
-      } else if (p.customizable || p.is_customizable) {
-        badge = "CUSTOM";
-      } else if (p.type && String(p.type).toUpperCase() !== "STANDARD") {
-        const t = String(p.type).trim().toUpperCase();
-        badge = t === "CUSTOMIZABLE" ? "CUSTOM" : t;
-      } else {
-        badge = getItemBadge(p.name);
-      }
-
       return {
         id: p.id,
         name: p.name,
-        badge,
         spec: extractProductSpec(p) || p.dimensions || "Industrial Specification",
         targetUrl: `/products/${p.id}`,
         image: resolveProductImage(p),
@@ -693,12 +648,7 @@ export default function MegaMenu({
                                           </span>
                                         )}
                                       </div>
-                                      <div className="flex items-center gap-3 shrink-0">
-                                        {product.badge && (
-                                          <span className="bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)] text-[10px] font-bold px-2 py-0.5 rounded tracking-wider uppercase border border-[var(--border-subtle)]">
-                                            {product.badge}
-                                          </span>
-                                        )}
+                                      <div className="flex items-center shrink-0">
                                         <Icon
                                           icon="hugeicons:arrow-right-01"
                                           className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--text-brand)] group-hover:translate-x-0.5 transition-all"

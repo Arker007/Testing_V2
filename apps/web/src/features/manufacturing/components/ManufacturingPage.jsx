@@ -27,12 +27,12 @@ export default function ManufacturingPage() {
         ]}
         bgImage={mfgHeroBg}
         bgOpacity="opacity-60"
-        tag={c("mfg_hero_tag", "High-Precision Polymer Processing")}
+        tag={c("mfg_hero_tag", "Direct Factory Manufacturing")}
         tagIcon="hugeicons:settings-01"
-        title={c("mfg_hero_title", "High-Pressure Polymer Extrusion & Quality Control")}
+        title={c("mfg_hero_title", "How We Turn Recycled Plastic Into High-Strength Products")}
         description={c(
           "mfg_hero_sub",
-          "Our Gujarat-based manufacturing facility utilizes advanced automated polymer sorting, decontamination, and high-pressure extrusion to convert waste into durable structural profiles."
+          "At our Gujarat manufacturing facility, we clean, melt, and mold recycled plastic into solid, heavy-duty pallets and lumber that outperform wood in every environment."
         )}
       />
 
@@ -48,12 +48,12 @@ export default function ManufacturingPage() {
           <div className="text-center mb-12">
             <div className="mb-4">
               <Badge variant="eyebrow" size="lg" icon="hugeicons:star">
-                Quality Standards
+                Quality & Testing
               </Badge>
             </div>
-            <h2 className="text-3xl font-black text-[var(--text-primary)] tracking-tight">Precision & Performance Engineering</h2>
+            <h2 className="text-3xl font-black text-[var(--text-primary)] tracking-tight">Built Strong, Tested for Everyday Reliability</h2>
             <p className="text-[var(--text-secondary)] text-sm max-w-lg mx-auto mt-2">
-              Every batch of recycled polymer undergoes rigorous testing to guarantee maximum structural integrity, chemical resistance, and load-bearing performance.
+              Every production batch is tested for maximum weight capacity, weather durability, and smooth finish before leaving our facility.
             </p>
           </div>
 
@@ -70,11 +70,11 @@ export default function ManufacturingPage() {
                 <div className="feature-icon-wrapper">
                   <Icon icon="hugeicons:cpu" className="w-6 h-6" />
                 </div>
-                <span className="feature-tag">Automated QA</span>
+                <span className="feature-tag">High Precision</span>
               </div>
-              <h3>Advanced Automation</h3>
+              <h3>Consistent Solid Core</h3>
               <p>
-                Computer-controlled thermal profiles and raw material blending ensure uniform structural density across all profiles, eliminating inner cavities or weaknesses.
+                Advanced molding ensures solid, bubble-free plastic profiles and pallets with uniform density that won't crack or warp under heavy loads.
               </p>
             </div>
 
@@ -90,11 +90,11 @@ export default function ManufacturingPage() {
                 <div className="feature-icon-wrapper">
                   <Icon icon="hugeicons:award-01" className="w-6 h-6" />
                 </div>
-                <span className="feature-tag">ISO 9001:2015</span>
+                <span className="feature-tag">Quality Tested</span>
               </div>
-              <h3>Quality & GST Compliance Check</h3>
+              <h3>Rigorous Load Testing</h3>
               <p>
-                Standardized testing protocols verify flexural strength, tensile tolerance, UV stability, and stress-crack resistance under extreme industrial applications.
+                Every batch is verified for drop resistance, load limits, and all-weather outdoor performance under extreme monsoon rain and hot sun.
               </p>
             </div>
 
@@ -110,11 +110,11 @@ export default function ManufacturingPage() {
                 <div className="feature-icon-wrapper">
                   <Icon icon="hugeicons:shield-check" className="w-6 h-6" />
                 </div>
-                <span className="feature-tag">RoHS Compliant</span>
+                <span className="feature-tag">Non-Toxic</span>
               </div>
-              <h3>Zero Chemical Toxins</h3>
+              <h3>100% Chemical & Toxin Free</h3>
               <p>
-                Unlike pressure-treated timber, our physical extrusion process requires no harmful chemical impregnations, rendering products perfectly safe for agricultural use.
+                Unlike chemically-treated timber that leaches toxins into soil, our recycled plastic contains no harmful chemicals and is safe for gardens, farms, and food handling.
               </p>
             </div>
           </div>
@@ -124,15 +124,15 @@ export default function ManufacturingPage() {
       {/* Bottom CTA Banner */}
       <section className="container pt-8 pb-12 cta-section">
         <CtaCard
-          badge="Industrial Manufacturing Facility"
+          badge="Direct Factory Supply"
           badgeVariant="brand"
           badgeIcon="hugeicons:building-05"
-          title="Schedule a Facility Inspection or Request Batch Specs"
-          subtitle="Connect with our Ankleshwar plant engineers for detailed polymer test reports, custom extrusion capabilities, or factory audits."
+          title="Have Questions or Need a Custom Quote?"
+          subtitle="Speak directly with our factory team in Ankleshwar for custom dimensions, sample pieces, or bulk orders."
         >
           <QuoteButton
             to="/contact?source=manufacturing"
-            text="Request Facility Tour"
+            text="Get Direct Factory Quote"
             className="shadow-sm"
           />
           <a
@@ -140,7 +140,7 @@ export default function ManufacturingPage() {
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[var(--radius-btn,6px)] border border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)] hover:bg-[var(--bg-surface-tertiary)] hover:border-[var(--border-default)] text-[var(--text-primary)] text-sm font-bold transition-all shadow-2xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           >
             <Icon icon="hugeicons:call" className="w-4 h-4 text-[var(--brand-primary,#059669)] shrink-0" />
-            <span>Call Plant Engineers</span>
+            <span>Call Factory Direct</span>
           </a>
         </CtaCard>
       </section>

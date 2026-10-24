@@ -29,41 +29,41 @@ export default function FeaturesSection() {
 
   const featureCards = [
     {
-      category: c("why_us_f1_category", "Quality Assurance"),
-      title: c("why_us_f1_title", "Quality Assurance"),
+      category: c("why_us_f1_category", "Strength & Durability"),
+      title: c("why_us_f1_title", "Lab-Tested Strength"),
       desc: c(
         "why_us_f1_desc",
-        "Rigorous testing ensures superior structural performance, dimensional stability, and weather durability."
+        "Engineered for heavy loads, high impact, and all-weather resistance without cracking, bending, or weakening."
       ),
       href: "/products",
       icon: <Icon icon="hugeicons:shield-check" className="w-6 h-6" />,
     },
     {
-      category: c("why_us_f2_category", "Custom Manufacturing"),
-      title: c("why_us_f2_title", "Custom Profiles"),
+      category: c("why_us_f2_category", "Custom Orders"),
+      title: c("why_us_f2_title", "Custom Sizes & Colors"),
       desc: c(
         "why_us_f2_desc",
-        "Tailored recycled polymer profiles, reinforced designs, and custom textures to meet your application needs."
+        "Manufactured to your exact lengths, dimensions, and project requirements for pallets, benches, or outdoor building."
       ),
       href: "/products",
       icon: <Icon icon="hugeicons:layers-01" className="w-6 h-6" />,
     },
     {
-      category: c("why_us_f3_category", "Sustainable Materials"),
-      title: c("why_us_f3_title", "Recycled Material"),
+      category: c("why_us_f3_category", "100% Recycled"),
+      title: c("why_us_f3_title", "Eco-Friendly & Safe"),
       desc: c(
         "why_us_f3_desc",
-        "100% recycled HDPE material diverting landfill and marine plastic waste. A sustainable alternative to timber and steel."
+        "Made from 100% recycled plastic, turning discarded waste into reusable products that protect forests and cut landfill waste."
       ),
       href: "/sustainability",
       icon: <Icon icon="hugeicons:recycle-01" className="w-6 h-6" />,
     },
     {
-      category: c("why_us_f4_category", "Business Value"),
-      title: c("why_us_f4_title", "Cost Efficiency"),
+      category: c("why_us_f4_category", "Cost Savings"),
+      title: c("why_us_f4_title", "Lifetime Savings"),
       desc: c(
         "why_us_f4_desc",
-        "Minimal maintenance, no termite damage, and a longer service life deliver lower total cost of ownership across decades of use."
+        "Zero painting, zero pest treatments, and zero splinter repairs save time and thousands of rupees compared to wood."
       ),
       href: "/contact",
       icon: <Icon icon="hugeicons:analytics-up" className="w-6 h-6" />,
@@ -91,7 +91,7 @@ export default function FeaturesSection() {
                   variant="extrusion"
                   icon="hugeicons:shield-check"
                 >
-                  {c("why_us_eyebrow", c("why_us_badge", "Why Industries Choose Us"))}
+                  {c("why_us_eyebrow", c("why_us_badge", "Why Buyers Choose Us"))}
                 </Badge>
               </div>
 
@@ -104,7 +104,7 @@ export default function FeaturesSection() {
               <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-xl font-normal leading-relaxed mb-8">
                 {c(
                   "why_us_subtitle",
-                  "We manufacture high-performance recycled plastic solutions with precision engineering, structural strength, and low-maintenance durability for real-world industrial use."
+                  "We manufacture heavy-duty recycled plastic products that never rot, rust, or require painting. Built for decades of zero-maintenance use in warehouses, parks, and homes."
                 )}
               </p>
 
@@ -115,7 +115,7 @@ export default function FeaturesSection() {
                     <Icon icon="hugeicons:checkmark-circle-02" className="w-3.5 h-3.5 stroke-[2.5]" />
                   </span>
                   <span className="text-[15px] sm:text-base font-semibold text-[var(--text-primary)]">
-                    {c("why_us_bullet_1", "Certified ASTM flexural & tensile QA")}
+                    {c("why_us_bullet_1", "Heavy-duty load tested for forklifts & high weight")}
                   </span>
                 </li>
                 <li className="flex items-center space-x-3">
@@ -123,7 +123,7 @@ export default function FeaturesSection() {
                     <Icon icon="hugeicons:checkmark-circle-02" className="w-3.5 h-3.5 stroke-[2.5]" />
                   </span>
                   <span className="text-[15px] sm:text-base font-semibold text-[var(--text-primary)]">
-                    {c("why_us_bullet_2", "Custom die tooling & reinforced profiles")}
+                    {c("why_us_bullet_2", "Custom lengths, sizes & colors built to order")}
                   </span>
                 </li>
                 <li className="flex items-center space-x-3">
@@ -131,7 +131,7 @@ export default function FeaturesSection() {
                     <Icon icon="hugeicons:checkmark-circle-02" className="w-3.5 h-3.5 stroke-[2.5]" />
                   </span>
                   <span className="text-[15px] sm:text-base font-semibold text-[var(--text-primary)]">
-                    {c("why_us_bullet_3", "100% industrial circular polymer recycling")}
+                    {c("why_us_bullet_3", "100% recycled plastic — saves trees & cuts landfill waste")}
                   </span>
                 </li>
                 <li className="flex items-center space-x-3">
@@ -139,7 +139,7 @@ export default function FeaturesSection() {
                     <Icon icon="hugeicons:checkmark-circle-02" className="w-3.5 h-3.5 stroke-[2.5]" />
                   </span>
                   <span className="text-[15px] sm:text-base font-semibold text-[var(--text-primary)]">
-                    {c("why_us_bullet_4", "Zero rotting, splintering, or termite corrosion")}
+                    {c("why_us_bullet_4", "Zero termites, zero rot, and zero splinters forever")}
                   </span>
                 </li>
               </ul>

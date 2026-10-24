@@ -6,21 +6,21 @@ import styles from "../../products.module.css";
 const procurementItems = [
   {
     icon: "hugeicons:shield-check",
-    tag: "±0.5mm QA",
-    title: "Dimensional Tolerance Control",
-    desc: "Extrusion section control to maintain exact cross-section dimensions and structural density across volume orders.",
+    tag: "Exact Fit",
+    title: "Precision Sizing & Solid Finish",
+    desc: "Every plank and pallet is molded with consistent dimensions, smooth edges, and no internal hollow spots.",
   },
   {
     icon: "hugeicons:layers-01",
-    tag: "Pan-India SLA",
-    title: "Scheduled Batch Dispatch",
-    desc: "Streamlined inventory and logistics support for recurring OEM production schedules and dependable pan-India distribution.",
+    tag: "Pan-India",
+    title: "Fast & Reliable Nationwide Delivery",
+    desc: "Direct dispatch from our Gujarat factory with dependable shipping timelines for single orders and bulk truckloads.",
   },
   {
     icon: "hugeicons:award-01",
-    tag: "Engineering QA",
-    title: "Technical Consultation",
-    desc: "Direct access to polymer extrusion engineers to determine exact load calculations, FEA analysis, and custom profile selection.",
+    tag: "Direct Support",
+    title: "Direct Expert Advice & Custom Sizes",
+    desc: "Speak directly with our factory experts to choose the right pallet weight capacity or custom lumber dimensions for your project.",
   },
 ];
 

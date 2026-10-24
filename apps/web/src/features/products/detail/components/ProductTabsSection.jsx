@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { simplifyFeature } from "@/shared/utils/productUtils";
+import { simplifyFeature } from "@/features/products/utils/product.utils";
 import DOMPurify from "dompurify";
 import { motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";

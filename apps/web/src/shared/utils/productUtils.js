@@ -1,2 +1,2 @@
-export * from "../../features/products/utils/productUtils";
-export { default } from "../../features/products/utils/productUtils";
+export * from "../../features/products/utils/product.utils";
+export { default } from "../../features/products/utils/product.utils";

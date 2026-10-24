@@ -17,12 +17,12 @@ export default function ProductsHero({ activeCategory }) {
       breadcrumbs={breadcrumbs}
       bgImage={productsHeroBg}
       bgOpacity="opacity-60"
-      tag={c("products_hero_tag", "Industrial Polymer Products")}
+      tag={c("products_hero_tag", "100% Recycled Plastic Products")}
       tagIcon="hugeicons:package"
-      title={c("products_hero_title", "Recycled Plastic Pallet & Lumber Catalog")}
+      title={c("products_hero_title", "Heavy-Duty Pallets, Planks & Outdoor Benches")}
       description={c(
         "products_hero_subtitle",
-        "Engineered industrial profiles, heavy-duty logistics pallets, municipal benches, and custom extruded sections manufactured from 100% recycled HDPE. Zero rot, termite-proof, and maintenance-free."
+        "Browse durable recycled plastic pallets, weather-proof lumber profiles, and garden benches built to last a lifetime. 100% rot-proof, termite-proof, and maintenance-free."
       )}
     />
   );

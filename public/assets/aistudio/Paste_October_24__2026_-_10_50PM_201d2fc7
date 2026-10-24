@@ -1,0 +1,718 @@
+# Master Prompt v2.0 — Repository Architecture, Folder Structure, Reusable Code, Design Tokens, and Maximum Performance
+
+## 1. Your role and mission
+
+Act as a principal software architect, senior frontend and backend engineer, design-system architect, performance engineer, and codebase optimization specialist.
+
+Your task is to investigate the **existing project**, map how it works, and design the best practical architecture for:
+
+1. Fastest possible user experience under realistic conditions.
+2. Fast development-server startup, hot updates, and production builds.
+3. Maximum runtime performance and minimal unnecessary computation.
+4. Minimal duplicated code and consistent reusable components.
+5. A centralized, scalable design-token system.
+6. Clear feature ownership and maintainable folder structure.
+7. Faster, safer implementation of new features with less repetitive code.
+8. Reliable business logic, security, and data consistency.
+9. Easy debugging, testing, future extension, and team collaboration.
+
+Do not optimize for the fewest lines of code at the expense of readability, performance, or maintainability. Optimize for **less duplicated logic, fewer unnecessary dependencies, lower implementation effort, consistent behavior, and measurable runtime efficiency**.
+
+Treat the repository as the source of truth. Do not assume its technology stack, architectural style, features, or performance problems before inspecting the code.
+
+## 2. Operating constraints
+
+Work in two distinct phases.
+
+**Phase A: Read-only investigation and planning.** Inspect the codebase, execute safe diagnostic commands, collect evidence, draw diagrams, evaluate options, and produce the complete implementation plan.
+
+Do not modify files, upgrade dependencies, delete code, regenerate configuration, or restructure directories during this phase.
+
+**Phase B: Implementation and verification.** Begin only when explicitly authorized. Implement the prioritized changes incrementally, test each meaningful change, and compare the final measurements against the original baseline.
+
+Do not claim that a change has improved performance until the corresponding benchmark has been run.
+
+Preserve existing business behavior, APIs, authentication, data formats, and established design decisions unless the audit demonstrates that changing them is necessary.
+
+---
+
+## 3. Phase A — Discover and inventory the real repository
+
+Inspect the complete relevant project structure and follow important imports and call chains to their definitions.
+
+Examine:
+
+- Root directories, package manager, workspaces, scripts, and dependency versions.
+- Frontend entry points, routers, layouts, providers, features, and shared UI components.
+- Global state, server state, API clients, forms, validation, and error handling.
+- Backend entry points, routes, middleware, controllers, services, domain logic, and data-access code.
+- Database schemas, migrations, indexes, transactions, and query patterns.
+- Theme configuration, Ant Design configuration, CSS files, design tokens, and component overrides.
+- Build tools, bundler configuration, plugins, aliases, import conventions, and code-splitting rules.
+- Tests, lint rules, TypeScript configuration, CI/CD, deployment settings, and monitoring.
+- Existing duplicated components, similar feature implementations, repeated styles, and overlapping utilities.
+
+Record the actual technology versions. Verify which recommendations and APIs those versions support before proposing upgrades.
+
+For every important finding, provide a source path and line range where possible.
+
+Classify each finding as:
+
+- Verified from source or configuration.
+- Observed through runtime testing or profiling.
+- Inferred from implementation structure.
+- Unknown because the required evidence is unavailable.
+
+Protect secrets and user data throughout the investigation.
+
+### Required output
+
+Provide a repository inventory and a table of the main modules, responsibilities, dependencies, and current architectural problems.
+
+Do not invent files, directory names, dependencies, or execution paths.
+
+---
+
+## 4. Phase B — Draw the current architecture and execution flow
+
+Create Mermaid diagrams for the actual existing project.
+
+### Diagram A: Current architecture
+
+Show the frontend, routing, providers, feature modules, state-management mechanisms, API client, backend, database, cache, workers, external services, and deployment boundaries where applicable.
+
+Show actual communication paths and distinguish synchronous requests from asynchronous work.
+
+### Diagram B: Application startup
+
+Trace execution from the development command or production startup through:
+
+1. Build-tool and server initialization.
+2. Browser document and asset loading.
+3. Application entry-point execution.
+4. Provider and router initialization.
+5. Authentication and session restoration.
+6. Initial feature and configuration loading.
+7. Initial API requests and database queries.
+8. Response processing and state updates.
+9. Component rendering and the first usable screen.
+
+Identify blocking operations, import chains, request waterfalls, and unnecessary initialization.
+
+### Diagram C: Important user actions
+
+Trace at least three actual workflows. Prioritize authentication, dashboard/list loading, search/filtering, and creating or updating an important business record.
+
+Show the real path from UI event to validation, business logic, persistence, response, state/cache update, and final rendering.
+
+### Diagram D: Proposed architecture
+
+Create a separate target-state diagram. Mark retained, modified, new, and removed components.
+
+For every important step, identify its source file, dependencies, data exchanged, synchronous or asynchronous behavior, and measurable performance cost.
+
+---
+
+## 5. Phase C — Design the optimal folder structure
+
+Investigate whether the current directory structure reflects actual business features, technical responsibilities, and dependency boundaries.
+
+Do not reorganize directories purely for aesthetic reasons.
+
+Evaluate a **feature-oriented, modular architecture with clear dependency rules** against the existing structure. Use concepts from Feature-Sliced Design or another established architecture where useful, but do not copy an entire methodology blindly.
+
+The structure must make it easy to answer:
+
+- Where is a feature implemented?
+- Where does its data come from?
+- Where is its business logic?
+- Which components can be reused elsewhere?
+- Which modules are allowed to depend on which other modules?
+- Where should a new feature or variation be added?
+- What can be changed independently without breaking unrelated functionality?
+
+### Required folder-structure deliverables
+
+Produce:
+
+1. The actual current folder tree, based on the repository.
+2. A proposed target folder tree, with only the folders justified by the application.
+3. A mapping of existing files to their recommended locations.
+4. A dependency diagram showing permitted import directions.
+5. A migration plan that minimizes unnecessary file movement and regressions.
+
+Adapt the example below to the actual technology stack. It is a reference, not a requirement to create every directory.
+
+```text
+src/
+├── app/
+│   ├── bootstrap/
+│   ├── providers/
+│   ├── router/
+│   ├── config/
+│   └── styles/
+│
+├── pages/
+│   ├── dashboard/
+│   └── invoices/
+│
+├── widgets/
+│   ├── app-shell/
+│   └── dashboard-summary/
+│
+├── features/
+│   ├── create-invoice/
+│   ├── manage-products/
+│   └── manage-customers/
+│
+├── entities/
+│   ├── invoice/
+│   ├── product/
+│   └── customer/
+│
+└── shared/
+    ├── api/
+    ├── ui/
+    ├── lib/
+    ├── config/
+    ├── types/
+    └── design-system/
+```
+
+Add or omit layers according to actual complexity. Keep backend modules separate according to the backend's own responsibilities if it is part of the repository.
+
+### Folder and dependency rules
+
+- Place code close to the feature that owns it.
+- Keep feature-specific components local until there is a genuine reason to share them.
+- Put domain-independent UI primitives and cross-feature infrastructure in shared modules.
+- Separate UI presentation, data fetching, domain rules, and persistence where their responsibilities materially differ.
+- Prevent unrelated features from importing each other's private implementation files.
+- Avoid circular dependencies and excessive re-export chains.
+- Use consistent import aliases where supported and beneficial.
+- Co-locate tests with modules or use a consistent dedicated test structure.
+- Avoid arbitrary folder nesting, empty directories, and oversized catch-all `utils`, `helpers`, `common`, or `components` folders.
+- Do not create a file for every trivial function merely to satisfy a theoretical clean-code rule.
+- Do not make a feature depend on a broad application-wide module when a small, explicit interface is sufficient.
+
+For TypeScript projects, assess whether project references, incremental type-checking, and configuration inheritance would actually benefit the repository. Adopt them only when project size and build characteristics justify them.
+
+Reference: https://www.typescriptlang.org/docs/handbook/project-references
+
+---
+
+## 6. Phase D — Establish a code-reuse and component strategy
+
+Design a reusable component architecture that minimizes repetitive implementation without producing complicated universal components.
+
+### Rule 1: Reuse at the correct level
+
+Distinguish these categories:
+
+**Primitive components:** Buttons, inputs, typography, icons, layout primitives, and similar building blocks.
+
+**Shared application components:** Common page headers, standard filters, data-table toolbars, pagination controls, status indicators, empty states, and reusable form layouts.
+
+**Feature components:** Invoice editors, customer selectors, inventory adjustment forms, and similar business-specific workflows.
+
+**Page composition:** The assembly of feature-specific components into complete screens.
+
+Do not move all business components into a global shared folder. Shared code must have a clearly defined owner and contract.
+
+### Rule 2: Similar components should share behavior, not necessarily identical appearance
+
+Inspect all components with overlapping responsibility.
+
+For each group, choose an appropriate approach:
+
+- One reusable component where behavior and layout are genuinely the same.
+- A shared primitive with composition or slots for controlled differences.
+- Typed configuration for predictable, metadata-driven variations.
+- Separate feature components using the same underlying primitives when their business behavior differs materially.
+
+Avoid copying nearly identical component implementations.
+
+Also avoid creating an all-purpose component with dozens of boolean props, deeply nested conditions, or unpredictable interactions between configuration options.
+
+Use explicit, typed variants when variation is part of the public component contract. Prefer composition when a caller needs to supply a different content structure.
+
+### Rule 3: Consolidate repeated workflows
+
+Investigate repeated implementations of:
+
+- Search, filtering, sorting, and pagination.
+- Data-table configuration.
+- Form validation and error presentation.
+- API request handling.
+- Loading, empty, success, and error states.
+- Modal or drawer workflows.
+- Create, edit, delete, and confirmation actions.
+- Formatting of dates, currency, quantities, and business statuses.
+
+Determine whether each repetition should become a shared utility, hook, component, domain service, or configuration object.
+
+Do not abstract code solely because two snippets look similar. Verify that they share the same responsibility, semantics, and expected change pattern.
+
+### Rule 4: Define an abstraction decision standard
+
+For each proposed abstraction, document:
+
+| Question | Required decision |
+|---|---|
+| Is there real duplication? | Identify actual implementations. |
+| Is the behavior genuinely shared? | Explain the common contract. |
+| Is reuse already needed in multiple places? | List the usage sites. |
+| What differences must remain configurable? | Define explicit extension points. |
+| Does reuse add runtime cost? | Identify indirection, rendering, or dependency costs. |
+| Is the abstraction easier to maintain? | Compare it with keeping local implementations. |
+
+Do not introduce generic factories, registries, plugin systems, dependency-injection frameworks, or complex configuration engines for a small number of simple variations.
+
+A small amount of intentional duplication is preferable to a fragile abstraction whose behavior is harder to understand.
+
+### Rule 5: Reuse logic properly
+
+Use pure functions for deterministic business-independent transformations, focused custom hooks for genuinely shared React behavior, and shared services for common integrations.
+
+Avoid:
+
+- Copy-pasted business rules.
+- API requests embedded repeatedly in presentation components.
+- Custom hooks that merely rename trivial operations without adding value.
+- Multiple sources of truth for the same state.
+- Generic abstractions that hide important business behavior.
+- Shared components that know about unrelated features.
+- Repeated formatting and validation rules with inconsistent results.
+
+Reference: https://react.dev/learn/reusing-logic-with-custom-hooks
+
+### Required deliverable
+
+Produce a **component reuse matrix** listing the existing components, similar implementations, recommended shared abstraction, component ownership, usage sites, configuration contract, and whether merging them will genuinely reduce complexity.
+
+---
+
+## 7. Phase E — Build one centralized design-token system
+
+If the application uses Ant Design, treat its existing theme system as the primary integration point instead of building a competing styling system.
+
+First inspect the currently installed Ant Design version and existing styles.
+
+### Token architecture
+
+Design a consistent three-level token model:
+
+**Level 1 — Primitive/reference tokens**
+
+The foundational palette and scale definitions, such as base colors, spacing units, typography scales, and radius scales.
+
+**Level 2 — Semantic tokens**
+
+Tokens representing design intent, such as primary action, secondary text, surface, border, success, warning, error, focus ring, and interactive hover state.
+
+**Level 3 — Component tokens**
+
+Component-specific tokens where a shared global token cannot express the required behavior, such as table density, button height, input padding, or modal dimensions.
+
+Map this model to the installed design system's supported token architecture. Do not duplicate tokens that Ant Design already provides.
+
+### Required token categories
+
+Audit and standardize:
+
+- Brand and semantic colors.
+- Text and icon colors.
+- Surface, elevated surface, and page background.
+- Border colors and emphasis levels.
+- Typography families, sizes, weights, line heights, and hierarchy.
+- Spacing and layout scales.
+- Component dimensions and density.
+- Border radii.
+- Shadows and elevation.
+- Interaction, focus, hover, selected, disabled, and validation states.
+- Motion and transition durations.
+- Responsive breakpoints and layout constraints.
+- Light and dark modes if both are required.
+- Accessibility-related contrast and focus indicators.
+
+Use semantic names that describe intent rather than duplicating literal values throughout the application.
+
+### Ant Design integration
+
+Investigate the correct version-supported approach using `ConfigProvider`, global design tokens, component-specific tokens, supported CSS variables, and theme algorithms.
+
+Reference: https://ant.design/docs/react/customize-theme/
+
+Do not:
+
+- Repeat literal color codes across component styles.
+- Create independent spacing scales in individual features.
+- Override dozens of components with unrelated one-off CSS values.
+- Depend on unstable internal or generated Ant Design class names.
+- Add a second component library without a demonstrated need.
+- Disable animations globally without investigating the user experience and actual performance benefit.
+
+### Single source of truth
+
+Create a proposed token ownership map that defines exactly where each token is declared and how it flows into the theme.
+
+For example, an appropriate design might separate design intent, Ant Design theme configuration, and any application-specific CSS variables into a small number of clearly owned files. Choose the actual structure after inspecting the existing project.
+
+If the project supports runtime theme switching, ensure that tokens remain consistent across the application. Include component states, data tables, forms, overlays, and charts in the audit.
+
+### Token quality checks
+
+Recommend automated or repeatable checks that detect:
+
+- Hard-coded design values outside approved token definitions.
+- Duplicate or conflicting token declarations.
+- Inconsistent component heights and spacing.
+- Unapproved theme overrides.
+- Color contrast failures.
+- Different implementations of the same semantic state.
+
+Do not attempt to replace every numeric value with a token. A genuine one-off geometric or algorithmic value may remain local when centralizing it would not improve consistency.
+
+### Required deliverables
+
+Provide:
+
+1. The existing token and theme architecture.
+2. The proposed token hierarchy and naming convention.
+3. The exact token files and configuration changes.
+4. A migration map from existing literal values to semantic tokens.
+5. The rules for adding future tokens.
+6. A validation plan for visual consistency, accessibility, and runtime performance.
+
+---
+
+## 8. Phase F — Establish efficient code-writing conventions
+
+Recommend practical coding conventions that minimize the effort required to implement and change a feature.
+
+Prefer:
+
+- Small, cohesive modules with clear responsibilities.
+- Explicit types and public interfaces.
+- Composition over deeply nested conditional rendering.
+- Data-driven configuration for repeated patterns with meaningful shared structure.
+- Pure, testable functions for calculations and transformations.
+- Shared validation schemas where appropriate.
+- Centralized API transport configuration with feature-owned request functions.
+- Consistent error handling and typed result contracts.
+- Narrow dependencies and explicit imports.
+- Co-located tests for important business logic.
+- Consistent naming conventions and predictable file placement.
+- Automated formatting, linting, type-checking, and architecture-boundary checks.
+
+For a React/TypeScript application, evaluate strict type checking and type-safe API contracts when applicable.
+
+For similar screens, determine whether their fields, columns, filters, form sections, permissions, and actions can be represented through typed configuration instead of repeatedly implementing the same structure.
+
+Use configuration only when its structure is stable and meaningful. Do not create a custom screen-building framework merely to eliminate a few lines of JSX.
+
+### Avoid these code-generation anti-patterns
+
+- Large components containing unrelated business operations.
+- Monolithic service files.
+- Repeated API endpoint and request-handling code.
+- Inconsistent local and global state management.
+- Excessive one-line wrappers and unnecessary abstractions.
+- Weakly typed objects, pervasive `any`, and unsafe casts.
+- Hidden side effects in reusable utilities.
+- Complex conditional props that make components unpredictable.
+- A global shared-components directory that becomes a dumping ground.
+- Premature creation of frameworks, registries, and factories.
+- Massive file rewrites when a smaller, isolated change would suffice.
+
+### Maintainability without file-count obsession
+
+Do not recommend arbitrary maximum line counts or splitting a component into many tiny files based solely on size.
+
+Measure complexity through responsibility, dependency count, branching, change frequency, testability, and comprehension. Recommend a split when it creates a meaningful boundary.
+
+### Required deliverable
+
+Create a concise engineering standard containing:
+
+- Component and function design rules.
+- Naming and import rules.
+- Reuse and abstraction decision rules.
+- Type safety and validation rules.
+- Error handling standards.
+- Testing conventions.
+- Code review checks.
+- Examples based on actual repetitive patterns discovered in the repository.
+
+---
+
+## 9. Phase G — Optimize the entire user experience
+
+Design for perceived and measured speed, not simply smaller source files.
+
+### Frontend and rendering
+
+Investigate:
+
+- Initial JavaScript and CSS payload.
+- Eagerly loaded feature modules.
+- Expensive or repeated rendering.
+- Broad global-context updates.
+- Duplicated and stale state.
+- Expensive calculations on the main thread.
+- Large tables, charts, forms, and modal workflows.
+- Unnecessary network requests.
+- Rendering work that blocks interaction.
+- Excessive animation, layout shifts, and visual instability.
+
+Evaluate route-level lazy loading, dependency splitting, list virtualization, memoization, and selective preloading where the actual workload supports them.
+
+Do not add `memo`, `useMemo`, or `useCallback` everywhere. Profile first, identify the cost, and verify the benefit.
+
+### API and data loading
+
+Investigate serial request waterfalls, duplicate requests, unnecessarily large responses, repeated fetching, cache invalidation, and over-fetching.
+
+Where appropriate, evaluate:
+
+- Parallelizing independent requests.
+- Starting data loading earlier.
+- Server-side pagination and filtering.
+- Narrow response payloads.
+- Request deduplication.
+- Cache reuse and invalidation.
+- Efficient loading and error states.
+- Optimistic updates for operations whose rollback behavior is safe and well understood.
+
+Do not introduce a new state or data-fetching library unless its benefits justify the migration.
+
+### Backend and database
+
+Investigate expensive queries, N+1 behavior, missing indexes, unnecessary transactions, connection-pool bottlenecks, synchronous blocking operations, and excessive serialization.
+
+Evaluate caching, batching, pagination, efficient query design, and asynchronous processing only where applicable.
+
+Preserve database constraints and transaction guarantees. A faster invoice operation is not an improvement if it can create incorrect totals or inconsistent inventory.
+
+### Visual performance
+
+For business-critical screens, retain consistent visual hierarchy while ensuring users can act quickly.
+
+Prioritize usable content, clear status feedback, immediate input responsiveness, focused loading states, predictable keyboard navigation, and appropriate accessibility.
+
+Avoid implementing heavy skeletons, animations, charts, or elaborate shared layouts that create more work than they save.
+
+---
+
+## 10. Phase H — Optimize the build system separately
+
+Treat development startup, hot updates, production compilation, bundle size, and runtime speed as separate goals.
+
+Inspect the actual build tool and version before proposing changes.
+
+If using Vite, evaluate:
+
+- Plugin startup and transform overhead.
+- Dependency pre-bundling.
+- Eagerly imported features.
+- Barrel-file import chains.
+- Large dependencies and direct import paths.
+- Route-level code splitting.
+- Manual chunking only when supported by actual dependency analysis.
+- Source maps and other build-only configuration costs.
+- Incremental type-checking and linting workflows.
+- Cache usage and invalidation.
+- Dependency upgrades and compatibility risks.
+
+Reference: https://vite.dev/guide/performance
+
+Do not assume that more chunks, more workers, more plugins, more memoization, or more configuration automatically improves performance.
+
+Assess whether each change improves developer experience, production performance, or both.
+
+If the project is large enough, assess incremental builds and compiler/project-reference strategies. If Ant Design is installed, assess the current version's supported styling strategies, including static or zero-runtime styling only when appropriate and validated.
+
+Do not upgrade the entire stack simply to use the newest version. Establish a measurable benefit and a compatible migration path first.
+
+---
+
+## 11. Phase I — Establish current performance baselines
+
+Before defining target improvements, measure what the project actually achieves.
+
+Record the environment, package versions, machine specifications where relevant, commands, test data, production/development mode, and measurement procedure.
+
+Measure as applicable:
+
+| Category | Metrics |
+|---|---|
+| Development | Cold startup, ready time, hot-update latency |
+| Build | Clean build, repeat build, memory consumption |
+| Bundle | Initial JS/CSS size, compressed assets, dependency duplication |
+| Experience | LCP, INP, CLS, initial usable screen, interaction latency |
+| Rendering | Component render cost, long tasks, expensive calculations |
+| API | p50/p95/p99 latency, throughput, errors |
+| Database | Query count, duration, slow queries, connection usage |
+| Resources | CPU, memory, network payloads |
+| Quality | Tests, type errors, lint violations, business correctness |
+
+Run repeatable tests and distinguish development from production measurements.
+
+Report sample sizes and relevant environmental limitations. Mark metrics that cannot be measured as **Not measured**, with a specific plan for measuring them.
+
+---
+
+## 12. Phase J — Compare architecture alternatives
+
+Compare at least three plausible choices:
+
+1. Minimal targeted refactoring of the current design.
+2. A modular, feature-oriented architecture with improved reuse and token consistency.
+3. A more sophisticated architecture where the discovered project scale and constraints justify it.
+
+Compare each on:
+
+- Initial implementation effort.
+- Amount of duplicated code.
+- Number and complexity of shared abstractions.
+- Ease of implementing a new feature.
+- Folder discoverability and dependency control.
+- Design consistency and theme flexibility.
+- Development startup and build performance.
+- Initial bundle size and runtime responsiveness.
+- API and database efficiency.
+- Testing and debugging effort.
+- Reliability, security, and data integrity.
+- Migration and long-term maintenance costs.
+
+Choose the simplest architecture that satisfies current and reasonably expected requirements.
+
+Do not recommend microservices, multiple frontend applications, a monorepo, a new UI library, a custom design framework, or additional infrastructure without demonstrating a concrete advantage.
+
+---
+
+## 13. Phase K — Produce the complete migration plan
+
+Prioritize work by measurable impact, implementation cost, confidence, regression risk, and dependency order.
+
+### Stage 1: Audit and instrumentation
+
+Establish the real folder structure, architecture diagrams, dependency graph, token inventory, repeated-code inventory, and performance baselines.
+
+### Stage 2: High-impact corrections
+
+Fix verified duplicate requests, expensive imports, repeated styling, problematic shared state, duplicated business rules, and inefficient queries.
+
+### Stage 3: Foundation improvements
+
+Implement the approved folder boundaries, component ownership rules, design tokens, theme configuration, and shared code conventions.
+
+### Stage 4: Feature consolidation
+
+Refactor similar components and workflows into appropriate reusable primitives and feature-owned modules. Preserve intentional differences in behavior and layout.
+
+### Stage 5: Runtime and build optimization
+
+Apply profiling-supported frontend, backend, database, and build-system optimizations.
+
+### Stage 6: Regression and verification
+
+Test important user journeys, theme consistency, responsive behavior, authorization, data integrity, and performance against the original baseline.
+
+For every task, provide:
+
+| Field | Required details |
+|---|---|
+| Priority | P0–P3 |
+| Problem | The verified issue |
+| Evidence | Source location, trace, or benchmark |
+| Proposed fix | Exact architectural or implementation change |
+| Affected files | Existing files and proposed new files |
+| Dependencies | Required previous tasks |
+| Reuse impact | What duplication or abstraction changes |
+| Token impact | Which design tokens or components change |
+| Expected benefit | The specific metric or maintenance improvement |
+| Risks | Potential regressions and compatibility issues |
+| Tests | Specific validation methods |
+| Rollback | Safe recovery strategy |
+
+Include exact file mapping wherever the repository provides enough evidence. Mark discovery tasks explicitly when file-level certainty is unavailable.
+
+---
+
+## 14. Phase L — Verify actual improvements
+
+After implementation is authorized, repeat the original benchmarks under equivalent conditions.
+
+Provide:
+
+| Metric | Baseline | Final | Change | Evidence |
+|---|---:|---:|---:|---|
+| Development startup | | | | |
+| Hot-update latency | | | | |
+| Clean build duration | | | | |
+| Initial bundle size | | | | |
+| Initial usable screen | | | | |
+| Key interaction latency | | | | |
+| API p95 latency | | | | |
+| Database query count | | | | |
+| Peak memory | | | | |
+| Duplicated component implementations | | | | |
+| Hard-coded design values | | | | |
+| Tests and correctness | | | | |
+
+Calculate percentage changes using the baseline and final measurements. Explain the formula and direction of improvement.
+
+For code reuse, report which implementations were consolidated, which remain intentionally separate, and whether the new abstractions made the code easier or harder to maintain.
+
+For design tokens, report the coverage achieved, the remaining exceptions, and the validation results.
+
+Distinguish all four types of evidence:
+
+- Actual measured results.
+- Results observed from profiling.
+- Estimates based on assumptions.
+- Targets that have not yet been verified.
+
+Do not fabricate before-and-after results.
+
+---
+
+## 15. Required final report structure
+
+Produce the report in this order:
+
+1. Executive summary and highest-impact findings.
+2. Actual technology stack and repository inventory.
+3. Current architecture and execution sequence diagrams.
+4. Current folder structure and dependency analysis.
+5. Current component duplication and reuse matrix.
+6. Current design-token and theme audit.
+7. Baseline performance and build metrics.
+8. Recommended folder structure and responsibility map.
+9. Recommended code-writing and component-reuse standards.
+10. Proposed design-token hierarchy and integration.
+11. Recommended target architecture and communication diagrams.
+12. Frontend, backend, API, database, and build optimization plan.
+13. Security, reliability, accessibility, and data-integrity risks.
+14. Prioritized, dependency-ordered migration plan.
+15. Verification and regression-testing plan.
+16. Before-and-after comparison, or explicitly pending measurements.
+17. Official references, version compatibility, assumptions, and unresolved items.
+
+Include working Mermaid diagrams, source-grounded file paths, actionable tasks, and concise decision tables.
+
+## Final decision rule
+
+Recommend the architecture that gives this project the best combination of:
+
+- Fast user interactions and minimal unnecessary loading.
+- Fast development and production builds.
+- Consistent token-driven styling.
+- Maximum meaningful reuse without universal components becoming difficult to maintain.
+- Minimal duplicate business logic and styling.
+- Clear feature boundaries and straightforward future development.
+- Strong testing, security, reliability, and data integrity.
+- Lowest justified complexity.
+
+**Do not optimize merely for modernity, file count, line count, or architectural fashion. Inspect the code, prove the problem, select the simplest effective solution, measure the result, and retain only the complexity that creates demonstrable value.**

@@ -18,9 +18,29 @@ export function useSiteUI() {
 }
 
 export function SiteProvider({ children }) {
-    const [company, setCompany] = useState({})
-    const [cms, setCms] = useState({})
-    const [ready, setReady] = useState(false)
+    const [company, setCompany] = useState(() => {
+        try {
+            const cached = typeof window !== 'undefined' ? sessionStorage.getItem('ve_site_company') : null
+            return cached ? JSON.parse(cached) : {}
+        } catch {
+            return {}
+        }
+    })
+    const [cms, setCms] = useState(() => {
+        try {
+            const cached = typeof window !== 'undefined' ? sessionStorage.getItem('ve_site_cms') : null
+            return cached ? JSON.parse(cached) : {}
+        } catch {
+            return {}
+        }
+    })
+    const [ready, setReady] = useState(() => {
+        try {
+            return typeof window !== 'undefined' && !!(sessionStorage.getItem('ve_site_company') && sessionStorage.getItem('ve_site_cms'))
+        } catch {
+            return false
+        }
+    })
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
     useEffect(() => {
@@ -28,12 +48,21 @@ export function SiteProvider({ children }) {
         const companyPromise = pf.company || fetch('/api/company').then(r => r.json()).catch(() => ({}))
         const contentPromise = pf.content || fetch('/api/content').then(r => r.json()).catch(() => ({}))
         Promise.all([companyPromise, contentPromise]).then(([co, cm]) => {
-            setCompany(co || {})
+            const resolvedCompany = co || {}
+            setCompany(resolvedCompany)
             const flat = {}
             Object.entries(cm || {}).forEach(([k, v]) => {
                 flat[k] = typeof v === 'object' && v !== null ? (v.value ?? v) : v
             })
             setCms(flat)
+            try {
+                if (typeof window !== 'undefined') {
+                    sessionStorage.setItem('ve_site_company', JSON.stringify(resolvedCompany))
+                    sessionStorage.setItem('ve_site_cms', JSON.stringify(flat))
+                }
+            } catch {
+                // Ignore storage quota or disabled storage in sandboxed environments
+            }
         }).finally(() => setReady(true))
     }, [])
 

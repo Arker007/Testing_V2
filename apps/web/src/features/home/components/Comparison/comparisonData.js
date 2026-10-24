@@ -2,99 +2,99 @@ export const COMPARISON_CATEGORIES = [
   {
     id: "pallets",
     label: "Warehouse & Export Pallets",
-    targetAudience: "Commercial Procurement & Logistics Managers",
-    summary: "How engineered recycled plastic pallets outperform timber in racking, cold chain, and automated handling.",
+    targetAudience: "Warehouses, Shipping & Storage",
+    summary: "Why warehouses, factories, and businesses choose recycled plastic pallets over wooden pallets.",
     rows: [
       {
-        parameter: "Operational Lifespan",
-        plastic: "10+ Years (250+ heavy-duty trip cycles)",
-        wood: "1 to 2 Years (frequent cracked deckboards)",
-        advantage: "5x to 10x longer working life",
+        parameter: "Lifespan & Durability",
+        plastic: "10+ Years (Lasts through 250+ heavy-use cycles)",
+        wood: "1 to 2 Years (Boards crack, splinter, and break quickly)",
+        advantage: "Lasts 5x to 10x longer than wood",
         isWinner: true
       },
       {
-        parameter: "ISPM-15 Export Clearance",
-        plastic: "100% Exempt (zero fumigation or delays)",
-        wood: "Mandatory heat treatment & ISPM-15 stamping",
-        advantage: "Zero customs quarantine risk",
+        parameter: "Export & Travel Ready",
+        plastic: "100% Export-Ready (Zero fumigation, zero customs delays)",
+        wood: "Mandatory chemical heat treatment & ISPM-15 stamping",
+        advantage: "Clears shipping ports without delays",
         isWinner: true
       },
       {
-        parameter: "Moisture & Weight Consistency",
-        plastic: "0% Absorption (constant tare weight always)",
-        wood: "Absorbs up to 25% water weight in humidity",
-        advantage: "Predictable freight payloads",
+        parameter: "Waterproof & Rot-Proof",
+        plastic: "0% Water Absorption (Always constant weight, never rots)",
+        wood: "Absorbs water and humidity, gaining up to 25% extra weight",
+        advantage: "Stays dry and predictable in any weather",
         isWinner: true
       },
       {
-        parameter: "Hygiene & Washdown",
-        plastic: "Impermeable, acid/alkali inert, steam washable",
-        wood: "Porous fibers harbor bacteria, mold & oils",
-        advantage: "Pharma & food safety compliant",
+        parameter: "Easy Cleaning & Washdown",
+        plastic: "Washable with water hose or steam; resists acids and oils",
+        wood: "Absorbs dirt, liquids, bacteria, oils, and odors",
+        advantage: "Hygienic and safe for food, pharma & goods",
         isWinner: true
       },
       {
-        parameter: "Workplace & Conveyor Safety",
-        plastic: "Zero nails, zero splinters, uniform automated dimensions",
-        wood: "Protruding nails, loose slats, splinter hazards",
-        advantage: "Protects goods and warehouse staff",
+        parameter: "100% Splinter & Nail-Free",
+        plastic: "Smooth solid surface with zero nails, staples, or loose slats",
+        wood: "Protruding nails and sharp wood splinters damage goods and hurt hands",
+        advantage: "Safe for staff, forklifts, and delicate goods",
         isWinner: true
       },
       {
-        parameter: "Total Cost of Ownership (TCO)",
-        plastic: "Zero maintenance cost + 100% scrap buyback value",
-        wood: "Continuous nail/board repair costs & disposal fees",
-        advantage: "Lowest cost per pallet trip",
+        parameter: "Zero Maintenance & Savings",
+        plastic: "Zero repair bills + 100% recyclable value at end of life",
+        wood: "Constant nail repairs, replacement planks, and disposal fees",
+        advantage: "Saves thousands in ongoing upkeep",
         isWinner: true
       }
     ]
   },
   {
     id: "lumber",
-    label: "Civil & Outdoor Structural Lumber",
-    targetAudience: "Regional Contractors, Builders & Municipalities",
-    summary: "Engineered recycled plastic profiles replace conventional timber in walkways, park benches, fencing & substructures.",
+    label: "Outdoor Lumber & Planks",
+    targetAudience: "Gardens, Walkways, Benches & Building",
+    summary: "Why builders, property owners, and contractors replace traditional wood with recycled plastic planks.",
     rows: [
       {
-        parameter: "Termite & Biological Decay",
-        plastic: "100% Termite & borer proof, zero fungal rot",
-        wood: "Vulnerable to termite hollow-out & damp rot",
-        advantage: "Immune to pest destruction",
+        parameter: "100% Termite & Insect Proof",
+        plastic: "100% Immune to termites, white ants, and wood-boring bugs",
+        wood: "Eaten and hollowed out by termites and insect infestations",
+        advantage: "Termites and bugs cannot damage it",
         isWinner: true
       },
       {
-        parameter: "Monsoon & Coastal Weathering",
-        plastic: "Unaffected by continuous rain, saltwater & coastal humidity",
-        wood: "Swelling, surface splintering, warping & moss buildup",
-        advantage: "50-year outdoor durability",
+        parameter: "All-Weather & Monsoon Proof",
+        plastic: "Never rots, swells, cracks, or warps in heavy rain, sun, or coastal air",
+        wood: "Swells in monsoon, rots in damp ground, and cracks under hot sun",
+        advantage: "Built for 50+ years of outdoor life",
         isWinner: true
       },
       {
-        parameter: "Routine Upkeep & Treatment",
-        plastic: "Zero painting, waterproofing, or sanding required",
-        wood: "Annual sanding, oiling, varnishing & toxic chemical coats",
-        advantage: "Zero ongoing maintenance budget",
+        parameter: "No Painting or Polishing Ever",
+        plastic: "Zero painting, varnishing, or chemical sealing needed",
+        wood: "Requires yearly sanding, repainting, and chemical waterproofing",
+        advantage: "Zero yearly maintenance expense",
         isWinner: true
       },
       {
-        parameter: "Workability & Tooling",
-        plastic: "Standard woodworking tools (saw, drill, router, screw)",
-        wood: "Standard woodworking tools",
-        advantage: "Direct drop-in replacement",
+        parameter: "Easy to Cut, Drill & Fasten",
+        plastic: "Works with standard woodworking tools (handsaw, drill, screws)",
+        wood: "Works with standard woodworking tools",
+        advantage: "Drop-in replacement for wooden planks",
         isWinner: false // Both use standard tools
       },
       {
-        parameter: "Splintering & Public Safety",
-        plastic: "Smooth solid surface, zero splinters for public benches",
-        wood: "Forms sharp splinters as grain weathers outdoors",
-        advantage: "Safe for parks & public amenities",
+        parameter: "Safe & Smooth Touch",
+        plastic: "Smooth surface with zero splinters — safe for hands, kids, and pets",
+        wood: "Forms rough edges and painful splinters as wood grain weathers",
+        advantage: "Ideal for public parks, benches, and decks",
         isWinner: true
       },
       {
-        parameter: "Environmental & Circularity",
-        plastic: "Diverts landfill plastic; 100% circular polymer",
-        wood: "Consumes natural forest timber; treated wood hard to recycle",
-        advantage: "Carbon-reducing green specification",
+        parameter: "Eco-Friendly & 100% Recycled",
+        plastic: "Made from recycled plastic waste; saves trees from being cut down",
+        wood: "Consumes natural forest timber; treated wood ends up in landfills",
+        advantage: "Helps protect forests and reduce plastic waste",
         isWinner: true
       }
     ]

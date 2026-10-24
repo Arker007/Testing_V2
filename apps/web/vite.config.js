@@ -57,13 +57,18 @@ export default defineConfig(({ mode }) => {
             if (id.includes("node_modules/react-router")) return "router";
             
             // Animation library
-            if (id.includes("node_modules/framer-motion") || id.includes("node_modules/motion")) {
+            if (id.includes("node_modules/motion")) {
               return "motion-vendor";
             }
 
             // Icons library
             if (id.includes("node_modules/@iconify")) {
               return "icons-vendor";
+            }
+
+            // Contracts and Validation
+            if (id.includes("packages/contracts") || id.includes("node_modules/zod")) {
+              return "contracts-vendor";
             }
           },
         },

@@ -7,9 +7,7 @@
  *   onChange {fn}      called with new HTML string on every keystroke
  *   placeholder {string}
  */
-import { useEffect, useRef } from "react";
-import Quill from "quill";
-import "quill/dist/quill.snow.css";
+import { useEffect, useRef, useState } from "react";
 import styles from "../styles/RichTextEditor.module.css";
 
 const TOOLBAR = [
@@ -24,46 +22,62 @@ export default function RichTextEditor({ value = "", onChange, placeholder }) {
   const containerRef = useRef(null); // stable outer wrapper
   const quillRef = useRef(null);
   const skipSync = useRef(false);
+  const [isReady, setIsReady] = useState(false);
 
-  // Mount Quill once (StrictMode-safe: create a fresh inner div each time)
+  // Mount Quill dynamically once
   useEffect(() => {
-    if (!containerRef.current) return;
+    let cancelled = false;
 
-    // Wipe any DOM left by a previous mount (StrictMode runs effects twice)
-    containerRef.current.innerHTML = "";
+    async function initQuill() {
+      if (!containerRef.current) return;
 
-    // Give Quill a fresh target element inside the stable container
-    const editorDiv = document.createElement("div");
-    containerRef.current.appendChild(editorDiv);
+      const [{ default: Quill }] = await Promise.all([
+        import("quill"),
+        import("quill/dist/quill.snow.css"),
+      ]);
 
-    const q = new Quill(editorDiv, {
-      theme: "snow",
-      placeholder: placeholder || "Write product description…",
-      modules: { toolbar: TOOLBAR },
-    });
+      if (cancelled || !containerRef.current) return;
 
-    if (value) {
-      const delta = q.clipboard.convert({ html: value });
-      q.setContents(delta, "silent");
+      // Wipe any DOM left by a previous mount (StrictMode runs effects twice)
+      containerRef.current.innerHTML = "";
+
+      // Give Quill a fresh target element inside the stable container
+      const editorDiv = document.createElement("div");
+      containerRef.current.appendChild(editorDiv);
+
+      const q = new Quill(editorDiv, {
+        theme: "snow",
+        placeholder: placeholder || "Write product description…",
+        modules: { toolbar: TOOLBAR },
+      });
+
+      if (value) {
+        const delta = q.clipboard.convert({ html: value });
+        q.setContents(delta, "silent");
+      }
+
+      q.on("text-change", () => {
+        if (!onChange) return;
+        skipSync.current = true;
+        const html =
+          typeof q.getSemanticHTML === "function"
+            ? q.getSemanticHTML()
+            : q.root.innerHTML;
+        onChange(html === "<p><br></p>" || html === "<p></p>" ? "" : html);
+        skipSync.current = false;
+      });
+
+      quillRef.current = q;
+      setIsReady(true);
     }
 
-    q.on("text-change", () => {
-      if (!onChange) return;
-      skipSync.current = true;
-      const html =
-        typeof q.getSemanticHTML === "function"
-          ? q.getSemanticHTML()
-          : q.root.innerHTML;
-      onChange(html === "<p><br></p>" || html === "<p></p>" ? "" : html);
-      skipSync.current = false;
-    });
+    const currentContainer = containerRef.current;
+    initQuill();
 
-    const container = containerRef.current;
-    quillRef.current = q;
     return () => {
+      cancelled = true;
       quillRef.current = null;
-      // Clear toolbar + editor so the next mount starts clean
-      if (container) container.innerHTML = "";
+      if (currentContainer) currentContainer.innerHTML = "";
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -83,5 +97,13 @@ export default function RichTextEditor({ value = "", onChange, placeholder }) {
     }
   }, [value]);
 
-  return <div className={styles.wrap} ref={containerRef} />;
+  return (
+    <div className={styles.wrap} ref={containerRef}>
+      {!isReady && (
+        <div className="flex h-32 w-full animate-pulse items-center justify-center rounded border border-neutral-200 bg-neutral-50 text-xs text-neutral-400 dark:border-neutral-800 dark:bg-neutral-900">
+          Loading editor...
+        </div>
+      )}
+    </div>
+  );
 }

@@ -62,33 +62,34 @@ async function runSetup(c) {
   await c.execute("SELECT 1");
   console.log("✅ Database connection established");
 
-  // Apply high-performance SQLite PRAGMAs (WAL mode, memory temp store, 64MB cache)
+  // Apply high-performance SQLite PRAGMAs (WAL mode, memory temp store, 64MB cache, mmap)
   try {
     await c.execute("PRAGMA journal_mode = WAL;");
     await c.execute("PRAGMA synchronous = NORMAL;");
     await c.execute("PRAGMA foreign_keys = ON;");
     await c.execute("PRAGMA cache_size = -64000;");
     await c.execute("PRAGMA temp_store = MEMORY;");
+    await c.execute("PRAGMA mmap_size = 268435456;");
   } catch (pragmaErr) {
     // Ignore PRAGMA limitations in non-local environments
   }
 
-  const salt = await bcrypt.genSalt(10);
-  const hashedPassword = await bcrypt.hash("admin123", salt);
-
-  await c.batch(getTableSchemas(hashedPassword), "write");
-
+  let hashedPassword = null;
+  let adminExists = false;
   try {
     const existingUser = await c.execute({
       sql: "SELECT password FROM users WHERE username = ?",
       args: ["admin"],
     });
     if (existingUser.rows && existingUser.rows.length > 0) {
+      adminExists = true;
       const dbPass = String(
         existingUser.rows[0][0] || existingUser.rows[0].password || ""
       );
       if (dbPass && !dbPass.startsWith("$2a$") && !dbPass.startsWith("$2b$")) {
         console.log("🔒 Migrating legacy admin plaintext password to secure hashed format...");
+        const salt = await bcrypt.genSalt(10);
+        hashedPassword = await bcrypt.hash("admin123", salt);
         await c.execute({
           sql: "UPDATE users SET password = ? WHERE username = ?",
           args: [hashedPassword, "admin"],
@@ -96,8 +97,19 @@ async function runSetup(c) {
       }
     }
   } catch (err) {
-    console.error("⚠️ Failed to migrate legacy password:", err.message);
+    // Table may not exist on initial cold start before schemas are created
   }
+
+  // Only run computationally heavy bcrypt hashing if admin user does not already exist
+  if (!adminExists) {
+    const salt = await bcrypt.genSalt(10);
+    hashedPassword = await bcrypt.hash("admin123", salt);
+  } else {
+    // Dummy placeholder — INSERT OR IGNORE will skip anyway since username='admin' exists
+    hashedPassword = "$2a$10$e8lVdummyHashIgnoredForExistingAdmin00000000000000000";
+  }
+
+  await c.batch(getTableSchemas(hashedPassword), "write");
 
   // Seed default entities
   await seedDatabase(c);

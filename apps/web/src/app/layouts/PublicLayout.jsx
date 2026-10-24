@@ -2,7 +2,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { useEffect, lazy, Suspense } from "react";
 import { Navbar, MobileBottomNav, Footer } from "../../features/navigation";
 
-const TimedInquiryModal = lazy(() => import("../../shared/ui/overlays/TimedInquiryModal"));
+const TimedInquiryModal = lazy(() => import("../../features/inquiries/components/TimedInquiryModal"));
 
 export default function PublicLayout() {
   const { pathname } = useLocation();

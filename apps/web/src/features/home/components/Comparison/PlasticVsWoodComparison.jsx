@@ -19,17 +19,17 @@ export default function PlasticVsWoodComparison() {
     <section
       id="technical-comparison"
       className={styles.comparisonSection}
-      aria-label="Technical Specification Comparison: Recycled Polymer vs Timber"
+      aria-label="Product Comparison: Recycled Plastic vs Traditional Wood"
     >
       <div className="container">
         {/* Section Header */}
         <SectionHeader
-          eyebrow={c("comparison_eyebrow", "Engineering Performance Benchmark")}
+          eyebrow={c("comparison_eyebrow", "Why Choose Recycled Plastic Over Wood")}
           eyebrowIcon="hugeicons:analytics-01"
-          title={c("comparison_title", "Why Industrial Buyers & Contractors Replace Wood with Recycled Polymer")}
+          title={c("comparison_title", "Why Buyers Replace Wood with Recycled Plastic")}
           subtitle={c(
             "comparison_subtitle",
-            "A side-by-side technical evaluation across operating lifecycle, ISPM-15 export clearance, moisture absorption, and Total Cost of Ownership (TCO)."
+            "Compare real-world durability, maintenance savings, and safety between conventional wood and 100% recycled plastic."
           )}
           size="lg"
           align="center"
@@ -56,7 +56,7 @@ export default function PlasticVsWoodComparison() {
         </div>
 
         <p className={styles.audienceNotice}>
-          Tailored for: <strong>{currentCategory.targetAudience}</strong> · {currentCategory.summary}
+          Made for: <strong>{currentCategory.targetAudience}</strong> · {currentCategory.summary}
         </p>
 
         {/* Matrix Table */}
@@ -64,11 +64,11 @@ export default function PlasticVsWoodComparison() {
           <table className={styles.comparisonTable}>
             <thead>
               <tr>
-                <th scope="col">Performance Parameter</th>
+                <th scope="col">Feature & Everyday Benefit</th>
                 <th scope="col" className={styles.thPlastic}>
-                  Vishal Recycled Polymer
+                  Vishal Recycled Plastic
                 </th>
-                <th scope="col">Traditional Hardwood Timber</th>
+                <th scope="col">Traditional Wood / Timber</th>
               </tr>
             </thead>
             <tbody>
@@ -111,22 +111,22 @@ export default function PlasticVsWoodComparison() {
         {/* Action Strip */}
         <div className={styles.footerStrip}>
           <div className={styles.footerNote}>
-            <strong>Need custom dimensions or test load calculations?</strong> Our engineering team
-            prepares project-specific finite element analysis (FEA) and sample batch test specimens.
+            <strong>Need custom sizes, colors, or bulk order pricing?</strong> Our factory team
+            crafts custom dimensions and delivers test samples for your home or project.
           </div>
           <button
             type="button"
             className={styles.actionBtn}
             onClick={() =>
               openInquiryModal({
-                source: "Technical Comparison Matrix",
-                productName: activeTab === "pallets" ? "Industrial Recycled Pallet" : "Recycled Plastic Lumber Profiles",
+                source: "Product Comparison Matrix",
+                productName: activeTab === "pallets" ? "Heavy-Duty Recycled Pallet" : "Recycled Plastic Lumber Profiles",
                 category: activeTab === "pallets" ? "Pallets" : "Lumber",
               })
             }
           >
             <Icon icon="hugeicons:document-attachment" width="18" height="18" />
-            <span>Request Technical Spec Sheet</span>
+            <span>Request Details & Price Quote</span>
           </button>
         </div>
       </div>

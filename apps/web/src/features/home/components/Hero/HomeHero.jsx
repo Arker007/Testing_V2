@@ -154,38 +154,38 @@ export default function HomeHero() {
   const slides = useMemo(() => [
     {
       category: c("home_slide1_category", "Recycled Plastic Lumber"),
-      badge: c("home_slide1_badge", "Rot-Proof Polymer"),
+      badge: c("home_slide1_badge", "100% Rot-Proof & Termite-Free"),
       titleLime: c("home_slide1_title_accent", "RECYCLED"),
       titleWhite: c("home_slide1_title_main", "PLASTIC LUMBER"),
       desc: c(
         "home_slide1_desc",
-        "Premium grade recycled polymer profiles engineered to replace wood and metal. Zero rot, zero splinter, and maintenance-free durability built for fifty-plus years of structural performance."
+        "Heavy-duty recycled plastic planks and posts built to replace wood. Never rots, never splinters, and requires zero painting or maintenance for 50+ years of outdoor use."
       ),
       image: "/uploads/products/categories/plastic-lumber-1770446410430-0.webp",
       fallbackSrc: recycledPlasticProfiles,
       features: [
-        { icon: "ShieldCheck", title: c("home_slide1_f1_title", "Durable"), text: c("home_slide1_f1_desc", "Built for long-lasting structural performance") },
-        { icon: "Droplets", title: c("home_slide1_f2_title", "Weatherproof"), text: c("home_slide1_f2_desc", "Zero rot, zero splinter, moisture resistant") },
-        { icon: "Wrench", title: c("home_slide1_f3_title", "High Strength"), text: c("home_slide1_f3_desc", "High load capacity for demanding builds") },
-        { icon: "Leaf", title: c("home_slide1_f4_title", "Eco Friendly"), text: c("home_slide1_f4_desc", "100% recycled polymer profile material") },
+        { icon: "ShieldCheck", title: c("home_slide1_f1_title", "Built to Last"), text: c("home_slide1_f1_desc", "50+ years of outdoor strength without decaying") },
+        { icon: "Droplets", title: c("home_slide1_f2_title", "100% Weatherproof"), text: c("home_slide1_f2_desc", "Never rots, swells, or cracks in rain or sun") },
+        { icon: "Wrench", title: c("home_slide1_f3_title", "Heavy Strength"), text: c("home_slide1_f3_desc", "Solid load-bearing planks for decks, fences & walkways") },
+        { icon: "Leaf", title: c("home_slide1_f4_title", "Eco-Friendly"), text: c("home_slide1_f4_desc", "100% recycled plastic material that saves trees") },
       ],
     },
     {
-      category: c("home_slide2_category", "Industrial Plastic Pallets"),
-      badge: c("home_slide2_badge", "Heavy-Duty Warehouse Grade"),
+      category: c("home_slide2_category", "Heavy-Duty Plastic Pallets"),
+      badge: c("home_slide2_badge", "Warehouse & Export Ready"),
       titleLime: c("home_slide2_title_accent", "HEAVY-DUTY"),
       titleWhite: c("home_slide2_title_main", "PLASTIC PALLETS"),
       desc: c(
         "home_slide2_desc",
-        "High-capacity, injection-molded and extruded plastic pallets designed for efficient warehousing, industrial logistics, and reliable international sea freight shipping."
+        "High-strength plastic pallets built for warehouses, cold storage, and export shipping. Zero fumigation delays, splinter-free, and easy to wash clean."
       ),
       image: "/uploads/products/pallets/pallets-1770374237161-67758.webp",
       fallbackSrc: highLoadCapacity,
       features: [
-        { icon: "ShieldCheck", title: c("home_slide2_f1_title", "Heavy Duty"), text: c("home_slide2_f1_desc", "Withstands heavy static & dynamic loads") },
-        { icon: "Droplets", title: c("home_slide2_f2_title", "Chemical Resistant"), text: c("home_slide2_f2_desc", "Resistant to acids, alkalis, and oils") },
-        { icon: "Plane", title: c("home_slide2_f3_title", "Export Ready"), text: c("home_slide2_f3_desc", "Naturally phytosanitary exempt (ISPM-15)") },
-        { icon: "Leaf", title: c("home_slide2_f4_title", "Sustainable"), text: c("home_slide2_f4_desc", "Fully recyclable at end of lifecycle") },
+        { icon: "ShieldCheck", title: c("home_slide2_f1_title", "Heavy Duty"), text: c("home_slide2_f1_desc", "Handles up to 4,000 kg static warehouse loads") },
+        { icon: "Droplets", title: c("home_slide2_f2_title", "Hose Cleanable"), text: c("home_slide2_f2_desc", "Impermeable to water, oils, and chemical spills") },
+        { icon: "Plane", title: c("home_slide2_f3_title", "Export Ready"), text: c("home_slide2_f3_desc", "No bug fumigation needed for international shipping") },
+        { icon: "Leaf", title: c("home_slide2_f4_title", "100% Recyclable"), text: c("home_slide2_f4_desc", "Durable multi-year lifespan with scrap buyback value") },
       ],
     },
     {
@@ -195,15 +195,15 @@ export default function HomeHero() {
       titleWhite: c("home_slide3_title_main", "GARDEN BENCHES"),
       desc: c(
         "home_slide3_desc",
-        "Durable, heavy-duty outdoor seating systems perfect for garden, commercial, and public spaces. Built to withstand all weather conditions and last for years."
+        "Heavy-duty outdoor benches and picnic tables built for gardens, parks, schools, and commercial properties. Zero splinters, comfortable, and withstands all seasons."
       ),
       image: "/uploads/products/categories/garden-bench-1770446422580-0.webp",
       fallbackSrc: weatherResistantBg,
       features: [
-        { icon: "ShieldCheck", title: c("home_slide3_f1_title", "Weatherproof"), text: c("home_slide3_f1_desc", "Engineered to perform in all weather conditions") },
-        { icon: "Link2", title: c("home_slide3_f2_title", "Rustproof"), text: c("home_slide3_f2_desc", "Corrosion-resistant for enhanced durability") },
-        { icon: "Eye", title: c("home_slide3_f3_title", "Modern Design"), text: c("home_slide3_f3_desc", "Aesthetic and functional for all environments") },
-        { icon: "Leaf", title: c("home_slide3_f4_title", "Eco Friendly"), text: c("home_slide3_f4_desc", "Non-toxic, eco-friendly & safe for all use") },
+        { icon: "ShieldCheck", title: c("home_slide3_f1_title", "All-Weather"), text: c("home_slide3_f1_desc", "Handles scorching sun, heavy rain, and winter cold") },
+        { icon: "Link2", title: c("home_slide3_f2_title", "Zero Maintenance"), text: c("home_slide3_f2_desc", "Never needs painting, varnishing, or termite spray") },
+        { icon: "Eye", title: c("home_slide3_f3_title", "Safe & Smooth"), text: c("home_slide3_f3_desc", "Splinter-free surface safe for kids, pets, and visitors") },
+        { icon: "Leaf", title: c("home_slide3_f4_title", "Eco-Friendly"), text: c("home_slide3_f4_desc", "Made from clean recycled plastic to protect nature") },
       ],
     },
   ], [c]);

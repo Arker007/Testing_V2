@@ -16,7 +16,8 @@ import ProductListSkeletonCard from "../cards/ProductListSkeletonCard";
 import QuickViewModal from "../quick-view/QuickViewModal";
 import ProcurementAdvantage from "./ProcurementAdvantage";
 import ProcurementCtaBand from "./ProcurementCtaBand";
-import { BackToTop, InquiryModal, Pagination, Button, Divider } from "../../../../shared/ui";
+import { BackToTop, Pagination, Button, Divider } from "../../../../shared/ui";
+import { InquiryModal } from "@/features/inquiries";
 import { applicationOptions } from "../../constants";
 import {
   getImg,

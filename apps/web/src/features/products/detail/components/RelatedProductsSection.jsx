@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { ProductCard } from "@/shared/ui";
+import ProductCard from "@/features/products/components/cards/ProductCard";
 
 export default function RelatedProductsSection({ relatedProducts }) {
   if (!relatedProducts || relatedProducts.length === 0) return null;

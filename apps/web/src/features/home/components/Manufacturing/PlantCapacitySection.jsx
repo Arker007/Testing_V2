@@ -20,15 +20,15 @@ export default function PlantCapacitySection() {
         <div className={styles.headerContainer}>
           <div className={styles.eyebrow}>
             <Icon icon="hugeicons:factory" width="16" height="16" />
-            <span>{c("capacity_eyebrow", "Direct Manufacturing Scale")}</span>
+            <span>{c("capacity_eyebrow", "Direct Factory Manufacturing")}</span>
           </div>
           <h2 className={styles.title}>
-            {c("capacity_title", "High-Volume Production Capacity Built for Reliable B2B Supply")}
+            {c("capacity_title", "Direct Factory Production: From Single Pieces to Full Truckloads")}
           </h2>
           <p className={styles.subtitle}>
             {c(
               "capacity_subtitle",
-              "Vishal Enterprise operates primary polymer processing, twin-screw extrusion compounding, and heavy hydraulic compression presses to fulfill multi-ton contracts without intermediate markups."
+              "We manufacture all recycled plastic products in-house at our Gujarat facility, giving you direct factory prices, consistent heavy-duty strength, and fast delivery."
             )}
           </p>
         </div>
@@ -59,10 +59,10 @@ export default function PlantCapacitySection() {
           <div className={styles.pipelineHeader}>
             <div>
               <h3 className={styles.pipelineTitle}>
-                {c("pipeline_title", "Zero-Landfill Closed-Loop Manufacturing Process")}
+                {c("pipeline_title", "How We Turn Recycled Plastic Into Heavy-Duty Products")}
               </h3>
               <p className={styles.pipelineSubtitle}>
-                From rigid polymer feedstock to certified structural profiles & heavy-duty pallets.
+                From raw recycled plastic to finished, durable pallets and outdoor lumber.
               </p>
             </div>
             <button
@@ -77,7 +77,7 @@ export default function PlantCapacitySection() {
               }
             >
               <Icon icon="hugeicons:building-03" width="16" height="16" />
-              <span>Schedule Plant Visit / Factory Audit</span>
+              <span>Contact Factory / Schedule Visit</span>
             </button>
           </div>
 

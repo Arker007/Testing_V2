@@ -150,6 +150,22 @@ function getTableSchemas(hashedPassword) {
       sql: `CREATE INDEX IF NOT EXISTS idx_contact_messages_created_at ON contact_messages(created_at DESC)`,
       args: [],
     },
+    {
+      sql: `CREATE INDEX IF NOT EXISTS idx_site_content_section ON site_content(section)`,
+      args: [],
+    },
+    {
+      sql: `CREATE INDEX IF NOT EXISTS idx_site_content_key ON site_content(key)`,
+      args: [],
+    },
+    {
+      sql: `CREATE INDEX IF NOT EXISTS idx_products_search ON products(published, category, name)`,
+      args: [],
+    },
+    {
+      sql: `CREATE INDEX IF NOT EXISTS idx_inquiries_email_phone ON inquiries(email, phone)`,
+      args: [],
+    },
   ];
 }
 
