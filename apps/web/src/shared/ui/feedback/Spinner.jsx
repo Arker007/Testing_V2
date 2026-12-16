@@ -28,7 +28,7 @@ export default function Spinner({
   };
 
   const variantClasses = {
-    brand: "text-[#1E622A] dark:text-[#6BBF54]",
+    brand: "text-[var(--brand-green-deep)] dark:text-[var(--brand-primary)]",
     neutral: "text-slate-500 dark:text-slate-400",
     white: "text-white",
     emerald: "text-emerald-600 dark:text-emerald-400",
@@ -39,7 +39,7 @@ export default function Spinner({
 
   const spinnerIcon = (
     <Icon
-      icon="carbon:renew"
+      icon="hugeicons:refresh"
       flip={flip}
       className={`animate-spin shrink-0 ${selectedSize} ${selectedVariant} ${className}`.trim()}
       {...props}

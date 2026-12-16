@@ -1,7 +1,7 @@
 import React from "react";
 import { useSite } from "../../../shared/context/SiteContext";
 import { PageHero } from "@/shared/ui";
-import contactHeroBg from "@assets/images/maps/india_supply_chain_map_1785866798806.jpg";
+import contactHeroBg from "@assets/images/maps/india_supply_chain_map_1785866798806.webp";
 
 export default function ContactHero() {
   const { c } = useSite();

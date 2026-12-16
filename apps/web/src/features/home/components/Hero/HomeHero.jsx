@@ -6,9 +6,9 @@ import { useSite } from "../../../../shared/context/SiteContext";
 import { OptimizedImage } from "@/shared/ui";
 import styles from "./Hero.module.css";
 
-import recycledPlasticProfiles from "../../../../assets/images/marketing/recycled_plastic_profiles_1785866736886.jpg";
-import highLoadCapacity from "../../../../assets/images/backgrounds/high_load_capacity_1785866759510.jpg";
-import weatherResistantBg from "../../../../assets/images/backgrounds/weather_resistant_bg_1785866780021.jpg";
+import recycledPlasticProfiles from "../../../../assets/images/marketing/recycled_plastic_profiles_1785866736886.webp";
+import highLoadCapacity from "../../../../assets/images/backgrounds/high_load_capacity_1785866759510.webp";
+import weatherResistantBg from "../../../../assets/images/backgrounds/weather_resistant_bg_1785866780021.webp";
 
 // Slide-specific linear icons map from @iconify/react
 const iconMap = {
@@ -254,12 +254,14 @@ export default function HomeHero() {
         <img
           src={recycledPlasticProfiles}
           alt=""
+          width="1600"
+          height="900"
           className="w-full h-full object-cover object-center opacity-60 brightness-85 contrast-105 mix-blend-luminosity scale-105 pointer-events-none"
           loading="eager"
           decoding="async"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[var(--neutral-950,#061A26)]/60 via-transparent to-[var(--neutral-950,#061A26)]/50 pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--neutral-950,#061A26)]/70 via-transparent to-[var(--neutral-950,#061A26)]/40 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[var(--neutral-950)]/60 via-transparent to-[var(--neutral-950)]/50 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--neutral-950)]/70 via-transparent to-[var(--neutral-950)]/40 pointer-events-none" />
       </div>
 
       {/* Decorative Dotted Grids */}
@@ -433,16 +435,16 @@ export default function HomeHero() {
                   <defs>
                     {/* Radial Spotlight Gradient for Product Stage */}
                     <radialGradient id="stageSpotlight" cx="50%" cy="52%" r="50%">
-                      <stop offset="0%" stopColor="#78BF45" stopOpacity="0.14" />
-                      <stop offset="50%" stopColor="#061A26" stopOpacity="0.04" />
-                      <stop offset="100%" stopColor="#F2F2F2" stopOpacity="0" />
+                      <stop offset="0%" stopColor="var(--brand-green)" stopOpacity="0.14" />
+                      <stop offset="50%" stopColor="var(--brand-navy)" stopOpacity="0.04" />
+                      <stop offset="100%" stopColor="var(--bg-primary)" stopOpacity="0" />
                     </radialGradient>
 
                     {/* Floor Perspective Pedestal Shadow */}
                     <radialGradient id="floorShadowGrad" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor="#061A26" stopOpacity="0.28" />
-                      <stop offset="60%" stopColor="#061A26" stopOpacity="0.08" />
-                      <stop offset="100%" stopColor="#061A26" stopOpacity="0" />
+                      <stop offset="0%" stopColor="var(--brand-navy)" stopOpacity="0.28" />
+                      <stop offset="60%" stopColor="var(--brand-navy)" stopOpacity="0.08" />
+                      <stop offset="100%" stopColor="var(--brand-navy)" stopOpacity="0" />
                     </radialGradient>
 
                     <clipPath id="heroHexagonClip">

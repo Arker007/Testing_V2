@@ -15,6 +15,7 @@
     "test:web": "cd apps/web && npm run test",
     "test:e2e": "node --test tests/e2e/**/*.test.js",
     "verify": "npm run lint && npm run test && npm run build",
+    "perf:check": "node scripts/perf-budget.js",
     "seed:base": "node apps/api/scripts/seed.js",
     "seed:specs": "node apps/api/scripts/backfillSpecifications.js"
   },

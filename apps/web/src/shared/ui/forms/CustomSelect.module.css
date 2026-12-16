@@ -11,9 +11,9 @@
   justify-content: space-between;
   width: 100%;
   padding: 0.65rem 0.95rem;
-  background-color: var(--bg-surface, #ffffff);
-  color: var(--text-primary, #0f172a);
-  border: 1px solid var(--border-default, #e2e8f0);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-btn, 8px);
   font-size: 0.875rem;
   font-weight: 600;
@@ -24,15 +24,16 @@
 }
 
 .customSelectTrigger:hover {
-  border-color: var(--border-hover, #cbd5e1);
-  background-color: var(--bg-surface, #ffffff);
+  border-color: var(--border-strong);
+  background-color: var(--bg-surface);
   box-shadow: none;
 }
 
+.customSelectTrigger:focus-visible,
 .customSelectContainerOpen .customSelectTrigger {
-  border-color: var(--brand-primary, #16a34a);
-  background-color: var(--bg-surface, #ffffff);
-  box-shadow: 0 0 0 3px var(--brand-glow-subtle, rgba(22, 163, 74, 0.15));
+  border-color: var(--brand-primary);
+  background-color: var(--bg-surface);
+  box-shadow: 0 0 0 3px var(--brand-glow-subtle);
 }
 
 .triggerLabelWrapper {
@@ -117,8 +118,8 @@
   right: 0;
   min-width: 100%;
   z-index: var(--z-dropdown, 1000);
-  background-color: var(--bg-surface-elevated, #ffffff);
-  border: 1px solid var(--border-default, #e2e8f0);
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-lg, 10px);
   box-shadow: var(--shadow-2-down);
   padding: 0.35rem;
@@ -188,15 +189,15 @@
   white-space: nowrap;
   font-weight: 500;
   font-size: 0.8125rem;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary);
 }
 
 .customSelectOption:hover .optionLabel {
-  color: var(--brand-primary, #15803d);
+  color: var(--text-brand);
 }
 
 .customSelectOptionActive .optionLabel {
-  color: var(--brand-primary, #166534);
+  color: var(--text-brand);
   font-weight: 600;
 }
 
@@ -242,45 +243,47 @@
 /* Dark Mode Overrides */
 :global(.dark) .customSelectTrigger,
 :global([data-theme="dark"]) .customSelectTrigger {
-  background-color: var(--bg-surface, #1e293b);
-  border-color: var(--border-default, #334155);
-  color: var(--text-primary, #f8fafc);
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+  background-color: var(--bg-surface);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
 }
 
 :global(.dark) .customSelectTrigger:hover,
 :global([data-theme="dark"]) .customSelectTrigger:hover {
-  border-color: var(--border-hover, #475569);
-  background-color: var(--bg-surface-elevated, #243248);
+  border-color: var(--border-strong);
+  background-color: var(--bg-surface-elevated);
 }
 
+:global(.dark) .customSelectTrigger:focus-visible,
+:global([data-theme="dark"]) .customSelectTrigger:focus-visible,
 :global(.dark) .customSelectContainerOpen .customSelectTrigger,
 :global([data-theme="dark"]) .customSelectContainerOpen .customSelectTrigger {
-  border-color: var(--brand-primary, #22c55e);
-  background-color: var(--bg-surface, #1e293b);
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+  border-color: var(--brand-primary);
+  background-color: var(--bg-surface);
+  box-shadow: 0 0 0 3px var(--brand-glow);
 }
 
 :global(.dark) .customSelectDropdownWrapper,
 :global([data-theme="dark"]) .customSelectDropdownWrapper {
-  background-color: #1e293b;
-  border-color: #334155;
+  background-color: var(--bg-surface);
+  border-color: var(--border-default);
   box-shadow: var(--shadow-2-down);
 }
 
 :global(.dark) .optionLabel,
 :global([data-theme="dark"]) .optionLabel {
-  color: #f1f5f9;
+  color: var(--text-primary);
 }
 
 :global(.dark) .customSelectOption:hover,
 :global([data-theme="dark"]) .customSelectOption:hover {
-  background-color: rgba(34, 197, 94, 0.15);
-  color: #4ade80;
+  background-color: var(--brand-soft);
+  color: var(--text-brand);
 }
 
 :global(.dark) .customSelectOptionActive,
 :global([data-theme="dark"]) .customSelectOptionActive {
-  background-color: rgba(34, 197, 94, 0.22);
-  color: #86efac;
+  background-color: var(--brand-soft);
+  color: var(--text-brand);
 }

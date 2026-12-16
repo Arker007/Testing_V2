@@ -49,10 +49,10 @@ export function ToastProvider({ children }) {
 
 export function ToastItem({ toast, onClose }) {
   const icons = {
-    success: "solar:check-circle-bold",
-    error: "solar:danger-triangle-bold",
-    warning: "solar:danger-triangle-bold",
-    info: "solar:info-circle-bold",
+    success: "hugeicons:checkmark-circle-02",
+    error: "hugeicons:alert-02",
+    warning: "hugeicons:alert-02",
+    info: "hugeicons:information-circle",
   };
 
   const stylesMap = {
@@ -92,7 +92,7 @@ export function ToastItem({ toast, onClose }) {
         className="p-1 text-slate-400 hover:text-white rounded-lg transition-colors ml-2 cursor-pointer shrink-0"
         aria-label="Dismiss toast"
       >
-        <Icon icon="solar:close-circle-linear" className="w-4 h-4" />
+        <Icon icon="hugeicons:cancel-01" className="w-4 h-4" />
       </button>
     </Motion.div>
   );

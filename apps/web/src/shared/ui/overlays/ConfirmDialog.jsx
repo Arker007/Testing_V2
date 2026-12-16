@@ -30,17 +30,17 @@ export default function ConfirmDialog({
 }) {
   const variantConfig = {
     danger: {
-      icon: "solar:trash-bin-trash-bold",
+      icon: "hugeicons:delete-02",
       iconBg: "bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)]",
       btnVariant: "danger"
     },
     warning: {
-      icon: "solar:danger-triangle-bold",
+      icon: "hugeicons:alert-02",
       iconBg: "bg-[var(--warning-bg)] text-[var(--warning-text)] border border-[var(--warning-border)]",
       btnVariant: "warning"
     },
     brand: {
-      icon: "solar:info-circle-bold",
+      icon: "hugeicons:information-circle",
       iconBg: "bg-[var(--info-bg)] text-[var(--info-text)] border border-[var(--info-border)]",
       btnVariant: "primary"
     },

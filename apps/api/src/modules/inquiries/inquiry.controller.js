@@ -4,6 +4,14 @@
  */
 const inquiryService = require("./inquiry.service");
 
+function parseBoundedPagination(query) {
+  const rawLimit = Number.parseInt(query?.limit, 10);
+  const rawOffset = Number.parseInt(query?.offset, 10);
+  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 1000) : 1000;
+  const offset = Number.isFinite(rawOffset) && rawOffset >= 0 ? rawOffset : 0;
+  return { limit, offset };
+}
+
 class InquiryController {
   /**
    * POST /api/contact
@@ -12,8 +20,8 @@ class InquiryController {
     try {
       const result = await inquiryService.submitContactForm(req.body);
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to submit contact form" });
     }
   }
 
@@ -22,12 +30,12 @@ class InquiryController {
    */
   async getAllContactMessages(req, res) {
     try {
-      const limit = parseInt(req.query.limit, 10) || 1000;
-      const offset = parseInt(req.query.offset, 10) || 0;
+      const { limit, offset } = parseBoundedPagination(req.query);
       const result = await inquiryService.getAllContactMessages(limit, offset);
+      res.setHeader("Cache-Control", "no-store");
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to load contact messages" });
     }
   }
 
@@ -38,8 +46,8 @@ class InquiryController {
     try {
       const result = await inquiryService.submitProductInquiry(req.body);
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to submit inquiry" });
     }
   }
 
@@ -48,12 +56,12 @@ class InquiryController {
    */
   async getAllInquiries(req, res) {
     try {
-      const limit = parseInt(req.query.limit, 10) || 1000;
-      const offset = parseInt(req.query.offset, 10) || 0;
+      const { limit, offset } = parseBoundedPagination(req.query);
       const result = await inquiryService.getAllInquiries(limit, offset);
+      res.setHeader("Cache-Control", "no-store");
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to load inquiries" });
     }
   }
 
@@ -74,8 +82,8 @@ class InquiryController {
       }
 
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to delete inquiry" });
     }
   }
 
@@ -92,8 +100,8 @@ class InquiryController {
       }
 
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to delete contact message" });
     }
   }
 }

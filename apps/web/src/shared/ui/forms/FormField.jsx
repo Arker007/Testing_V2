@@ -66,7 +66,7 @@ export default function FormField({
                 className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors ml-0.5"
                 title={tooltip}
               >
-                <Icon icon="carbon:information" className="w-3.5 h-3.5 inline shrink-0" />
+                <Icon icon="hugeicons:information-circle" className="w-3.5 h-3.5 inline shrink-0" />
               </span>
             )}
           </label>
@@ -78,7 +78,7 @@ export default function FormField({
 
         {error ? (
           <p className="text-xs font-medium text-[var(--color-danger)] flex items-center gap-1 mt-0.5 animate-fadeIn">
-            <Icon icon="solar:danger-triangle-linear" className="w-3.5 h-3.5 shrink-0" />
+            <Icon icon="hugeicons:alert-02" className="w-3.5 h-3.5 shrink-0" />
             <span>{error}</span>
           </p>
         ) : hint ? (

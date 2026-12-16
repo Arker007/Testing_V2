@@ -69,7 +69,7 @@ export default function ContactFaqSection() {
               href={waLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[var(--radius-btn,6px)] bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-sm shadow-sm transition-all whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[var(--radius-btn,6px)] bg-[var(--color-whatsapp)] hover:bg-[var(--whatsapp-hover)] text-white font-bold text-sm shadow-sm transition-all whitespace-nowrap"
             >
               <WhatsAppIcon />
               <span>Chat on WhatsApp</span>

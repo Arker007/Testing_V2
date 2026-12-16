@@ -11,9 +11,10 @@ class MediaController {
   async getAllMedia(req, res) {
     try {
       const result = await mediaService.getAllMedia();
+      res.setHeader("Cache-Control", "private, no-store");
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to load media" });
     }
   }
 
@@ -24,8 +25,8 @@ class MediaController {
     try {
       const result = await mediaService.createMedia(req.body);
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to create media record" });
     }
   }
 
@@ -35,9 +36,10 @@ class MediaController {
   async getAllCertifications(req, res) {
     try {
       const result = await mediaService.getAllCertifications();
+      res.setHeader("Cache-Control", "public, max-age=120, stale-while-revalidate=600");
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to load certifications" });
     }
   }
 }

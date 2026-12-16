@@ -30,10 +30,10 @@ export default function CookieConsent() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:bottom-4 z-[9999] max-w-sm w-full bg-[var(--bg-surface,#ffffff)] dark:bg-[var(--bg-surface,#1e2530)] border border-[var(--border-subtle)] p-5 rounded-[var(--radius-card,8px)] shadow-xl animate-in slide-in-from-bottom-5 fade-in duration-300">
+    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:bottom-4 z-[9999] max-w-sm w-full bg-[var(--bg-surface)] dark:bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 rounded-[var(--radius-card,8px)] shadow-xl animate-in slide-in-from-bottom-5 fade-in duration-300">
       <div className="flex items-start gap-3 mb-3">
-        <div className="text-[var(--brand-primary,#059669)] mt-0.5 shrink-0">
-          <Icon icon="carbon:cookie" className="w-5 h-5" />
+        <div className="text-[var(--brand-primary)] mt-0.5 shrink-0">
+          <Icon icon="hugeicons:cookie" className="w-5 h-5" />
         </div>
         <div>
           <h3 className="text-[var(--text-primary)] font-bold text-sm mb-1 tracking-tight">We value your privacy</h3>

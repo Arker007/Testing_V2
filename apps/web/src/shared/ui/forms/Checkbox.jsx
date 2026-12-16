@@ -86,9 +86,9 @@ const Checkbox = forwardRef(function Checkbox(
           }`}
         >
           {indeterminate ? (
-            <Icon icon="solar:minus-bold" className={`${currentIconSize} text-slate-950 font-bold`} />
+            <span aria-hidden="true" className="block w-2.5 h-0.5 bg-slate-950 rounded-full" />
           ) : checked ? (
-            <Icon icon="solar:check-read-bold" className={`${currentIconSize} text-slate-950 font-bold`} />
+            <Icon icon="hugeicons:tick-02" className={`${currentIconSize} text-slate-950 font-bold`} />
           ) : null}
         </div>
       </div>

@@ -73,7 +73,7 @@ export default function MobileBottomNav() {
         className={`${styles.navItem} ${styles.waItem}`}
         aria-label="Chat on WhatsApp"
       >
-        <Icon icon="hugeicons:chat-01" className="w-5 h-5 mb-0.5 text-[#25D366]" />
+        <Icon icon="hugeicons:chat-01" className="w-5 h-5 mb-0.5 text-[var(--color-whatsapp)]" />
         <span>WhatsApp</span>
       </a>
 

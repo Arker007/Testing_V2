@@ -23,7 +23,7 @@ export function FaqAccordionItem({
 
   return (
     <div
-      className={`group rounded-[var(--radius-card,8px)] overflow-hidden transition-all duration-200 bg-[var(--bg-surface,#ffffff)] dark:bg-[var(--bg-surface,#1e2530)] border ${
+      className={`group rounded-[var(--radius-card,8px)] overflow-hidden transition-all duration-200 bg-[var(--bg-surface)] dark:bg-[var(--dark-bg-card-elevated)] border ${
         isOpen
           ? "border-[var(--border-default)] !border-l-4 !border-l-[var(--brand-primary)] shadow-xs bg-[var(--bg-surface)]"
           : "border-[var(--border-subtle)] hover:border-[var(--border-default)] hover:shadow-2xs"

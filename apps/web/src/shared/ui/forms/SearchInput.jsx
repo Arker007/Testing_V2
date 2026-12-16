@@ -47,7 +47,7 @@ export default function SearchInput({
   return (
     <div className={`relative inline-flex items-center w-full ${className}`.trim()}>
       <Icon
-        icon="solar:magnifer-linear"
+        icon="hugeicons:search-01"
         className={`absolute text-[var(--text-muted)] pointer-events-none ${selectedIconSize}`}
       />
       <input
@@ -65,7 +65,7 @@ export default function SearchInput({
           className="absolute right-2.5 p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-full hover:bg-[var(--bg-surface-secondary)] transition-colors cursor-pointer"
           aria-label="Clear search"
         >
-          <Icon icon="solar:close-circle-bold" className="w-4 h-4" />
+          <Icon icon="hugeicons:cancel-circle" className="w-4 h-4" />
         </button>
       )}
     </div>

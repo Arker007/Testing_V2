@@ -70,11 +70,19 @@ export function SiteProvider({ children }) {
     const c = useCallback((key, fallback = '') => cms[key] || fallback, [cms])
     // Helper: get company value with fallback
     const co = useCallback((key, fallback = '') => company[key] || fallback, [company])
+    // Trigger inquiry modal cleanly via custom event
+    const openInquiryModal = useCallback((detail = {}) => {
+        if (typeof window === 'undefined') return
+        const product = detail?.product
+            || (detail?.productName ? { name: detail.productName, category: detail.category, source: detail.source } : undefined)
+        window.dispatchEvent(new CustomEvent('open-inquiry-modal', { detail: { ...detail, product } }))
+    }, [])
 
     const uiValue = useMemo(() => ({
         mobileMenuOpen,
-        setMobileMenuOpen
-    }), [mobileMenuOpen])
+        setMobileMenuOpen,
+        openInquiryModal,
+    }), [mobileMenuOpen, openInquiryModal])
 
     const value = useMemo(() => ({
         company,
@@ -82,7 +90,8 @@ export function SiteProvider({ children }) {
         c,
         co,
         ready,
-    }), [company, cms, c, co, ready])
+        openInquiryModal,
+    }), [company, cms, c, co, ready, openInquiryModal])
 
     return (
         <SiteUIContext.Provider value={uiValue}>

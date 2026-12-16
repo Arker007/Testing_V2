@@ -16,7 +16,7 @@
 :global(.dark) .hero,
 :root[data-theme="dark"] .hero,
 html.dark .hero {
-  background: var(--bg-primary, #061A26);
+  background: var(--bg-primary);
 }
 
 /* Diagonal Split Slices for Desktop */
@@ -397,7 +397,7 @@ html.dark .dotsPatternRightBottom,
 
 .featureColumn:hover .featureIconRing {
   background: transparent !important;
-  border-color: var(--brand-hover, #8ED35A);
+  border-color: var(--brand-hover);
   transform: translateY(-2px);
 }
 
@@ -412,7 +412,7 @@ html.dark .dotsPatternRightBottom,
   font-family: var(--font-family-primary, var(--font-sans));
   font-size: clamp(0.75rem, 0.9vw, 0.8125rem) !important;
   font-weight: 700 !important;
-  color: var(--text-inverse, #FFFFFF) !important;
+  color: var(--text-inverse) !important;
   text-transform: uppercase !important;
   letter-spacing: 0.04em !important;
   line-height: 1.25 !important;
@@ -428,7 +428,7 @@ html.dark .dotsPatternRightBottom,
   font-family: var(--font-family-primary, var(--font-sans));
   font-size: clamp(0.7rem, 0.8vw, 0.75rem) !important;
   font-weight: 400 !important;
-  color: var(--text-inverse-muted, #CBD5E1) !important;
+  color: var(--text-inverse-muted) !important;
   line-height: 1.45 !important;
   max-width: 148px;
   margin: 0 auto;
@@ -469,7 +469,7 @@ html.dark .dotsPatternRightBottom,
 }
 
 .exploreBtn:hover {
-  background: var(--brand-hover, #8ED35A) !important;
+  background: var(--brand-hover) !important;
   color: var(--action-primary-text, var(--brand-navy)) !important;
   transform: translateY(-2px);
   box-shadow: none;
@@ -584,8 +584,8 @@ html.dark .dotsPatternRightBottom,
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--bg-surface, #FFFFFF);
-  border: 1px solid var(--border-subtle, #D6E0E3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 8px 18px;
   box-shadow: var(--shadow-sm);
@@ -598,7 +598,7 @@ html.dark .dotsPatternRightBottom,
 :root[data-theme="dark"] .paginationDots,
 html.dark .paginationDots,
 :global(.dark-context) .paginationDots {
-  background: var(--bg-surface-secondary, #132E40);
+  background: var(--bg-surface-secondary);
   border-color: var(--border-subtle);
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
 }
@@ -634,12 +634,12 @@ html.dark .paginationDots,
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--neutral-400, #CBD5E1);
+  background: var(--neutral-400);
   transition: all 0.25s ease;
 }
 
 .paginationDot:hover:not(.paginationDotActive)::after {
-  background: var(--neutral-500, #64748B);
+  background: var(--neutral-500);
   transform: scale(1.3);
 }
 
@@ -657,8 +657,8 @@ html.dark .paginationDots,
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  background: var(--bg-surface, #FFFFFF);
-  border: 1px solid var(--border-subtle, #D6E0E3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
   padding: 0.85rem 1.35rem;
   box-shadow: var(--shadow-md);
@@ -673,7 +673,7 @@ html.dark .paginationDots,
 :global(.dark) .assistanceCard,
 :root[data-theme="dark"] .assistanceCard,
 html.dark .assistanceCard {
-  background: var(--bg-surface, #0A2233) !important;
+  background: var(--bg-surface) !important;
   border-color: var(--border-subtle) !important;
 }
 
@@ -704,7 +704,7 @@ html.dark .assistanceCard {
 .assistanceLabel {
   font-size: 0.8125rem;
   font-weight: 800;
-  color: var(--text-primary, #061A26) !important;
+  color: var(--text-primary) !important;
   letter-spacing: 0.04em;
   text-align: left;
 }
@@ -719,7 +719,7 @@ html.dark .assistanceLabel {
 .assistanceSub {
   font-size: 0.775rem;
   font-weight: 400;
-  color: var(--text-secondary, #334155) !important;
+  color: var(--text-secondary) !important;
   line-height: 1.35;
   max-width: 240px;
   text-align: left;
@@ -736,9 +736,9 @@ html.dark .assistanceSub {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  background: var(--brand-navy, #061A26) !important;
-  border: 1px solid var(--brand-navy, #061A26) !important;
-  color: var(--text-inverse, #F2F2F2) !important;
+  background: var(--brand-navy) !important;
+  border: 1px solid var(--brand-navy) !important;
+  color: var(--text-inverse) !important;
   font-size: 0.775rem;
   font-weight: 700;
   padding: 0.55rem 1rem;
@@ -753,23 +753,23 @@ html.dark .assistanceSub {
 :global(.dark) .assistanceBtn,
 :root[data-theme="dark"] .assistanceBtn,
 html.dark .assistanceBtn {
-  background: var(--bg-surface-secondary, #132E40) !important;
+  background: var(--bg-surface-secondary) !important;
   border: 1px solid var(--border-subtle) !important;
   color: var(--text-primary) !important;
 }
 
 .assistanceBtn * {
-  color: var(--text-inverse, #F2F2F2) !important;
+  color: var(--text-inverse) !important;
 }
 
 .assistanceBtn:hover {
-  background: var(--brand-green, #78BF45) !important;
-  border-color: var(--brand-green, #78BF45) !important;
-  color: var(--brand-navy, #061A26) !important;
+  background: var(--brand-green) !important;
+  border-color: var(--brand-green) !important;
+  color: var(--brand-navy) !important;
 }
 
 .assistanceBtn:hover * {
-  color: var(--brand-navy, #061A26) !important;
+  color: var(--brand-navy) !important;
 }
 
 /* ── Responsive Behavior ── */

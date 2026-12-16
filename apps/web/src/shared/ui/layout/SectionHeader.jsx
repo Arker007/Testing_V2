@@ -66,7 +66,7 @@ export default function SectionHeader({
       return (
         <>
           {parts[0]}
-          <span className="text-[var(--brand-primary,#059669)] dark:text-emerald-400 font-extrabold">
+          <span className="text-[var(--brand-primary)] dark:text-emerald-400 font-extrabold">
             {highlightText}
           </span>
           {parts.slice(1).join(highlightText)}
@@ -77,7 +77,7 @@ export default function SectionHeader({
     return (
       <>
         {title}{" "}
-        <span className="text-[var(--brand-primary,#059669)] dark:text-emerald-400 font-extrabold">
+        <span className="text-[var(--brand-primary)] dark:text-emerald-400 font-extrabold">
           {highlightText}
         </span>
       </>
@@ -112,7 +112,7 @@ export default function SectionHeader({
       )}
 
       {accentLine && (
-        <div className={`h-[2px] w-12 bg-[var(--brand-primary,#059669)] rounded-full my-4 ${align === "center" ? "mx-auto" : ""}`} />
+        <div className={`h-[2px] w-12 bg-[var(--brand-primary)] rounded-full my-4 ${align === "center" ? "mx-auto" : ""}`} />
       )}
 
       {effectiveSubtitle && (

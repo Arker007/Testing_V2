@@ -70,7 +70,7 @@ export default function Avatar({
   return (
     <div className={`relative inline-flex items-center justify-center shrink-0 ${className}`.trim()} {...props}>
       <div
-        className={`${currentSize} ${currentShape} overflow-hidden bg-[var(--brand-soft)] border border-[var(--brand-border)] text-[#1E622A] dark:text-[#6BBF54] font-bold flex items-center justify-center select-none shadow-xs`}
+        className={`${currentSize} ${currentShape} overflow-hidden bg-[var(--brand-soft)] border border-[var(--brand-border)] text-[var(--brand-green-deep)] dark:text-[var(--brand-primary)] font-bold flex items-center justify-center select-none shadow-xs`}
       >
         {showImage ? (
           <img

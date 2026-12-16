@@ -81,7 +81,7 @@ export default function FileUpload({
       ) : (
         <>
           <div className="w-12 h-12 rounded-2xl bg-[var(--brand-soft)] text-[var(--text-brand)] border border-[var(--border-brand)] flex items-center justify-center mb-3">
-            <Icon icon="solar:upload-track-linear" className="w-6 h-6" />
+            <Icon icon="hugeicons:upload-01" className="w-6 h-6" />
           </div>
           <p className="text-sm font-bold text-[var(--text-primary)] text-center">
             Upload Files

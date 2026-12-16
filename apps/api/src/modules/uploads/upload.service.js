@@ -6,6 +6,30 @@ const path = require("path");
 const uploadRepository = require("./upload.repository");
 const uploadMapper = require("./upload.mapper");
 
+const ALLOWED_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".gif", ".webp"]);
+
+function sanitizeSlug(raw, maxLen = 50) {
+  if (!raw || typeof raw !== "string") return null;
+  const cleaned = raw
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, maxLen);
+  return cleaned || null;
+}
+
+function assertWithinBase(baseDir, candidatePath) {
+  const resolvedBase = path.resolve(baseDir);
+  const resolvedTarget = path.resolve(candidatePath);
+  if (
+    resolvedTarget !== resolvedBase &&
+    !resolvedTarget.startsWith(resolvedBase + path.sep)
+  ) {
+    throw new Error("Invalid upload target path");
+  }
+  return resolvedTarget;
+}
+
 class UploadService {
   /**
    * Process array of uploaded image files.
@@ -15,21 +39,30 @@ class UploadService {
       return { error: "No files uploaded", status: 400 };
     }
 
-    const category = body.category
-      ? body.category.toLowerCase().replace(/[^a-z0-9-]/g, "-")
-      : null;
-    const itemName = body.itemName
-      ? body.itemName.toLowerCase().replace(/[^a-z0-9-]/g, "-").substring(0, 50)
-      : null;
-    const uploadsDir = uploadRepository.getUploadsDir();
+    const category = sanitizeSlug(body.category, 60);
+    const itemName = sanitizeSlug(body.itemName, 50);
+    const uploadsDir = path.resolve(uploadRepository.getUploadsDir());
 
     const processedUrls = [];
     for (let index = 0; index < files.length; index++) {
       const f = files[index];
       const originalPath = f.path;
-      let finalPath = originalPath;
-      let filename = f.filename;
-      const ext = path.extname(f.originalname);
+      const ext = path.extname(f.originalname || "").toLowerCase();
+
+      if (!ALLOWED_EXTENSIONS.has(ext)) {
+        uploadRepository.deleteFile(originalPath);
+        return { error: "Unsupported image file extension", status: 400 };
+      }
+
+      const verification = await uploadRepository.verifyImage(originalPath);
+      if (!verification.valid) {
+        uploadRepository.deleteFile(originalPath);
+        return {
+          error: verification.error || "Invalid image file content",
+          status: 400,
+        };
+      }
+
       const timestamp = Date.now();
       const uniqueId = Math.round(Math.random() * 1e5);
 
@@ -42,23 +75,21 @@ class UploadService {
         baseName = `${timestamp}-${uniqueId}`;
       }
 
+      const newFilename = `${baseName}${ext}`;
+      let targetDir = uploadsDir;
+      let filename = newFilename;
+
       if (category) {
-        const categoryDir = path.join(uploadsDir, category);
-        uploadRepository.ensureDir(categoryDir);
-
-        const newFilename = `${baseName}${ext}`;
-        const newPath = path.join(categoryDir, newFilename);
-
-        uploadRepository.renameFile(originalPath, newPath);
-        finalPath = newPath;
+        targetDir = assertWithinBase(uploadsDir, path.join(uploadsDir, category));
+        uploadRepository.ensureDir(targetDir);
         filename = `${category}/${newFilename}`;
-      } else {
-        const newFilename = `${baseName}${ext}`;
-        const newPath = path.join(uploadsDir, newFilename);
-        uploadRepository.renameFile(originalPath, newPath);
-        finalPath = newPath;
-        filename = newFilename;
       }
+
+      const finalPath = assertWithinBase(
+        uploadsDir,
+        path.join(targetDir, newFilename)
+      );
+      uploadRepository.renameFile(originalPath, finalPath);
 
       const result = await uploadRepository.optimizeImage(
         finalPath,

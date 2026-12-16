@@ -4,6 +4,7 @@
  */
 const inquiryRepository = require("./inquiry.repository");
 const inquiryMapper = require("./inquiry.mapper");
+const { invalidate } = require("../../infrastructure/cache/cache");
 
 class InquiryService {
   /**
@@ -32,6 +33,7 @@ class InquiryService {
         phone,
         message: formattedMessage,
       });
+      invalidate("stats");
       return { success: true, id: result.lastID, type: "inquiry" };
     } else {
       const result = await inquiryRepository.createContactMessage({
@@ -40,6 +42,7 @@ class InquiryService {
         subject: resolvedSubject,
         message,
       });
+      invalidate("stats");
       return { success: true, id: result.lastID, type: "message" };
     }
   }
@@ -67,6 +70,7 @@ class InquiryService {
       phone,
       message,
     });
+    invalidate("stats");
 
     return { success: true, id: result.lastID };
   }
@@ -96,17 +100,21 @@ class InquiryService {
 
     if (normType === "contact_form" || normType === "contact" || normType === "message") {
       const result = await inquiryRepository.deleteContactMessage(id);
+      invalidate("stats");
       return { success: true, changes: result.changes, type: "contact_form" };
     } else if (normType === "product_inquiry" || normType === "inquiry" || normType === "product") {
       const result = await inquiryRepository.deleteInquiry(id);
+      invalidate("stats");
       return { success: true, changes: result.changes, type: "product_inquiry" };
     } else if (!normType) {
       // Fallback if type not specified: try product inquiry first, then contact message
       const inqRes = await inquiryRepository.deleteInquiry(id);
       if (inqRes && inqRes.changes > 0) {
+        invalidate("stats");
         return { success: true, changes: inqRes.changes, type: "product_inquiry" };
       }
       const msgRes = await inquiryRepository.deleteContactMessage(id);
+      invalidate("stats");
       return { success: true, changes: msgRes.changes, type: "contact_form" };
     } else {
       return { error: "Invalid inquiry type", status: 400 };

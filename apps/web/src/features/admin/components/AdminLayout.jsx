@@ -101,6 +101,12 @@ export default function AdminLayout() {
         e.preventDefault();
         setShowSearchCmd(true);
       }
+      if (e.key === "Escape") {
+        setShowNotifDropdown(false);
+        if (window.innerWidth <= MOBILE_BREAKPOINT) {
+          setSidebarOpen(false);
+        }
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -149,6 +155,7 @@ export default function AdminLayout() {
     <div className={styles.shell}>
       {isMobile && sidebarOpen && (
         <button
+          type="button"
           className={styles.backdrop}
           onClick={() => setSidebarOpen(false)}
           aria-label="Close sidebar"

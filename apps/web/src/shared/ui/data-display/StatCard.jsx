@@ -27,7 +27,7 @@ export default function StatCard({
   return (
     <Card
       variant="elevated"
-      className={`p-6 relative overflow-hidden backdrop-blur-sm bg-white/95 dark:bg-[var(--surface,#161c24)] border border-slate-200/90 dark:border-[var(--border-subtle,rgba(242,242,242,0.12))] rounded-[var(--radius-card,8px)] transition-all hover:border-[var(--brand-primary)]/40 ${className}`.trim()}
+      className={`p-6 relative overflow-hidden backdrop-blur-sm bg-white/95 dark:bg-[var(--dark-bg-card)] border border-slate-200/90 dark:border-[var(--border-subtle)] rounded-[var(--radius-card,8px)] transition-all hover:border-[var(--brand-primary)]/40 ${className}`.trim()}
       {...props}
     >
       <div className="flex items-start justify-between gap-4">

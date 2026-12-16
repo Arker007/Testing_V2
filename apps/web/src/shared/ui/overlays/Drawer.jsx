@@ -30,15 +30,17 @@ export default function Drawer({
   children,
 }) {
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    if (!isOpen) return;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   const sizeClasses = {
     right: {
@@ -139,7 +141,7 @@ export default function Drawer({
                 className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] transition-colors cursor-pointer"
                 aria-label="Close drawer"
               >
-                <Icon icon="solar:close-circle-bold" className="w-5 h-5" />
+                <Icon icon="hugeicons:cancel-circle" className="w-5 h-5" />
               </button>
             </div>
 

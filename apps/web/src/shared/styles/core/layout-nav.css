@@ -218,11 +218,11 @@
 .vertical-axis-left {
   position: relative;
   padding-left: var(--space-comp-lg, 24px);
-  border-left: 2px solid var(--border-subtle, #E2E8F0);
+  border-left: 2px solid var(--border-subtle);
 }
 
 .vertical-axis-left:focus-within {
-  border-left-color: var(--brand-primary, #6BBF54);
+  border-left-color: var(--brand-primary);
 }
 
 /* ─── Whitespace Engineering: Micro vs. Macro ────────────── */
@@ -287,7 +287,7 @@
 }
 
 .proximity-card {
-  background-color: var(--bg-surface-secondary, #F8FAFC);
+  background-color: var(--bg-surface-secondary);
   border: none !important;
   box-shadow: none !important;
   padding: var(--space-comp-lg, 24px);
@@ -296,7 +296,7 @@
 }
 
 .proximity-card:hover {
-  background-color: var(--neutral-100, #F1F5F9);
+  background-color: var(--neutral-100);
 }
 
 /* ─── Scale, Proportion & Eye Routing ─────────────────────── */
@@ -310,8 +310,8 @@
   font-size: var(--font-size-base, 1rem);
   font-weight: 800;
   letter-spacing: 0.02em;
-  background: var(--brand-primary, #6BBF54) !important;
-  color: var(--navy-950, #0B0E14) !important;
+  background: var(--brand-primary) !important;
+  color: var(--navy-950) !important;
   border-radius: var(--radius-btn, 6px);
   box-shadow: var(--shadow-md);
   transition: all var(--motion-fast) var(--ease-standard);
@@ -319,7 +319,7 @@
 }
 
 .action-primary-dominant:hover {
-  background: var(--brand-400, #7ACC63) !important;
+  background: var(--brand-400) !important;
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
 }
@@ -333,15 +333,15 @@
   font-size: var(--font-size-sm, 0.8125rem);
   font-weight: 600;
   background: transparent;
-  color: var(--text-secondary, #4E4E4E);
-  border: 1px solid var(--border-default, #CBD5E1);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-btn, 6px);
   transition: all var(--motion-fast) var(--ease-standard);
 }
 
 .action-secondary-muted:hover {
-  color: var(--text-primary, #1A1A1A);
-  border-color: var(--brand-primary, #6BBF54);
+  color: var(--text-primary);
+  border-color: var(--brand-primary);
   background: var(--brand-soft, rgba(107, 191, 84, 0.08));
 }
 

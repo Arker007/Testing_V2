@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion as Motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
@@ -28,19 +28,36 @@ export default function Modal({
   className = "",
   preventClose = false,
 }) {
+  const titleId = useId();
+  const descriptionId = useId();
+  const dialogRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape" && isOpen && !preventClose) {
         onClose?.();
       }
     };
+    const originalOverflow = document.body.style.overflow;
     if (isOpen) {
+      previousFocusRef.current = document.activeElement;
       document.body.style.overflow = "hidden";
       window.addEventListener("keydown", handleKeyDown);
+      requestAnimationFrame(() => {
+        if (dialogRef.current && !dialogRef.current.contains(document.activeElement)) {
+          dialogRef.current.focus();
+        }
+      });
     }
     return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
+      if (isOpen) {
+        document.body.style.overflow = originalOverflow;
+        window.removeEventListener("keydown", handleKeyDown);
+        if (previousFocusRef.current && typeof previousFocusRef.current.focus === "function") {
+          previousFocusRef.current.focus();
+        }
+      }
     };
   }, [isOpen, onClose, preventClose]);
 
@@ -63,29 +80,37 @@ export default function Modal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: transitionBase }}
             exit={{ opacity: 0, transition: transitionFast }}
-            className="fixed inset-0 bg-[var(--scrim-overlay,rgba(15,23,42,0.65))] backdrop-blur-xs"
+            className="fixed inset-0 bg-[var(--scrim-overlay)] backdrop-blur-xs"
             onClick={preventClose ? undefined : onClose}
+            aria-hidden="true"
           />
 
           {/* Dialog Container */}
           <Motion.div
+            ref={dialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={title ? titleId : undefined}
+            aria-describedby={description ? descriptionId : undefined}
+            aria-label={!title ? "Dialog" : undefined}
             variants={modalScaleVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
-            className={`relative w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--radius-modal,16px)] shadow-[var(--shadow-modal)] overflow-hidden flex flex-col z-10 m-auto max-h-[min(92vh,90dvh,820px)] ${selectedSize} ${className}`.trim()}
+            className={`relative w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--radius-modal,16px)] shadow-[var(--shadow-modal)] overflow-hidden flex flex-col z-10 m-auto max-h-[min(92vh,90dvh,820px)] focus:outline-none ${selectedSize} ${className}`.trim()}
           >
             {/* Modal Header */}
             {(title || description) && (
               <div className="flex items-start justify-between p-4 sm:p-6 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/50 shrink-0">
                 <div>
                   {title && (
-                    <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+                    <h3 id={titleId} className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
                       {title}
                     </h3>
                   )}
                   {description && (
-                    <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
+                    <p id={descriptionId} className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
                       {description}
                     </p>
                   )}
@@ -97,7 +122,7 @@ export default function Modal({
                     className="min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] flex items-center justify-center p-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-lg hover:bg-[var(--bg-surface-secondary)] transition-colors ml-4 cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:outline-none shrink-0"
                     aria-label="Close dialog"
                   >
-                    <Icon icon="solar:close-circle-bold" className="w-5 h-5" />
+                    <Icon icon="hugeicons:cancel-circle" className="w-5 h-5" />
                   </button>
                 )}
               </div>
@@ -110,7 +135,7 @@ export default function Modal({
                 className="absolute top-3 right-3 z-10 min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] flex items-center justify-center p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:outline-none"
                 aria-label="Close dialog"
               >
-                <Icon icon="carbon:close" className="w-5 h-5" />
+                <Icon icon="hugeicons:cancel-circle" className="w-5 h-5" />
               </button>
             )}
 

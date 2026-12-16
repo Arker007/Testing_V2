@@ -60,8 +60,8 @@ export default function Progress({
 
     const strokeColors = {
       brand: "var(--brand-primary)",
-      success: "#10b981",
-      warning: "#f59e0b",
+      success: "var(--accent-emerald-500)",
+      warning: "var(--accent-amber-500)",
       danger: "var(--danger-500)",
       info: "var(--info-500)",
     };

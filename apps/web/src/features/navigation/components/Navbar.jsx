@@ -11,6 +11,25 @@ import styles from "../styles/navbar.module.css";
 import { ProductService } from "../../products/services/product.service";
 import { CategoryService } from "../../categories/services/category.service";
 
+const ROUTE_PREFETCHERS = {
+  "/": () => import("../../../pages/Home"),
+  "/products": () => import("../../../pages/Products"),
+  "/manufacturing": () => import("../../../pages/Manufacturing"),
+  "/sustainability": () => import("../../../pages/Sustainability"),
+  "/about": () => import("../../../pages/About"),
+  "/contact": () => import("../../../pages/Contact"),
+};
+
+const prefetchedRoutes = new Set();
+function prefetchRoute(path) {
+  if (prefetchedRoutes.has(path)) return;
+  const loader = ROUTE_PREFETCHERS[path];
+  if (loader) {
+    prefetchedRoutes.add(path);
+    loader().catch(() => prefetchedRoutes.delete(path));
+  }
+}
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
@@ -19,21 +38,26 @@ export default function Navbar() {
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
+  const productsLoadedRef = useRef(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { co, cms } = useSite();
   const { mobileMenuOpen: open, setMobileMenuOpen: setOpen } = useSiteUI();
   const isPageVisible = (key) => cms?.[key] !== "0";
   const headerRef = useRef(null);
+  const navRef = useRef(null);
   const lastHeaderHeightRef = useRef(0);
 
   useEffect(() => {
-    if (!headerRef.current) return;
+    const target = navRef.current;
+    if (!target) return;
+
     const updateHeaderHeight = (entries) => {
-      const rawHeight = entries?.[0]?.contentRect?.height || headerRef.current?.offsetHeight;
-      if (rawHeight) {
+      const el = navRef.current;
+      const rawHeight = entries?.[0]?.contentRect?.height || el?.offsetHeight;
+      if (rawHeight && rawHeight > 0) {
         const rounded = Math.round(rawHeight);
-        if (rounded !== lastHeaderHeightRef.current) {
+        if (rounded < 150 && rounded !== lastHeaderHeightRef.current) {
           lastHeaderHeightRef.current = rounded;
           document.documentElement.style.setProperty("--header-height", `${rounded}px`);
         }
@@ -42,7 +66,7 @@ export default function Navbar() {
 
     if (typeof ResizeObserver !== "undefined") {
       const observer = new ResizeObserver(updateHeaderHeight);
-      observer.observe(headerRef.current);
+      observer.observe(target);
       return () => observer.disconnect();
     } else {
       updateHeaderHeight();
@@ -81,6 +105,7 @@ export default function Navbar() {
     pathname.startsWith("/products") || pathname.startsWith("/product");
 
   useEffect(() => {
+    let active = true;
     const pf = window.__prefetch || {};
     const categoriesPromise =
       pf.categories || CategoryService.getAll();
@@ -88,21 +113,64 @@ export default function Navbar() {
     // Load categories immediately to render main navigation
     categoriesPromise
       .then((cd) => {
-        if (cd?.categories && Array.isArray(cd.categories)) {
+        if (active && cd?.categories && Array.isArray(cd.categories)) {
           setCategories(cd.categories);
         }
       })
-      .catch((err) => console.error("Error loading categories:", err));
+      .catch(() => {});
 
-    const productsPromise = pf.products || ProductService.getProducts();
-    productsPromise
-      .then((pd) => {
-        if (pd?.products && Array.isArray(pd.products)) {
-          setProducts(pd.products);
-        }
-      })
-      .catch((err) => console.error("Error loading products:", err));
+    const loadProductsForNav = () => {
+      if (productsLoadedRef.current) return;
+      productsLoadedRef.current = true;
+      const productsPromise = pf.products || ProductService.getProducts();
+      productsPromise
+        .then((pd) => {
+          if (active && pd?.products && Array.isArray(pd.products)) {
+            setProducts(pd.products);
+          }
+        })
+        .catch(() => {});
+    };
+
+    if (pf.products) {
+      loadProductsForNav();
+      return () => {
+        active = false;
+      };
+    }
+
+    let idleHandle = null;
+    let timerHandle = null;
+    if (typeof window.requestIdleCallback === "function") {
+      idleHandle = window.requestIdleCallback(loadProductsForNav, { timeout: 2000 });
+    } else {
+      timerHandle = window.setTimeout(loadProductsForNav, 1200);
+    }
+
+    return () => {
+      active = false;
+      if (idleHandle !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleHandle);
+      }
+      if (timerHandle !== null) {
+        window.clearTimeout(timerHandle);
+      }
+    };
   }, []);
+
+  useEffect(() => {
+    if ((isSearchExpanded || open) && !productsLoadedRef.current) {
+      productsLoadedRef.current = true;
+      const pf = window.__prefetch || {};
+      (pf.products || ProductService.getProducts())
+        .then((pd) => {
+          if (pd?.products && Array.isArray(pd.products)) {
+            setProducts(pd.products);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [isSearchExpanded, open]);
 
   useEffect(() => {
     let ticking = false;
@@ -151,7 +219,7 @@ export default function Navbar() {
         ref={headerRef}
         className={`${styles.headerContainer} ${scrolled ? styles.headerScrolled : ""} ${open ? styles.headerMenuOpen : ""}`}
       >
-        <div className={`${styles.nav} ${scrolled ? styles.navShrink : ""}`}>
+        <div ref={navRef} className={`${styles.nav} ${scrolled ? styles.navShrink : ""}`}>
           <div className={styles.inner}>
             {/* Logo */}
             <div className={styles.logoWrapper}>
@@ -190,6 +258,8 @@ export default function Navbar() {
                 <NavLink
                   to="/"
                   end
+                  onMouseEnter={() => prefetchRoute("/")}
+                  onFocus={() => prefetchRoute("/")}
                   className={({ isActive }) =>
                     isActive ? `${styles.link} ${styles.linkActive}` : styles.link
                   }
@@ -199,16 +269,20 @@ export default function Navbar() {
               )}
 
               {isPageVisible("nav_show_products") && (
-                <MegaMenu
-                  categories={categories}
-                  products={products}
-                  isProductsActive={isProductsActive}
-                />
+                <div onMouseEnter={() => prefetchRoute("/products")} onFocus={() => prefetchRoute("/products")}>
+                  <MegaMenu
+                    categories={categories}
+                    products={products}
+                    isProductsActive={isProductsActive}
+                  />
+                </div>
               )}
 
               {isPageVisible("nav_show_manufacturing") && (
                 <NavLink
                   to="/manufacturing"
+                  onMouseEnter={() => prefetchRoute("/manufacturing")}
+                  onFocus={() => prefetchRoute("/manufacturing")}
                   className={({ isActive }) =>
                     isActive ? `${styles.link} ${styles.linkActive}` : styles.link
                   }
@@ -220,6 +294,8 @@ export default function Navbar() {
               {isPageVisible("nav_show_sustainability") && (
                 <NavLink
                   to="/sustainability"
+                  onMouseEnter={() => prefetchRoute("/sustainability")}
+                  onFocus={() => prefetchRoute("/sustainability")}
                   className={({ isActive }) =>
                     isActive ? `${styles.link} ${styles.linkActive}` : styles.link
                   }
@@ -231,6 +307,8 @@ export default function Navbar() {
               {isPageVisible("nav_show_about") && (
                 <NavLink
                   to="/about"
+                  onMouseEnter={() => prefetchRoute("/about")}
+                  onFocus={() => prefetchRoute("/about")}
                   className={({ isActive }) =>
                     isActive ? `${styles.link} ${styles.linkActive}` : styles.link
                   }
@@ -242,6 +320,8 @@ export default function Navbar() {
               {isPageVisible("nav_show_contact") && (
                 <NavLink
                   to="/contact"
+                  onMouseEnter={() => prefetchRoute("/contact")}
+                  onFocus={() => prefetchRoute("/contact")}
                   className={({ isActive }) =>
                     isActive ? `${styles.link} ${styles.linkActive}` : styles.link
                   }

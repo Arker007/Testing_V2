@@ -119,7 +119,7 @@ export function getContentsSpread({
               className="w-4 h-4 text-amber-500"
             />
             <Icon icon="hugeicons:cancel-circle" className="w-4 h-4 text-red-500" />
-            <Icon icon="hugeicons:information-circle" className="w-4 h-4 text-[#061A26]" />
+            <Icon icon="hugeicons:information-circle" className="w-4 h-4 text-[var(--brand-navy)]" />
           </div>
           <div style={{ fontSize: "13px", fontWeight: 700, color: "var(--gray-600)" }}>
             {pad(11 + catalogProducts.length * 2, 2)}

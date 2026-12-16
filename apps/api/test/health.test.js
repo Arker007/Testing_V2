@@ -10,10 +10,19 @@ test("Health check endpoint returns 200 OK", async () => {
   assert.equal(response.text, "OK");
 });
 
-test("CORS headers are present when Origin header is sent", async () => {
-  const response = await request(app)
+test("CORS headers reflect allowed origins and omit untrusted origins", async () => {
+  const allowedResponse = await request(app)
+    .get("/health")
+    .set("Origin", "http://localhost:3000");
+  assert.equal(allowedResponse.status, 200);
+  assert.equal(
+    allowedResponse.headers["access-control-allow-origin"],
+    "http://localhost:3000"
+  );
+
+  const untrustedResponse = await request(app)
     .get("/health")
     .set("Origin", "http://example.com");
-  assert.equal(response.status, 200);
-  assert.equal(response.headers["access-control-allow-origin"], "http://example.com");
+  assert.equal(untrustedResponse.status, 200);
+  assert.equal(untrustedResponse.headers["access-control-allow-origin"], undefined);
 });

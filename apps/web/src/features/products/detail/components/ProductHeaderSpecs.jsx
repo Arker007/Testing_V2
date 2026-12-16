@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Icon } from "@iconify/react";
 import { Button } from "@/shared/ui";
+import { buildHeaderDatasheetHtml } from "../utils/datasheetHtml";
 
 export default function ProductHeaderSpecs({
   product = {},
@@ -97,114 +98,19 @@ export default function ProductHeaderSpecs({
         document.body.appendChild(printFrame);
       }
 
-      const specEntries = Object.entries(product.specs || {});
-      const specRowsHtml =
-        specEntries.length > 0
-          ? specEntries
-              .map(
-                ([k, v]) =>
-                  `<tr><td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #334155; width: 40%;">${k}</td><td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #0f172a;">${v}</td></tr>`
-              )
-              .join("")
-          : `
-            <tr><td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #334155;">Static Load Rating</td><td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #0f172a;">${staticLoad}</td></tr>
-            <tr><td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #334155;">Dynamic Load Rating</td><td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #0f172a;">${dynamicLoad}</td></tr>
-            <tr><td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #334155;">Racking Load Rating</td><td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #0f172a;">${rackLoad}</td></tr>
-            <tr><td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #334155;">Material Composition</td><td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #0f172a;">100% Recycled HDPE / PP Blend</td></tr>
-            <tr><td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #334155;">Phytosanitary Certification</td><td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #0f172a;">ISPM-15 Exempt (No Fumigation Required)</td></tr>
-          `;
-
-      const htmlContent = `
-        <!DOCTYPE html>
-        <html lang="en">
-          <head>
-            <meta charset="utf-8" />
-            <title>Technical Datasheet - ${product.name || "Product"}</title>
-            <style>
-              @page { size: A4; margin: 18mm; }
-              body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif; font-variant-numeric: tabular-nums; color: #0f172a; margin: 0; padding: 24px; font-size: 14px; line-height: 22px; }
-              .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #16532d; padding-bottom: 16px; margin-bottom: 20px; }
-              .brand { font-size: 20px; font-weight: 800; color: #16532d; letter-spacing: -0.5px; }
-              .sub { font-size: 11px; color: #64748b; margin-top: 3px; }
-              .doc-type { font-size: 13px; font-weight: 700; color: #16532d; text-transform: uppercase; letter-spacing: 0.5px; text-align: right; }
-              .product-title { font-size: 22px; font-weight: 800; margin: 0 0 8px 0; color: #0f172a; }
-              .category { font-size: 12px; font-weight: 700; color: #16532d; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-              .desc { font-size: 13px; color: #475569; line-height: 1.6; margin-bottom: 20px; }
-              .highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 20px; }
-              .highlight-item strong { display: block; font-size: 13px; color: #16532d; }
-              .highlight-item span { font-size: 11px; color: #64748b; }
-              table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 13px; }
-              th { background: #f1f5f9; padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #475569; border-bottom: 2px solid #cbd5e1; }
-              .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; border-top: 2px solid #e2e8f0; padding-top: 16px; margin-bottom: 28px; }
-              .meta-item label { display: block; font-size: 11px; color: #64748b; text-transform: uppercase; margin-bottom: 4px; font-weight: 600; }
-              .meta-item span { font-size: 14px; font-weight: 700; color: #0f172a; }
-              .footer { border-top: 1px solid #e2e8f0; padding-top: 14px; display: flex; justify-content: space-between; font-size: 11px; color: #64748b; }
-            </style>
-          </head>
-          <body>
-            <div class="header">
-              <div>
-                <div class="brand">VISHAL ENTERPRISE</div>
-                <div class="sub">Industrial Recycled Plastic Manufacturing & Fabrication</div>
-                <div class="sub">GIDC Industrial Estate, Ankleshwar, Gujarat, India</div>
-              </div>
-              <div class="doc-type">
-                Technical Datasheet<br>
-                <span style="font-size: 11px; color: #64748b; font-weight: normal;">REF: ${itemCode}</span>
-              </div>
-            </div>
-
-            <div class="category">${categoryLabel}</div>
-            <h1 class="product-title">${product.name || "Industrial Product"}</h1>
-            <p class="desc">${descriptionText}</p>
-
-            <div class="highlights">
-              <div class="highlight-item">
-                <strong>High Load Capacity</strong>
-                <span>Tested for heavy industrial duty</span>
-              </div>
-              <div class="highlight-item">
-                <strong>Durable & Long Lasting</strong>
-                <span>Impact, weather & chemical resistant</span>
-              </div>
-              <div class="highlight-item">
-                <strong>Sustainable & Recycled</strong>
-                <span>100% Eco-friendly circular polymer</span>
-              </div>
-            </div>
-
-            <h3 style="font-size: 14px; margin-bottom: 10px; color: #0f172a;">Engineering & Material Specifications</h3>
-            <table>
-              <thead>
-                <tr><th>Parameter</th><th>Specification Rating</th></tr>
-              </thead>
-              <tbody>
-                ${specRowsHtml}
-              </tbody>
-            </table>
-
-            <div class="meta-grid">
-              <div class="meta-item">
-                <label>Min. Order (MOQ)</label>
-                <span>${moqValue}</span>
-              </div>
-              <div class="meta-item">
-                <label>Lead Time</label>
-                <span>${leadTimeValue}</span>
-              </div>
-              <div class="meta-item">
-                <label>Handling / Entry</label>
-                <span>${handlingValue}</span>
-              </div>
-            </div>
-
-            <div class="footer">
-              <div>Vishal Enterprise · www.vishalplastic.com · sales@vishalplastic.com</div>
-              <div>Official B2B Engineering Specification Sheet</div>
-            </div>
-          </body>
-        </html>
-      `;
+      const htmlContent = buildHeaderDatasheetHtml({
+        productName: product.name,
+        itemCode,
+        categoryLabel,
+        descriptionText,
+        specs: product.specs || {},
+        staticLoad,
+        dynamicLoad,
+        rackLoad,
+        moqValue,
+        leadTimeValue,
+        handlingValue,
+      });
 
       const frameDoc = printFrame.contentWindow || printFrame.contentDocument;
       const doc = frameDoc.document || frameDoc;

@@ -74,7 +74,7 @@ export default function Pagination({
         aria-label="Previous Page"
       >
         <Icon
-          icon="solar:alt-arrow-left-linear"
+          icon="hugeicons:arrow-left-01"
           className="w-3.5 h-3.5 shrink-0"
         />
         <span>Previous</span>
@@ -125,7 +125,7 @@ export default function Pagination({
       >
         <span>Next</span>
         <Icon
-          icon="solar:alt-arrow-right-linear"
+          icon="hugeicons:arrow-right-01"
           className="w-3.5 h-3.5 shrink-0"
         />
       </button>

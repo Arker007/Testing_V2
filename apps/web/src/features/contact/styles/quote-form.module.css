@@ -33,7 +33,7 @@
   height: 120px;
   z-index: 3;
   opacity: 0.08;
-  background-image: radial-gradient(var(--navy, #0f172a) 2px, transparent 2px);
+  background-image: radial-gradient(var(--navy) 2px, transparent 2px);
   background-size: 14px 14px;
   pointer-events: none;
 }
@@ -294,7 +294,7 @@
 
 .successBtn {
   background: var(--brand-primary);
-  color: #ffffff;
+  color: var(--white);
   border: none;
   border-radius: 8px;
   padding: 0.75rem 1.5rem;
@@ -492,16 +492,16 @@ html.dark .phonePrefixSelect:focus {
 }
 
 .cardCopyBtnCopied {
-  color: #059669 !important;
-  border-color: #a7f3d0 !important;
-  background-color: #ecfdf5 !important;
+  color: var(--accent-emerald-600) !important;
+  border-color: var(--success-border) !important;
+  background-color: var(--success-bg) !important;
   padding: 0 0.5rem !important;
 }
 
 :global([data-theme="dark"]) .cardCopyBtnCopied,
 :global(.dark) .cardCopyBtnCopied,
 html.dark .cardCopyBtnCopied {
-  color: #34d399 !important;
-  border-color: #065f46 !important;
+  color: var(--accent-emerald-400) !important;
+  border-color: var(--success-800) !important;
   background-color: rgba(6, 78, 59, 0.35) !important;
 }

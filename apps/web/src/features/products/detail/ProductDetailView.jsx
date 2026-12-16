@@ -22,6 +22,7 @@ export default function ProductDetailView() {
   const [showInquiry, setShowInquiry] = useState(false);
   const [showImageModal, setShowImageModal] = useState(false);
   const [isGalleryHovered, setIsGalleryHovered] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
 
   const {
     product,
@@ -115,14 +116,15 @@ export default function ProductDetailView() {
                 if (navigator.share) {
                   navigator.share({ title: product.name, url: window.location.href }).catch(() => {});
                 } else {
-                  navigator.clipboard.writeText(window.location.href);
-                  alert("Product link copied to clipboard!");
+                  navigator.clipboard?.writeText(window.location.href);
+                  setShareCopied(true);
+                  setTimeout(() => setShareCopied(false), 2000);
                 }
               }}
               className="inline-flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-brand)] transition-colors cursor-pointer"
             >
-              <Icon icon="hugeicons:share-01" className="w-4 h-4" />
-              <span>Share</span>
+              <Icon icon={shareCopied ? "hugeicons:checkmark-circle-02" : "hugeicons:share-01"} className="w-4 h-4" />
+              <span>{shareCopied ? "Copied" : "Share"}</span>
             </button>
           </div>
         </div>
@@ -219,11 +221,11 @@ export default function ProductDetailView() {
             href={`https://wa.me/919898686379?text=${encodeURIComponent(`Hello Vishal Enterprise, I am requesting quote for: ${product.name}${sku ? ` (REF: ${sku})` : ""}`)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2.5 !min-h-[44px] !w-[44px] rounded-[var(--radius-btn,6px)] border border-[#25D366]/40 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] dark:text-[#25D366] flex items-center justify-center transition-all decoration-none active:scale-95"
+            className="p-2.5 !min-h-[44px] !w-[44px] rounded-[var(--radius-btn,6px)] border border-[var(--color-whatsapp)]/40 bg-[var(--color-whatsapp)]/10 hover:bg-[var(--color-whatsapp)]/20 text-[var(--whatsapp-dark)] dark:text-[var(--color-whatsapp)] flex items-center justify-center transition-all decoration-none active:scale-95"
             aria-label="WhatsApp Sales Desk"
             title="WhatsApp Sales Desk"
           >
-            <Icon icon="hugeicons:message-chat-01" className="w-5 h-5 text-[#25D366]" />
+            <Icon icon="hugeicons:message-chat-01" className="w-5 h-5 text-[var(--color-whatsapp)]" />
           </a>
           <Button
             type="button"

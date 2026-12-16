@@ -168,7 +168,7 @@
   height: 42px;
   padding: 0 0.875rem;
   background: var(--bg-surface);
-  border: 1px solid var(--border-default, #e2e8f0);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-btn, 6px);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -193,8 +193,8 @@
   height: 20px;
   padding: 0 5px;
   border-radius: 9999px;
-  background-color: #15803d;
-  color: #ffffff;
+  background-color: var(--brand-green-deep);
+  color: var(--white);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1;
@@ -561,7 +561,7 @@
   gap: 0.25rem;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--brand-primary, #16a34a);
+  color: var(--brand-primary);
   background: none;
   border: none;
   cursor: pointer;
@@ -610,18 +610,18 @@
   border-radius: 9999px;
   font-size: 0.8125rem;
   font-weight: 600;
-  background: var(--bg-surface, #ffffff);
-  color: var(--text-secondary, #475569);
-  border: 1px solid var(--border-default, #cbd5e1);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-default);
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
 }
 
 .mobileChipActive {
-  background: var(--brand-primary, #16a34a);
-  color: #ffffff;
-  border-color: var(--brand-primary, #16a34a);
+  background: var(--brand-green-deep);
+  color: var(--white);
+  border-color: var(--brand-green-deep);
   box-shadow: 0 2px 4px rgba(22, 163, 74, 0.2);
 }
 
@@ -635,7 +635,7 @@
 
 .mobileChipActive .mobileChipCount {
   background: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  color: var(--white);
 }
 
 /* --------------------------------------------------------------------------
@@ -644,10 +644,10 @@
 .desktopSidebarPanel {
   display: flex;
   flex-direction: column;
-  background: var(--bg-surface, #ffffff);
+  background: var(--bg-surface);
   border-radius: var(--radius-card, 16px);
-  border: 1px solid var(--border-subtle, #e2e8f0);
-  box-shadow: var(--shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.04));
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
   width: 100%;
   height: fit-content;
   padding: 1.25rem;
@@ -657,8 +657,8 @@
 }
 
 :global(.dark) .desktopSidebarPanel {
-  background: var(--bg-surface-secondary, #0f172a);
-  border-color: var(--border-subtle, #334155);
+  background: var(--bg-surface-secondary);
+  border-color: var(--border-subtle);
 }
 
 @media (max-width: 991px) {
@@ -671,9 +671,9 @@
 .sidebarPanel {
   display: flex;
   flex-direction: column;
-  background: var(--bg-surface, #ffffff);
+  background: var(--bg-surface);
   border-radius: var(--radius-card, 16px);
-  border: 1px solid var(--border-subtle, #e2e8f0);
+  border: 1px solid var(--border-subtle);
   width: 100%;
   box-sizing: border-box;
 }
@@ -696,13 +696,13 @@
   align-items: center;
   justify-content: space-between;
   padding-bottom: 0.875rem;
-  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
+  border-bottom: 1px solid var(--border-subtle);
   margin-bottom: 1rem;
   flex-shrink: 0;
 }
 
 :global(.dark) .sidebarHeader {
-  border-bottom-color: var(--border-subtle, #334155);
+  border-bottom-color: var(--border-subtle);
 }
 
 .filterMainHeading {
@@ -711,16 +711,16 @@
   gap: 0.5rem;
   font-size: 1rem;
   font-weight: 800;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary);
   margin: 0;
 }
 
 :global(.dark) .filterMainHeading {
-  color: #f8fafc;
+  color: var(--neutral-100);
 }
 
 .filterHeadingIcon {
-  color: var(--brand-primary, #16a34a);
+  color: var(--brand-primary);
   width: 1.125rem;
   height: 1.125rem;
 }
@@ -735,8 +735,8 @@
   font-size: 0.75rem;
   font-weight: 700;
   border-radius: 9999px;
-  background: #16a34a;
-  color: #ffffff;
+  background: var(--brand-green-deep);
+  color: var(--white);
 }
 
 .headerActions {
@@ -750,7 +750,7 @@
   border: none;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted);
   cursor: pointer;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
@@ -761,7 +761,7 @@
 }
 
 .sidebarCollapseAllBtn:hover {
-  color: var(--brand-primary, #16a34a);
+  color: var(--brand-primary);
 }
 
 .collapseBtnText {
@@ -807,7 +807,7 @@
   max-width: 390px;
   height: 100vh;
   height: 100dvh;
-  background: var(--bg-surface, #ffffff);
+  background: var(--bg-surface);
   z-index: 100002;
   display: flex;
   flex-direction: column;
@@ -817,8 +817,8 @@
 }
 
 :global(.dark) .mobileDrawerPanel {
-  background: var(--bg-surface-secondary, #0f172a);
-  border-left: 1px solid var(--border-subtle, #334155);
+  background: var(--bg-surface-secondary);
+  border-left: 1px solid var(--border-subtle);
 }
 
 .mobileDrawerHeader {
@@ -827,14 +827,14 @@
   justify-content: space-between;
   padding: 1rem 1.25rem;
   padding-top: max(1rem, env(safe-area-inset-top, 16px));
-  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
-  background: var(--bg-surface, #ffffff);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
   flex-shrink: 0;
 }
 
 :global(.dark) .mobileDrawerHeader {
-  background: var(--bg-surface-secondary, #0f172a);
-  border-bottom-color: var(--border-subtle, #334155);
+  background: var(--bg-surface-secondary);
+  border-bottom-color: var(--border-subtle);
 }
 
 .mobileDrawerTitleGroup {
@@ -858,7 +858,7 @@
 }
 
 :global(.dark) .mobileDrawerTitle {
-  color: #f8fafc;
+  color: var(--neutral-100);
 }
 
 .mobileDrawerHeaderActions {
@@ -898,9 +898,9 @@
 }
 
 :global(.dark) .mobileDrawerCloseBtn {
-  background: #1e293b;
-  border-color: #334155;
-  color: #f1f5f9;
+  background: var(--neutral-800);
+  border-color: var(--neutral-700);
+  color: var(--neutral-100);
 }
 
 .mobileDrawerCloseBtn:hover {
@@ -908,7 +908,7 @@
 }
 
 :global(.dark) .mobileDrawerCloseBtn:hover {
-  background: #334155;
+  background: var(--neutral-700);
 }
 
 .mobileDrawerBody {
@@ -958,9 +958,9 @@
 }
 
 :global(.dark) .mobileDrawerResetBtn {
-  background: #1e293b;
-  border-color: #334155;
-  color: #cbd5e1;
+  background: var(--neutral-800);
+  border-color: var(--neutral-700);
+  color: var(--neutral-400);
 }
 
 .mobileDrawerApplyBtn {
@@ -981,7 +981,7 @@
 }
 
 .mobileDrawerApplyBtn:hover {
-  background: var(--brand-hover, #8ED35A);
+  background: var(--brand-hover);
   color: var(--action-primary-text, var(--brand-navy));
 }
 
@@ -1135,7 +1135,7 @@
   right: 0;
   height: 6px;
   border-radius: 3px;
-  background: var(--neutral-300, #D6E0E3);
+  background: var(--neutral-300);
 }
 
 .sliderTrackHighlight {
@@ -1163,7 +1163,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--white);
   border: 2px solid var(--action-primary-bg, var(--brand-green));
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
   cursor: pointer;
@@ -1179,7 +1179,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--white);
   border: 2px solid var(--action-primary-bg, var(--brand-green));
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
   cursor: pointer;
@@ -1243,7 +1243,7 @@
    5. GRID PRODUCT CARD
    -------------------------------------------------------------------------- */
 .gridCard {
-  background: var(--bg-surface, #ffffff);
+  background: var(--bg-surface);
   border-radius: 8px;
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-3-down);
@@ -1354,9 +1354,9 @@
 .customBadge {
   font-size: 10px;
   font-weight: 600;
-  color: #d46b08;
-  background: #fff7e6;
-  border: 1px solid #ffd591;
+  color: var(--warning-600);
+  background: var(--warning-50);
+  border: 1px solid var(--warning-300);
   padding: 1px 6px;
   border-radius: 4px;
   line-height: 18px;
@@ -1365,7 +1365,7 @@
 }
 
 :global(.dark) .customBadge {
-  color: #ffc069;
+  color: var(--warning-300);
   background: rgba(212, 107, 8, 0.15);
   border-color: rgba(255, 192, 105, 0.3);
 }
@@ -1598,7 +1598,7 @@
   width: 100%;
   height: 38px;
   background: var(--brand-primary);
-  color: var(--brand-btn-text, #061A26);
+  color: var(--brand-btn-text);
   border: 1px solid var(--brand-primary);
   border-radius: 6px;
   font-size: 13.5px;
@@ -1610,9 +1610,9 @@
 }
 
 .primaryViewBtn:hover {
-  background: var(--brand-primary-hover, #7cd165);
-  border-color: var(--brand-primary-hover, #7cd165);
-  color: var(--brand-btn-text, #061A26);
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+  color: var(--brand-btn-text);
   transform: translateY(-1px);
   box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.12);
 }
@@ -1734,7 +1734,7 @@
 }
 
 :global(.dark) .mobileListThumb {
-  background: #0f172a;
+  background: var(--navy-950);
   border-color: rgba(255, 255, 255, 0.06);
 }
 
@@ -1829,7 +1829,7 @@
 }
 
 :global(.dark) .mobileListSpecsRow {
-  color: #94a3b8;
+  color: var(--dark-text-muted);
 }
 
 .mobileListSpecItem {
@@ -1855,7 +1855,7 @@
 }
 
 :global(.dark) .mobileListSpecDivider {
-  color: #475569;
+  color: var(--neutral-600);
 }
 
 .mobileListActionBtn {
@@ -1976,7 +1976,7 @@
   font-size: 1.25rem;
   font-weight: 800;
   line-height: 1.3;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary);
   margin: 0 0 0.4rem 0;
 }
 
@@ -2146,7 +2146,7 @@
 }
 
 .emptyResetBtn:hover {
-  background: var(--brand-hover, #8ED35A);
+  background: var(--brand-hover);
   color: var(--action-primary-text, var(--brand-navy));
 }
 
@@ -2265,7 +2265,7 @@
 }
 
 .modalCloseBtn:hover {
-  background: var(--neutral-300, #D6E0E3);
+  background: var(--neutral-300);
   color: var(--text-primary);
 }
 
@@ -2411,9 +2411,9 @@
    -------------------------------------------------------------------------- */
 .procurementSection {
   padding: 2.5rem 2rem;
-  background: var(--bg-surface, #ffffff);
+  background: var(--bg-surface);
   border-radius: var(--radius-card, 16px);
-  border: 1px solid var(--border-subtle, #e2e8f0);
+  border: 1px solid var(--border-subtle);
 }
 
 @media (max-width: 768px) {

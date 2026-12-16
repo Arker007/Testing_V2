@@ -14,6 +14,7 @@ export default function InquiryModal({ product, onClose }) {
   const [copiedRef, setCopiedRef] = useState(false);
   const modalRef = useRef(null);
   const firstInputRef = useRef(null);
+  const previousFocusRef = useRef(null);
 
   const sku = product ? getSkuCode(product) : "";
   const rawProductName = product?.name || product?.title || "";
@@ -42,6 +43,7 @@ export default function InquiryModal({ product, onClose }) {
 
   // Lock body scroll and handle Escape key
   useEffect(() => {
+    previousFocusRef.current = document.activeElement;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -60,6 +62,9 @@ export default function InquiryModal({ product, onClose }) {
       document.body.style.overflow = originalOverflow;
       window.removeEventListener("keydown", handleKeyDown);
       clearTimeout(timer);
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === "function") {
+        previousFocusRef.current.focus();
+      }
     };
   }, [handleClose]);
 
@@ -144,7 +149,7 @@ export default function InquiryModal({ product, onClose }) {
           <div className={styles.headerInfo}>
             <div className={styles.tagRow}>
               <span className={styles.rfqBadge}>
-                <Icon icon="carbon:badge" className="w-3.5 h-3.5" />
+                <Icon icon="hugeicons:award-01" className="w-3.5 h-3.5" />
                 Direct factory quote
               </span>
               {sku && (
@@ -168,7 +173,7 @@ export default function InquiryModal({ product, onClose }) {
             aria-label="Close dialog"
             title="Close (Esc)"
           >
-            <Icon icon="carbon:close" className="w-5 h-5" />
+            <Icon icon="hugeicons:cancel-circle" className="w-5 h-5" />
           </button>
         </div>
 
@@ -186,7 +191,7 @@ export default function InquiryModal({ product, onClose }) {
                 </span>
               </div>
               <div className={styles.snapshotResponse}>
-                <Icon icon="carbon:time" className="w-3.5 h-3.5" />
+                <Icon icon="hugeicons:clock-01" className="w-3.5 h-3.5" />
                 <span>Response in ~2 hours</span>
               </div>
             </div>
@@ -195,7 +200,7 @@ export default function InquiryModal({ product, onClose }) {
           {success ? (
             <div className={styles.successState}>
               <div className={styles.successIconCircle}>
-                <Icon icon="carbon:checkmark-filled" className="w-10 h-10" />
+                <Icon icon="hugeicons:checkmark-circle-02" className="w-10 h-10" />
               </div>
               
               <h3 className={styles.successTitle}>Inquiry submitted successfully</h3>
@@ -214,7 +219,7 @@ export default function InquiryModal({ product, onClose }) {
                     aria-label="Copy reference code"
                   >
                     <Icon
-                      icon={copiedRef ? "carbon:checkmark" : "carbon:copy"}
+                      icon={copiedRef ? "hugeicons:tick-02" : "hugeicons:copy-01"}
                       className="w-4 h-4"
                     />
                   </button>
@@ -233,7 +238,7 @@ export default function InquiryModal({ product, onClose }) {
                   onClick={resetState}
                   className="btn btn-secondary flex-1 min-h-[44px] justify-center"
                 >
-                  <Icon icon="carbon:renew" className="w-4 h-4" />
+                  <Icon icon="hugeicons:refresh" className="w-4 h-4" />
                   <span>New inquiry</span>
                 </button>
                 <button
@@ -253,7 +258,7 @@ export default function InquiryModal({ product, onClose }) {
                   <span>Name<span className={styles.requiredMarker}>*</span></span>
                 </label>
                 <div className={styles.inputWrapper}>
-                  <Icon icon="carbon:user" className={styles.inputIcon} />
+                  <Icon icon="hugeicons:user" className={styles.inputIcon} />
                   <input
                     ref={firstInputRef}
                     id="inquiry-name"
@@ -274,7 +279,7 @@ export default function InquiryModal({ product, onClose }) {
                     <span>Phone<span className={styles.requiredMarker}>*</span></span>
                   </label>
                   <div className={styles.inputWrapper}>
-                    <Icon icon="carbon:phone" className={styles.inputIcon} />
+                    <Icon icon="hugeicons:smart-phone-01" className={styles.inputIcon} />
                     <input
                       id="inquiry-phone"
                       name="phone"
@@ -292,7 +297,7 @@ export default function InquiryModal({ product, onClose }) {
                     <span>Email</span>
                   </label>
                   <div className={styles.inputWrapper}>
-                    <Icon icon="carbon:email" className={styles.inputIcon} />
+                    <Icon icon="hugeicons:mail-01" className={styles.inputIcon} />
                     <input
                       id="inquiry-email"
                       name="email"
@@ -313,7 +318,7 @@ export default function InquiryModal({ product, onClose }) {
                     <span>Company</span>
                   </label>
                   <div className={styles.inputWrapper}>
-                    <Icon icon="carbon:enterprise" className={styles.inputIcon} />
+                    <Icon icon="hugeicons:building-02" className={styles.inputIcon} />
                     <input
                       id="inquiry-company"
                       name="company"
@@ -330,7 +335,7 @@ export default function InquiryModal({ product, onClose }) {
                     <span>Quantity</span>
                   </label>
                   <div className={styles.inputWrapper}>
-                    <Icon icon="carbon:package" className={styles.inputIcon} />
+                    <Icon icon="hugeicons:package" className={styles.inputIcon} />
                     <input
                       id="inquiry-quantity"
                       name="quantity"
@@ -383,7 +388,7 @@ export default function InquiryModal({ product, onClose }) {
               {/* Validation & Server Error Messages */}
               {(contactError || error) && (
                 <div className={styles.errorBanner} role="alert">
-                  <Icon icon="carbon:warning-alt" className="w-4 h-4 shrink-0" />
+                  <Icon icon="hugeicons:alert-02" className="w-4 h-4 shrink-0" />
                   <span>{contactError || error}</span>
                 </div>
               )}
@@ -401,7 +406,7 @@ export default function InquiryModal({ product, onClose }) {
               className={styles.whatsAppBtn}
               title="Chat on WhatsApp"
             >
-              <Icon icon="carbon:chat" className="w-4 h-4 text-[#25D366]" />
+              <Icon icon="hugeicons:bubble-chat" className="w-4 h-4 text-[var(--whatsapp)]" />
               <span>Chat on WhatsApp</span>
             </a>
 
@@ -413,13 +418,13 @@ export default function InquiryModal({ product, onClose }) {
             >
               {submitting ? (
                 <>
-                  <Icon icon="carbon:renew" flip="horizontal" className="w-4 h-4 animate-spin" />
+                  <Icon icon="hugeicons:loading-03" className="w-4 h-4 animate-spin" />
                   <span>Submitting inquiry...</span>
                 </>
               ) : (
                 <>
                   <span>Submit quote request</span>
-                  <Icon icon="carbon:arrow-right" className="w-4 h-4" />
+                  <Icon icon="hugeicons:arrow-right-01" className="w-4 h-4" />
                 </>
               )}
             </button>

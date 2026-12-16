@@ -1,8 +1,9 @@
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Navbar from "../features/navigation/components/Navbar";
+import { CategoryService } from "../features/categories/services/category.service";
 import { SiteContext } from "../shared/context/SiteContext";
 import { ALL_SECTIONS_LIST } from "../features/content-management/constants/allSectionsList";
 import { CMS_FIELDS } from "../features/content-management/constants/cmsFields.constants";
@@ -31,16 +32,18 @@ function renderWithSiteContext(ui, cmsValue = {}) {
 
 describe("Navbar Page Visibility in Site Content CMS", () => {
   beforeEach(() => {
+    CategoryService.invalidateCache();
     vi.stubGlobal("fetch", vi.fn(() =>
       Promise.resolve({
         ok: true,
         status: 200,
-        json: () => Promise.resolve([]),
+        json: () => Promise.resolve({ categories: [], products: [] }),
       })
     ));
   });
 
   afterEach(() => {
+    CategoryService.invalidateCache();
     vi.unstubAllGlobals();
   });
   it("includes Navbar Pages in content management constants", () => {
@@ -66,8 +69,9 @@ describe("Navbar Page Visibility in Site Content CMS", () => {
     );
   });
 
-  it("renders all navigation links by default when no toggles are disabled", () => {
+  it("renders all navigation links by default when no toggles are disabled", async () => {
     renderWithSiteContext(<Navbar />);
+    await waitFor(() => expect(globalThis.fetch).toHaveBeenCalled());
 
     expect(screen.getByRole("link", { name: /^home$/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^manufacturing$/i })).toBeInTheDocument();
@@ -76,11 +80,12 @@ describe("Navbar Page Visibility in Site Content CMS", () => {
     expect(screen.getByRole("link", { name: /^contact$/i })).toBeInTheDocument();
   });
 
-  it("hides Manufacturing and Sustainability links when their toggles are set to '0'", () => {
+  it("hides Manufacturing and Sustainability links when their toggles are set to '0'", async () => {
     renderWithSiteContext(<Navbar />, {
       nav_show_manufacturing: "0",
       nav_show_sustainability: "0",
     });
+    await waitFor(() => expect(globalThis.fetch).toHaveBeenCalled());
 
     expect(screen.getByRole("link", { name: /^home$/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^manufacturing$/i })).not.toBeInTheDocument();
@@ -89,12 +94,13 @@ describe("Navbar Page Visibility in Site Content CMS", () => {
     expect(screen.getByRole("link", { name: /^contact$/i })).toBeInTheDocument();
   });
 
-  it("hides Home, About, and Contact links when their toggles are set to '0'", () => {
+  it("hides Home, About, and Contact links when their toggles are set to '0'", async () => {
     renderWithSiteContext(<Navbar />, {
       nav_show_home: "0",
       nav_show_about: "0",
       nav_show_contact: "0",
     });
+    await waitFor(() => expect(globalThis.fetch).toHaveBeenCalled());
 
     expect(screen.queryByRole("link", { name: /^home$/i })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^manufacturing$/i })).toBeInTheDocument();

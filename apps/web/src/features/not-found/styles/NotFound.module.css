@@ -68,7 +68,7 @@
 }
 
 .btnPrimary:hover {
-  background: var(--brand-hover, #8ED35A);
+  background: var(--brand-hover);
   color: var(--action-primary-text, var(--brand-navy));
 }
 

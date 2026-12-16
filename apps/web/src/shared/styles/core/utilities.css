@@ -103,7 +103,7 @@
   font-size: var(--font-size-1, 12px);
   font-weight: var(--font-weight-regular, 400);
   line-height: var(--line-height-1, 20px);
-  color: var(--color-text-secondary, #475569);
+  color: var(--color-text-secondary);
 }
 
 .type-caption-muted,
@@ -112,7 +112,7 @@
   font-size: var(--font-size-1, 12px);
   font-weight: var(--font-weight-medium, 500);
   line-height: var(--line-height-1, 20px);
-  color: var(--color-text-secondary, #475569);
+  color: var(--color-text-secondary);
 }
 
 .type-microcopy,
@@ -122,7 +122,7 @@
   font-weight: var(--font-weight-semibold, 600);
   line-height: 18px;
   letter-spacing: var(--tracking-caps);
-  color: var(--color-text-secondary, #475569);
+  color: var(--color-text-secondary);
 }
 
 /* ─── Ergonomics: Measure Control (Line Length Constraining) ─── */
@@ -145,12 +145,12 @@
 /* Skip-weight pairings guarantee obvious, unmistakable contrast */
 .skip-weight-primary {
   font-weight: var(--font-weight-bold, 700) !important;
-  color: var(--charcoal-900, #1A1A1A) !important;
+  color: var(--charcoal-900) !important;
 }
 
 .skip-weight-secondary {
   font-weight: var(--font-weight-regular, 400) !important;
-  color: var(--charcoal-body, #4E4E4E) !important;
+  color: var(--charcoal-body) !important;
 }
 
 .skip-weight-light-pair {
@@ -163,19 +163,19 @@
 
 /* Tinting utilities: de-prioritize info without shrinking font to illegible size */
 .text-tint-primary {
-  color: var(--charcoal-900, #1A1A1A) !important;
+  color: var(--charcoal-900) !important;
 }
 
 .text-tint-secondary {
-  color: var(--charcoal-body, #4E4E4E) !important;
+  color: var(--charcoal-body) !important;
 }
 
 .text-tint-muted {
-  color: #64748B !important;
+  color: var(--text-muted) !important;
 }
 
 .text-tint-timestamp {
-  color: #64748B !important;
+  color: var(--text-muted) !important;
   font-size: var(--font-size-xs, 0.75rem);
   line-height: var(--line-height-caption, 1.35);
 }
@@ -209,8 +209,8 @@
 }
 
 .exploreBtnGlobal:hover {
-  background: var(--brand-hover, #8ED35A) !important;
-  color: var(--action-primary-text, var(--brand-navy)) !important;
+  background: var(--brand-hover) !important;
+  color: var(--action-primary-text) !important;
   transform: translateY(-2px);
   box-shadow: none;
 }

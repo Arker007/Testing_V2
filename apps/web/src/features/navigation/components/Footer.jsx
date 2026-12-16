@@ -296,6 +296,7 @@ export default function Footer() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter email address"
+                  aria-label="Email address for updates"
                   className="flex-1"
                   required
                 />

@@ -34,6 +34,13 @@ class UploadRepository {
   }
 
   /**
+   * Verify uploaded file decodes as a supported raster image.
+   */
+  async verifyImage(filePath) {
+    return storage.verifyImage(filePath);
+  }
+
+  /**
    * Optimize image file to WebP and generate thumbnail/medium sizes.
    */
   async optimizeImage(finalPath, category, filename) {

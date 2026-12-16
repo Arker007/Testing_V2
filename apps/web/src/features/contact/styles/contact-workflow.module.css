@@ -2,16 +2,16 @@
 
 /* ── Workflow Steps Section ── */
 .workflowSection {
-  background: var(--bg-dark, #061A26);
+  background: var(--bg-dark);
   padding: 5rem 0;
-  color: #ffffff;
+  color: var(--white);
   position: relative;
 }
 
 .workflowBadge {
   background-color: rgba(120, 191, 69, 0.15) !important;
   border-color: rgba(142, 211, 90, 0.40) !important;
-  color: #8ED35A !important;
+  color: var(--brand-400) !important;
 }
 
 .sectionHeaderCenter {
@@ -23,7 +23,7 @@
   font-family: var(--font-display, inherit);
   font-size: clamp(1.75rem, 3vw, 2.35rem);
   font-weight: 800;
-  color: #ffffff;
+  color: var(--white);
   margin-bottom: 0.75rem;
   letter-spacing: -0.02em;
 }
@@ -118,7 +118,7 @@
 .workflowTitle {
   font-size: 0.95rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--white);
   margin: 0;
   line-height: 1.35;
 }

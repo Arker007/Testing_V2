@@ -13,11 +13,11 @@ class CompanyController {
       const company = await companyService.getCompanyInfo();
       res.setHeader(
         "Cache-Control",
-        "public, max-age=300, stale-while-revalidate=3600"
+        "public, max-age=60, stale-while-revalidate=300"
       );
       res.json(company);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to load company info" });
     }
   }
 
@@ -28,8 +28,8 @@ class CompanyController {
     try {
       const result = await companyService.updateCompanyInfo(req.body);
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to update company info" });
     }
   }
 }

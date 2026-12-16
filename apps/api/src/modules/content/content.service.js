@@ -1,27 +1,27 @@
 /**
  * Content Service
- * Business logic for CMS site content.
+ * Business logic for CMS site content with coalesced short-TTL caching.
  */
 const contentRepository = require("./content.repository");
 const contentMapper = require("./content.mapper");
-const { getCache, setCache, invalidate } = require("../../infrastructure/cache/cache");
+const { getOrSet, invalidate } = require("../../infrastructure/cache/cache");
 
-const CONTENT_TTL = 300; // 5 minutes
+const CONTENT_TTL = 120; // 2 minutes with immediate write invalidation
 
 class ContentService {
   /**
    * Get all CMS content.
    */
   async getAllContent() {
-    const cached = getCache("site_content");
-    if (cached) {
-      return cached;
-    }
-
-    const rows = await contentRepository.findAll();
-    const result = contentMapper.toDomain(rows);
-    setCache("site_content", result, CONTENT_TTL);
-    return result;
+    const { value } = await getOrSet(
+      "site_content",
+      async () => {
+        const rows = await contentRepository.findAll();
+        return contentMapper.toDomain(rows);
+      },
+      CONTENT_TTL
+    );
+    return value;
   }
 
   /**
@@ -41,4 +41,3 @@ class ContentService {
 }
 
 module.exports = new ContentService();
-

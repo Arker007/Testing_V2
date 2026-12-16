@@ -45,7 +45,7 @@
   width: 100%;
   z-index: 9995;
   pointer-events: auto;
-  background: var(--bg-surface, #ffffff);
+  background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
   transition: box-shadow var(--motion-fast) var(--ease-standard);
 }
@@ -546,13 +546,29 @@ html.dark .dropdownOpen .dropdownBtn:hover {
 }
 
 
+.megaMenuBackdrop {
+  position: fixed;
+  top: var(--header-height, 72px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: calc(100vh - var(--header-height, 72px));
+  background: var(--bg-modal-backdrop, rgba(5, 20, 31, 0.45));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 998;
+  pointer-events: auto;
+}
+
 .dropdownMenu {
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
   width: 100%;
-  padding-top: 10px;
+  padding-top: 0;
+  margin-top: 0;
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
@@ -562,8 +578,6 @@ html.dark .dropdownOpen .dropdownBtn:hover {
   z-index: 1000;
   justify-content: center;
   pointer-events: auto;
-  will-change: transform, opacity;
-  transform: translate3d(0, 0, 0);
 }
 
 @media (max-width: 1199px) {
@@ -1003,7 +1017,7 @@ html.dark .suggestionAllBtn:hover {
   width: 100%;
   max-width: 100%;
   margin: 0;
-  background: var(--bg-surface, #ffffff);
+  background: var(--bg-surface);
   color: var(--text-primary);
   border-radius: 0 !important;
   border-left: none;
@@ -1041,7 +1055,7 @@ html.dark .suggestionAllBtn:hover {
 :root[data-theme="dark"] .mobileCardDrawer,
 :root.dark .mobileCardDrawer,
 html.dark .mobileCardDrawer {
-  background: var(--bg-surface, #131b26);
+  background: var(--bg-surface);
   border-color: var(--border-default, rgba(255, 255, 255, 0.12));
 }
 
@@ -1126,15 +1140,15 @@ html.dark .mCardLink {
 :root[data-theme="dark"] .mCardLink:hover,
 :root.dark .mCardLink:hover,
 html.dark .mCardLink:hover {
-  color: var(--brand-400, #8ED35A);
+  color: var(--brand-400);
   background: rgba(255, 255, 255, 0.04);
 }
 
 :root[data-theme="dark"] .mCardLinkActive,
 :root.dark .mCardLinkActive,
 html.dark .mCardLinkActive {
-  color: var(--brand-400, #8ED35A);
-  border-left-color: var(--brand-400, #8ED35A);
+  color: var(--brand-400);
+  border-left-color: var(--brand-400);
   background: rgba(107, 191, 84, 0.15);
 }
 
@@ -1242,7 +1256,7 @@ html.dark .dSearch {
 :root[data-theme="dark"] .dSearch input,
 :root.dark .dSearch input,
 html.dark .dSearch input {
-  color: var(--text-primary, #ffffff);
+  color: var(--text-primary);
 }
 
 .dLink {

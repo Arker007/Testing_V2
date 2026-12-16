@@ -79,6 +79,25 @@ class ImageOptimizer {
     }
   }
 
+  async verifyImage(filePath) {
+    if (!sharp) {
+      return { valid: true };
+    }
+    try {
+      const metadata = await sharp(filePath).metadata();
+      const allowedFormats = new Set(["jpeg", "png", "webp", "gif"]);
+      if (!metadata?.format || !allowedFormats.has(metadata.format)) {
+        return { valid: false, error: "Unsupported or invalid image content" };
+      }
+      if (!metadata.width || !metadata.height) {
+        return { valid: false, error: "Invalid image dimensions" };
+      }
+      return { valid: true, metadata };
+    } catch {
+      return { valid: false, error: "File is not a valid image" };
+    }
+  }
+
   isAvailable() {
     return Boolean(sharp);
   }

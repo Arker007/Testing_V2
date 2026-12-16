@@ -63,7 +63,7 @@ export default function AdminPageHeader({
                 size="sm"
                 className="!h-9 !px-3 font-semibold text-slate-700 dark:text-slate-200"
               >
-                <Icon icon="carbon:arrow-left" className="w-4 h-4 mr-1.5 inline" />
+                <Icon icon="hugeicons:arrow-left-01" className="w-4 h-4 mr-1.5 inline" />
                 {backLabel}
               </Button>
             </Link>
@@ -76,14 +76,14 @@ export default function AdminPageHeader({
               onClick={onBack}
               className="!h-9 !px-3 font-semibold text-slate-700 dark:text-slate-200"
             >
-              <Icon icon="carbon:arrow-left" className="w-4 h-4 mr-1.5 inline" />
+              <Icon icon="hugeicons:arrow-left-01" className="w-4 h-4 mr-1.5 inline" />
               {backLabel}
             </Button>
           )}
 
           <div className="min-w-0">
             {eyebrow && (
-              <div className="text-xs font-bold uppercase tracking-wider text-[var(--brand-primary,#059669)] mb-0.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-[var(--brand-primary)] mb-0.5">
                 {eyebrow}
               </div>
             )}

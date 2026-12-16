@@ -10,7 +10,7 @@ function run(command, cwd) {
     execSync(command, {
       cwd,
       stdio: "inherit",
-      env: process.env,
+      env: { ...process.env, NODE_ENV: "production" },
     });
   } catch (err) {
     process.exit(err.status || 1);

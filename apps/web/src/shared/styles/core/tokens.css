@@ -808,7 +808,108 @@
   --surface: var(--bg-surface);
   --navy-subtle: var(--border-subtle);
   --navy-glow: var(--brand-glow);
-  --whatsapp: #25D366;
+  --whatsapp: var(--color-whatsapp);
+
+  /* Dark Surface & Hero Primitives */
+  --dark-bg-base: #04141E;
+  --dark-bg-surface: #071E2C;
+  --dark-bg-surface-secondary: #0D2B3E;
+  --dark-bg-surface-tertiary: #133950;
+  --dark-bg-card: #161C24;
+  --dark-bg-card-elevated: #1A232E;
+  --dark-text-secondary: #D8DEDA;
+  --dark-text-muted: #94A3B8;
+  --hero-gradient-dark: linear-gradient(135deg, #04141E 0%, #071E2C 60%, #0D2B3E 100%);
+  --auth-dark-gradient: linear-gradient(160deg, #090e17 0%, #0d1522 50%, #111d2e 100%);
+  --hero-tint-dark: #071923;
+  --hero-tint-mid: #103224;
+
+  /* Additional Semantic UI & Hover Tokens */
+  --surface-hover: rgba(15, 23, 42, 0.04);
+  --bg-surface-hover: #F1F5F9;
+  --bg-error-subtle: #FEF2F2;
+  --border-error: #FCA5A5;
+  --brand-primary-hover: var(--brand-600);
+  --accent-emerald-400: #34D399;
+  --accent-emerald-500: #10B981;
+  --accent-emerald-600: #059669;
+  --accent-green-400: #4ADE80;
+  --accent-green-500: #22C55E;
+  --accent-green-600: #16A34A;
+  --accent-sky-500: #0EA5E9;
+  --accent-sky-400: #38BDF8;
+  --accent-cyan-600: #0891B2;
+  --accent-teal-600: #0D9488;
+  --accent-blue-600: #2563EB;
+  --accent-indigo-500: #6366F1;
+  --accent-rose-600: #E11D48;
+  --accent-amber-500: #F59E0B;
+  --accent-amber-600: #D97706;
+  --accent-purple-600: #7C3AED;
+  --auth-bg-tint-start: #F8FAFC;
+  --auth-bg-tint-end: #EFF6FF;
+
+  /* Social & Messaging Brand Tokens */
+  --color-whatsapp: #25D366;
+  --whatsapp-hover: #20BD5A;
+  --whatsapp-dark: #128C7E;
+  --whatsapp-dark-hover: #0B7A4B;
+  --social-linkedin: #0A66C2;
+  --social-instagram: #E1306C;
+  --social-instagram-start: #F09433;
+  --social-instagram-end: #BC1888;
+  --social-youtube: #FF0000;
+  --social-facebook: #1877F2;
+
+  /* GST Emblem Tricolor Tokens */
+  --gst-saffron: #FF9933;
+  --gst-green: #138808;
+  --gst-navy: #000080;
+  --gst-blue: #1D4ED8;
+
+  /* Industrial Sector & Partner Brand Tokens */
+  --sector-pharma: #0077B6;
+  --sector-auto: #D90429;
+  --sector-agro: #00873E;
+  --sector-fmcg: #1E3A8A;
+  --sector-chemical: #B45309;
+  --sector-textile: #4F46E5;
+  --sector-coldchain: #0284C7;
+  --sector-municipal: #15803D;
+  --sector-infra: #334155;
+
+  --partner-reliance: #004E9A;
+  --partner-tata: #005CA8;
+  --partner-adani: #003A70;
+  --partner-upl: #E85D04;
+  --partner-gujarat-gas: #0077B6;
+  --partner-amul: #D90429;
+  --partner-maruti: #1D3557;
+  --partner-larsen: #002855;
+  --partner-gail: #F48C06;
+  --partner-asian-paints: #C9184A;
+  --partner-sun-pharma: #D97706;
+  --partner-cipla: #023E8A;
+  --partner-godrej: #007F5F;
+  --partner-mahindra: #D62828;
+  --partner-siemens: #009999;
+
+  /* OEM Catalog Emblem Tokens */
+  --oem-caterpillar: #FFCD11;
+  --oem-komatsu: #004B93;
+  --oem-jcb: #F5A623;
+  --oem-volvo: #003057;
+  --oem-tata: #486AAE;
+  --oem-johndeere: #367C2B;
+  --oem-mahindra: #DD052B;
+  --oem-reliance: #D1AB66;
+  --oem-hitachi: #E60027;
+  --oem-bosch: #EA0016;
+  --oem-hyundai: #002C5E;
+  --oem-toyota: #EB0A1E;
+  --oem-siemens: #00646E;
+  --oem-abb: #FF000F;
+  --oem-dhl: #FFCC00;
 
   --gray-50: var(--neutral-50);
   --gray-100: var(--neutral-100);

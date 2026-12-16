@@ -67,7 +67,7 @@ const StatusToggle = forwardRef(function StatusToggle(
     }
     if (variant === "success") return "bg-emerald-600 hover:bg-emerald-700";
     if (variant === "neutral") return "bg-slate-800 dark:bg-slate-200";
-    return "bg-[var(--brand-primary,#059669)] hover:bg-[var(--brand-dark,#047857)]";
+    return "bg-[var(--brand-primary)] hover:bg-[var(--brand-hover)]";
   };
 
   const handleToggle = (e) => {
@@ -96,7 +96,7 @@ const StatusToggle = forwardRef(function StatusToggle(
       <span
         className={`${currentSize.statusText} font-bold transition-colors select-none ${
           isChecked
-            ? "text-[var(--brand-primary,#059669)] dark:text-emerald-400"
+            ? "text-[var(--brand-primary)] dark:text-emerald-400"
             : "text-slate-400 dark:text-slate-500"
         }`}
       >
@@ -113,7 +113,7 @@ const StatusToggle = forwardRef(function StatusToggle(
       onClick={handleToggle}
     >
       {label && labelPosition === "left" && (
-        <span className={`${currentSize.text} font-medium text-[var(--text-primary,#0f172a)]`}>
+        <span className={`${currentSize.text} font-medium text-[var(--text-primary)]`}>
           {label}
         </span>
       )}
@@ -128,7 +128,7 @@ const StatusToggle = forwardRef(function StatusToggle(
         tabIndex={disabled ? -1 : 0}
         onKeyDown={handleKeyDown}
         id={id}
-        className={`relative inline-flex items-center shrink-0 rounded-full transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary,#059669)]/40 focus-visible:ring-offset-2 ${
+        className={`relative inline-flex items-center shrink-0 rounded-full transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]/40 focus-visible:ring-offset-2 ${
           currentSize.track
         } ${getTrackBackground()}`}
         {...props}
@@ -143,7 +143,7 @@ const StatusToggle = forwardRef(function StatusToggle(
       {showStatusLabel && labelPosition === "right" && renderStatusLabel()}
 
       {label && labelPosition === "right" && (
-        <span className={`${currentSize.text} font-medium text-[var(--text-primary,#0f172a)]`}>
+        <span className={`${currentSize.text} font-medium text-[var(--text-primary)]`}>
           {label}
         </span>
       )}

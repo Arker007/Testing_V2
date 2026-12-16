@@ -2,7 +2,11 @@
  * Centralized Environment Configuration Module
  * Validates and provides typed access to environment variables using Zod.
  */
+const crypto = require("crypto");
 const { z } = require("zod");
+
+// Process-scoped fallback prevents forged tokens across restarts when no secret env var is set.
+const EPHEMERAL_SECRET = crypto.randomBytes(32).toString("hex");
 
 const envSchema = z.object({
   NODE_ENV: z
@@ -18,10 +22,10 @@ const envSchema = z.object({
   TURSO_URL: z.string().optional(),
   TURSO_TOKEN: z.string().optional(),
   DB_PATH: z.string().optional(),
-  JWT_SECRET: z
-    .string()
-    .default("dev-secret-key-change-in-production"),
+  JWT_SECRET: z.string().optional(),
   AUTH_TOKEN_SECRET: z.string().optional(),
+  ALLOWED_ORIGINS: z.string().optional(),
+  ADMIN_INITIAL_PASSWORD: z.string().optional(),
   UPLOADS_DIR: z.string().optional(),
 });
 
@@ -35,12 +39,23 @@ function parseEnv(rawEnv = process.env) {
     throw new Error("Invalid environment configuration");
   }
   const data = result.data;
+  const explicitSecret =
+    (data.AUTH_TOKEN_SECRET && data.AUTH_TOKEN_SECRET.trim()) ||
+    (data.JWT_SECRET && data.JWT_SECRET.trim()) ||
+    "";
+
+  if (data.NODE_ENV === "production" && !explicitSecret) {
+    throw new Error("AUTH_TOKEN_SECRET or JWT_SECRET is required in production");
+  }
+
+  const resolvedSecret = explicitSecret || EPHEMERAL_SECRET;
+
   return {
     ...data,
     IS_PROD: data.NODE_ENV === "production",
     IS_DEV: data.NODE_ENV === "development",
     IS_TEST: data.NODE_ENV === "test",
-    JWT_SECRET: data.AUTH_TOKEN_SECRET || data.JWT_SECRET,
+    JWT_SECRET: resolvedSecret,
   };
 }
 
@@ -51,3 +66,4 @@ module.exports = {
   parseEnv,
   envSchema,
 };
+

@@ -16,7 +16,7 @@
 .treeNav,
 .outlinePanel {
   flex: 0 0 288px;
-  background: var(--surface-card, #ffffff);
+  background: var(--surface-card);
   border-radius: 12px;
   border: 1px solid var(--border, rgba(5, 40, 63, 0.08));
   padding: 14px 10px;
@@ -113,8 +113,8 @@
   border-radius: 6px;
   font-size: 0.7rem;
   font-weight: 600;
-  background: var(--bg-page, #f3f7fa);
-  color: var(--text-muted, #64748b);
+  background: var(--bg-page);
+  color: var(--text-muted);
   border: 1px solid var(--border, rgba(5, 40, 63, 0.08));
   cursor: pointer;
   white-space: nowrap;
@@ -122,16 +122,16 @@
 }
 
 .filterTabBtn:hover {
-  color: var(--ink, #05283f);
-  background: #e9eff4;
+  color: var(--ink);
+  background: var(--bg-surface-hover);
   border-color: rgba(5, 40, 63, 0.15);
 }
 
 .filterTabBtnActive {
-  background: var(--ink, #05283f) !important;
-  color: #ffffff !important;
+  background: var(--ink) !important;
+  color: var(--white) !important;
   font-weight: 700;
-  border-color: var(--ink, #05283f) !important;
+  border-color: var(--ink) !important;
   box-shadow: 0 1px 4px rgba(5, 40, 63, 0.15);
 }
 
@@ -160,7 +160,7 @@
   font-size: 0.65rem;
   font-weight: 750;
   text-transform: uppercase;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted);
   letter-spacing: 0.08em;
   margin: 12px 6px 4px;
   padding-bottom: 2px;
@@ -180,7 +180,7 @@
   border-radius: 8px;
   font-size: 0.8125rem;
   font-weight: 550;
-  color: var(--ink, #05283f);
+  color: var(--ink);
   cursor: pointer;
   background: transparent;
   border: 1px solid transparent;
@@ -189,33 +189,33 @@
 }
 
 .treeNode:hover {
-  background: var(--bg-page, #f3f7fa);
-  color: var(--ink, #05283f);
+  background: var(--bg-page);
+  color: var(--ink);
 }
 
 .treeNodeActive {
-  background: var(--ink, #05283f) !important;
-  color: #ffffff !important;
+  background: var(--ink) !important;
+  color: var(--white) !important;
   font-weight: 650;
-  border-color: var(--ink, #05283f) !important;
+  border-color: var(--ink) !important;
   box-shadow: 0 2px 8px rgba(5, 40, 63, 0.16);
 }
 
 .treeNodeActive:hover {
-  background: #0a3552 !important;
+  background: var(--navy-800) !important;
 }
 
 .treeIcon {
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted);
   transition: color 0.15s ease;
 }
 
 .treeNode:hover .treeIcon {
-  color: var(--ink, #05283f);
+  color: var(--ink);
 }
 
 .treeIconActive {
-  color: var(--brand, #c8ff00) !important;
+  color: var(--brand-primary) !important;
 }
 
 .treeSubNode {
@@ -226,20 +226,20 @@
   margin-bottom: 2px;
   border-radius: 8px;
   font-size: 0.78rem;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted);
   cursor: pointer;
   background: transparent;
   transition: all 0.16s ease;
 }
 
 .treeSubNode:hover {
-  background: var(--bg-page, #f3f7fa);
-  color: var(--ink, #05283f);
+  background: var(--bg-page);
+  color: var(--ink);
 }
 
 .treeSubNodeActive {
-  background: var(--ink, #05283f) !important;
-  color: #ffffff !important;
+  background: var(--ink) !important;
+  color: var(--white) !important;
   font-weight: 650;
   box-shadow: 0 2px 6px rgba(5, 40, 63, 0.14);
 }
@@ -259,21 +259,21 @@
 }
 
 .nodeBadgeOn {
-  background: #ecfdf5;
-  color: #059669;
-  border: 1px solid #d1fae5;
+  background: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid var(--success-border);
 }
 
 .nodeBadgeOff {
-  background: #f1f5f9;
-  color: #94a3b8;
-  border: 1px solid #e2e8f0;
+  background: var(--bg-surface-hover);
+  color: var(--dark-text-muted);
+  border: 1px solid var(--color-split);
 }
 
 .nodeBadgeOnActive {
-  background: rgba(200, 255, 0, 0.2);
-  color: var(--brand, #c8ff00);
-  border: 1px solid rgba(200, 255, 0, 0.4);
+  background: var(--brand-glow-subtle);
+  color: var(--brand-primary);
+  border: 1px solid var(--brand-border);
 }
 
 .nodeBadgeOffActive {
@@ -291,16 +291,16 @@
 }
 
 .statusDotOn {
-  background: #10b981;
+  background: var(--accent-emerald-500);
 }
 
 .statusDotOff {
-  background: #94a3b8;
+  background: var(--dark-text-muted);
 }
 
 .statusDotOnActive {
-  background: var(--brand, #c8ff00);
-  box-shadow: 0 0 4px var(--brand, #c8ff00);
+  background: var(--brand-primary);
+  box-shadow: 0 0 4px var(--brand-primary);
 }
 
 .statusDotOffActive {
@@ -740,7 +740,7 @@
   padding: 4px 8px;
   border-radius: var(--radius-admin, 8px);
   border: none;
-  background: var(--danger-text, #ef4444);
+  background: var(--danger-text);
   color: white;
   font-size: 0.7rem;
   font-weight: 700;
@@ -938,7 +938,7 @@
   border-radius: var(--radius-admin, 8px);
   font-size: 0.8125rem;
   font-weight: 650;
-  background: var(--bg-card, #ffffff);
+  background: var(--bg-card);
   color: var(--text-muted);
   border: 1px solid var(--border, rgba(5, 40, 63, 0.1));
   cursor: pointer;
@@ -949,36 +949,36 @@
 .heroSubBtn:hover {
   color: var(--ink);
   border-color: var(--brand);
-  background: var(--brand-light, rgba(200, 255, 0, 0.08));
+  background: var(--brand-light);
 }
 
 .heroSubBtnActive {
-  background: var(--ink, #05283f) !important;
-  color: #ffffff !important;
-  border-color: var(--ink, #05283f) !important;
+  background: var(--ink) !important;
+  color: var(--white) !important;
+  border-color: var(--ink) !important;
   box-shadow: 0 2px 8px rgba(5, 40, 63, 0.16);
 }
 
 .heroSubBtnActive .heroSubBadge {
-  background: var(--brand, #c8ff00);
-  color: #05283f;
+  background: var(--brand-primary);
+  color: var(--brand-navy);
 }
 
 .heroSubBadge {
   font-size: 0.6875rem;
   padding: 2px 6px;
   border-radius: 9999px;
-  background: var(--bg-page, #f3f7fa);
+  background: var(--bg-page);
   color: var(--text-muted);
   font-weight: 700;
 }
 
 .heroPreviewCard {
-  background: linear-gradient(135deg, #05283f 0%, #0a3d5f 100%);
+  background: var(--hero-gradient-dark);
   border-radius: 12px;
   padding: 18px 22px;
   margin-bottom: 20px;
-  color: #ffffff;
+  color: var(--white);
   box-shadow: 0 4px 16px rgba(5, 40, 63, 0.12);
   display: flex;
   flex-direction: column;
@@ -1000,9 +1000,9 @@
   gap: 6px;
   padding: 3px 10px;
   border-radius: 9999px;
-  background: rgba(200, 255, 0, 0.15);
-  border: 1px solid rgba(200, 255, 0, 0.35);
-  color: var(--brand, #c8ff00);
+  background: var(--brand-glow-subtle);
+  border: 1px solid var(--brand-border);
+  color: var(--brand-primary);
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -1022,11 +1022,11 @@
 }
 
 .heroPreviewAccent {
-  color: var(--brand, #c8ff00);
+  color: var(--brand-primary);
 }
 
 .heroPreviewMain {
-  color: #ffffff;
+  color: var(--white);
 }
 
 .heroPreviewDesc {
@@ -1038,7 +1038,7 @@
 }
 
 .heroSectionCard {
-  background: var(--bg-card, #ffffff);
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle, rgba(5, 40, 63, 0.08));
   border-radius: 10px;
   padding: 18px;
@@ -1051,7 +1051,7 @@
   gap: 8px;
   font-size: 0.875rem;
   font-weight: 750;
-  color: var(--ink, #05283f);
+  color: var(--ink);
   margin-bottom: 14px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border-subtle, rgba(5, 40, 63, 0.06));
@@ -1070,7 +1070,7 @@
 }
 
 .heroFeatureCard {
-  background: var(--bg-page, #f8fafc);
+  background: var(--bg-page);
   border: 1px solid var(--border-subtle, rgba(5, 40, 63, 0.08));
   border-radius: 8px;
   padding: 14px;
@@ -1081,8 +1081,8 @@
 }
 
 .heroFeatureCard:focus-within {
-  border-color: var(--brand, #c8ff00);
-  background: #ffffff;
+  border-color: var(--brand-primary);
+  background: var(--bg-surface);
 }
 
 .heroFeatureCardHeader {
@@ -1091,7 +1091,7 @@
   justify-content: space-between;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--ink, #05283f);
+  color: var(--ink);
 }
 
 @media (max-width: 900px) {

@@ -1,27 +1,27 @@
 /**
  * Company Service
- * Business logic for company information.
+ * Business logic for company information with coalesced short-TTL caching.
  */
 const companyRepository = require("./company.repository");
 const companyMapper = require("./company.mapper");
-const { getCache, setCache, invalidate } = require("../../infrastructure/cache/cache");
+const { getOrSet, invalidate } = require("../../infrastructure/cache/cache");
 
-const COMPANY_TTL = 300; // 5 minutes
+const COMPANY_TTL = 120; // 2 minutes with immediate write invalidation
 
 class CompanyService {
   /**
    * Get company info.
    */
   async getCompanyInfo() {
-    const cached = getCache("company_info");
-    if (cached) {
-      return cached;
-    }
-
-    const row = await companyRepository.find();
-    const result = companyMapper.toDomain(row);
-    setCache("company_info", result, COMPANY_TTL);
-    return result;
+    const { value } = await getOrSet(
+      "company_info",
+      async () => {
+        const row = await companyRepository.find();
+        return companyMapper.toDomain(row);
+      },
+      COMPANY_TTL
+    );
+    return value;
   }
 
   /**
@@ -41,4 +41,3 @@ class CompanyService {
 }
 
 module.exports = new CompanyService();
-

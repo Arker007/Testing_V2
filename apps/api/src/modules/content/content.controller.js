@@ -13,7 +13,7 @@ class ContentController {
       const content = await contentService.getAllContent();
       res.setHeader(
         "Cache-Control",
-        "public, max-age=300, stale-while-revalidate=3600"
+        "public, max-age=60, stale-while-revalidate=300"
       );
       res.json(content);
     } catch (err) {

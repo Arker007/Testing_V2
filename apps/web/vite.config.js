@@ -66,6 +66,16 @@ export default defineConfig(({ mode }) => {
               return "icons-vendor";
             }
 
+            // Rich text editor (Admin-only)
+            if (id.includes("node_modules/quill")) {
+              return "admin-editor-vendor";
+            }
+
+            // Sanitizer
+            if (id.includes("node_modules/dompurify")) {
+              return "sanitizer-vendor";
+            }
+
             // Contracts and Validation
             if (id.includes("packages/contracts") || id.includes("node_modules/zod")) {
               return "contracts-vendor";

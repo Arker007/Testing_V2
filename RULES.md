@@ -150,3 +150,13 @@ Before concluding any turn or completing a feature change, execute the full veri
 3. **Frontend Component & Alias Tests**: `npm run test:web` (24 tests must pass).
 4. **End-to-End Workflow Journeys**: `npm run test:e2e` (12 tests must pass).
 5. **Applet Compilation**: `compile_applet` (must build successfully).
+
+---
+
+## 🛠️ 8. Agent Skills Integration (`addyosmani/agent-skills`)
+
+This repository integrates the 26 production engineering skills from [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills) under [`.agents/skills/`](.agents/skills/) (with Claude Code symlinks in [`.claude/skills/`](.claude/skills/) and provenance pinned in [`skills-lock.json`](skills-lock.json)):
+
+1. **Skill Discovery & Routing**: Start from [`.agents/skills/using-agent-skills/SKILL.md`](.agents/skills/using-agent-skills/SKILL.md) and the phase-to-skill catalog in [`AGENTS.md`](AGENTS.md#4-installed-agent-skills-addyosmaniagent-skills).
+2. **Project Rules Take Precedence**: Skill workflows complement—and must strictly obey—the Vishal Enterprise DAG, 6-layer backend, zero-hex token, and `hugeicons:*` standards defined in Sections 1–7 of this document.
+3. **UI First-Principles Pairing**: Pair [`frontend-ui-engineering`](.agents/skills/frontend-ui-engineering/SKILL.md) and [`accessibility-engineering`](.agents/skills/accessibility-engineering/SKILL.md) with [`ui_first_principles_skills/`](ui_first_principles_skills/README.md) for frontend work.

@@ -12,14 +12,21 @@ test("env exports valid active configuration", () => {
   assert.equal(typeof env.JWT_SECRET, "string");
 });
 
-test("parseEnv provides robust defaults for empty object", () => {
+test("parseEnv provides robust defaults and an ephemeral 64-char hex secret for empty object", () => {
   const parsed = parseEnv({});
   assert.equal(parsed.NODE_ENV, "development");
   assert.equal(parsed.PORT, 3000);
   assert.equal(parsed.IS_PROD, false);
   assert.equal(parsed.IS_DEV, true);
   assert.equal(parsed.IS_TEST, false);
-  assert.equal(parsed.JWT_SECRET, "dev-secret-key-change-in-production");
+  assert.match(parsed.JWT_SECRET, /^[a-f0-9]{64}$/);
+  assert.notEqual(parsed.JWT_SECRET, "dev-secret-key-change-in-production");
+});
+
+test("parseEnv throws in production when neither AUTH_TOKEN_SECRET nor JWT_SECRET is set", () => {
+  assert.throws(() => {
+    parseEnv({ NODE_ENV: "production" });
+  }, /AUTH_TOKEN_SECRET or JWT_SECRET is required in production/);
 });
 
 test("parseEnv parses production environment and converts string port to number", () => {

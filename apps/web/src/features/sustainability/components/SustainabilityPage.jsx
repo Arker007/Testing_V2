@@ -4,7 +4,7 @@ import { useSite } from "../../../shared/context/SiteContext";
 import { SustainabilitySection } from "../../home";
 import { Icon } from "@iconify/react";
 import { CtaCard, QuoteButton, PageHero, Badge } from "@/shared/ui";
-import sustainabilityHeroBg from "@assets/images/backgrounds/weather_resistant_bg_1785866780021.jpg";
+import sustainabilityHeroBg from "@assets/images/backgrounds/weather_resistant_bg_1785866780021.webp";
 
 export default function SustainabilityPage() {
   const { c, co } = useSite();
@@ -141,7 +141,7 @@ export default function SustainabilityPage() {
             href="tel:+919825125164"
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[var(--radius-btn,6px)] border border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)] hover:bg-[var(--bg-surface-tertiary)] hover:border-[var(--border-default)] text-[var(--text-primary)] text-sm font-bold transition-all shadow-2xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           >
-            <Icon icon="hugeicons:call" className="w-4 h-4 text-[var(--brand-primary,#059669)] shrink-0" />
+            <Icon icon="hugeicons:call" className="w-4 h-4 text-[var(--brand-primary)] shrink-0" />
             <span>Consult ESG Desk</span>
           </a>
         </CtaCard>

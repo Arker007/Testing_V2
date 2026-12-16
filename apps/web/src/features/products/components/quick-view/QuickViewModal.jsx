@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
@@ -17,10 +17,14 @@ export default function QuickViewModal({
   dimStr,
   headline,
 }) {
+  const closeBtnRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
   // ESC key listener & body scroll lock
   useEffect(() => {
     if (!product) return;
 
+    previousFocusRef.current = document.activeElement;
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
         onClose();
@@ -30,10 +34,17 @@ export default function QuickViewModal({
     document.addEventListener("keydown", handleKeyDown);
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const frameId = requestAnimationFrame(() => {
+      closeBtnRef.current?.focus();
+    });
 
     return () => {
+      cancelAnimationFrame(frameId);
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = originalOverflow;
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === "function") {
+        previousFocusRef.current.focus();
+      }
     };
   }, [product, onClose]);
 
@@ -64,6 +75,7 @@ export default function QuickViewModal({
           >
             {/* Close button */}
             <motion.button
+              ref={closeBtnRef}
               type="button"
               onClick={onClose}
               className={styles.modalCloseBtn}

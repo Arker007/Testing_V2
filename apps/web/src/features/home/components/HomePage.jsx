@@ -1,19 +1,18 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import useDocumentTitle from "../../../shared/hooks/useDocumentTitle";
 import useMediaQuery from "../../../shared/hooks/useMediaQuery";
 import { useSite } from "../../../shared/context/SiteContext";
 import styles from "../home.module.css";
+import HomeHero from "./Hero/HomeHero";
+import TrustedBySection from "./TrustedBy/TrustedBySection";
 import ProductsShowcase from "./ProductsShowcase";
-import { FeaturesSection } from "./Features";
 import { SectionHeader } from "@/shared/ui";
-import {
-  HomeHero,
-  HomeHeroMobile,
-  TrustedBySection,
-  PlasticVsWoodComparison,
-  IndustriesGrid,
-  HomeCtaSection,
-} from "../";
+
+const HomeHeroMobile = lazy(() => import("./Hero/HomeHeroMobile"));
+const PlasticVsWoodComparison = lazy(() => import("./Comparison/PlasticVsWoodComparison"));
+const FeaturesSection = lazy(() => import("./Features/FeaturesSection"));
+const IndustriesGrid = lazy(() => import("./Industries/IndustriesGrid"));
+const HomeCtaSection = lazy(() => import("./Cta/HomeCtaSection"));
 
 export default function HomePage() {
   const { c, co } = useSite();
@@ -29,7 +28,13 @@ export default function HomePage() {
 
   return (
     <div className={styles.main}>
-      {isMobile ? <HomeHeroMobile /> : <HomeHero />}
+      {isMobile ? (
+        <Suspense fallback={<div className="min-h-[520px] bg-[var(--neutral-950)]" />}>
+          <HomeHeroMobile />
+        </Suspense>
+      ) : (
+        <HomeHero />
+      )}
       <TrustedBySection />
 
       {/* Product Categories Grid */}
@@ -49,15 +54,16 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Technical Specification Benchmark: Plastic vs Traditional Timber */}
-      <PlasticVsWoodComparison />
+      {/* Below-the-fold sections lazy-loaded to keep initial Home bundle and INP minimal */}
+      <Suspense fallback={null}>
+        <PlasticVsWoodComparison />
 
-
-      <div className={styles.belowFoldSection}>
-        <FeaturesSection />
-        <IndustriesGrid />
-        <HomeCtaSection />
-      </div>
+        <div className={styles.belowFoldSection}>
+          <FeaturesSection />
+          <IndustriesGrid />
+          <HomeCtaSection />
+        </div>
+      </Suspense>
     </div>
   );
 }

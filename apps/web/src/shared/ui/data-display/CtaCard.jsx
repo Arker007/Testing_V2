@@ -25,11 +25,11 @@ export default function CtaCard({
 }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-[var(--radius-card,8px)] bg-[var(--bg-surface,#ffffff)] dark:bg-[var(--bg-surface,#1e2530)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] p-6 sm:p-8 lg:p-10 w-full max-w-full ${className}`.trim()}
+      className={`relative overflow-hidden rounded-[var(--radius-card,8px)] bg-[var(--bg-surface)] dark:bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] p-6 sm:p-8 lg:p-10 w-full max-w-full ${className}`.trim()}
       {...props}
     >
       {/* Background Decorative Ambient Radial Glow */}
-      <div className="absolute top-0 right-0 w-80 h-80 bg-[var(--brand-primary,#059669)]/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" />
+      <div className="absolute top-0 right-0 w-80 h-80 bg-[var(--brand-primary)]/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-64 h-64 bg-slate-500/5 dark:bg-slate-400/5 rounded-full blur-2xl -ml-16 -mb-16 pointer-events-none" />
 
       <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 md:gap-8 w-full min-w-0">

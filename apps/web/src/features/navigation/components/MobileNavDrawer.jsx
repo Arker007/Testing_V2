@@ -23,15 +23,29 @@ export default function MobileNavDrawer({
   const isPageVisible = (key) => cms?.[key] !== "0";
   const navigate = useNavigate();
 
+  const previousFocusRef = React.useRef(null);
+  const drawerRef = React.useRef(null);
+
   React.useEffect(() => {
     if (!open) return;
+    previousFocusRef.current = document.activeElement;
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
         setOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    const frameId = requestAnimationFrame(() => {
+      const firstFocusable = drawerRef.current?.querySelector("input, button, a");
+      firstFocusable?.focus();
+    });
+    return () => {
+      cancelAnimationFrame(frameId);
+      window.removeEventListener("keydown", handleKeyDown);
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === "function") {
+        previousFocusRef.current.focus();
+      }
+    };
   }, [open, setOpen]);
 
   return (
@@ -53,6 +67,7 @@ export default function MobileNavDrawer({
             style={{ backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)" }}
           />
           <motion.div
+            ref={drawerRef}
             id="mobile-drawer"
             className={styles.mobileCardDrawer}
             role="dialog"
@@ -122,21 +137,14 @@ export default function MobileNavDrawer({
               className={styles.dAccordion}
               variants={{ hidden: { opacity: 0, x: -12 }, visible: { opacity: 1, x: 0 } }}
             >
-            <div
-              role="button"
-              tabIndex={0}
+            <button
+              type="button"
               aria-expanded={mobileProductsOpen}
               aria-label="Toggle Products Submenu"
               className={`${styles.mCardLink} ${styles.mCardAccordionBtn} ${
                 isProductsActive ? styles.mCardLinkActive : ""
               }`}
               onClick={() => setMobileProductsOpen(!mobileProductsOpen)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setMobileProductsOpen(!mobileProductsOpen);
-                }
-              }}
             >
               <span>Products</span>
               <Icon
@@ -145,7 +153,7 @@ export default function MobileNavDrawer({
                   mobileProductsOpen ? "rotate-180" : ""
                 }`}
               />
-            </div>
+            </button>
             <AnimatePresence>
               {mobileProductsOpen && (
                 <motion.div

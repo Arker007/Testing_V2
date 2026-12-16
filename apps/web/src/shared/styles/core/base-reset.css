@@ -183,7 +183,7 @@ select:focus {
     font-size: var(--font-size-1, 12px);
     font-weight: var(--font-weight-medium, 500);
     line-height: var(--line-height-1, 20px);
-    color: var(--color-text-secondary, #475569);
+    color: var(--color-text-secondary);
   }
 
   input,

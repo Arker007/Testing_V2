@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
@@ -40,6 +40,8 @@ export default function MediaLightboxModal({
   const [activeIdx, setActiveIdx] = useState(currentIndex);
   const [isZoomed, setIsZoomed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const closeBtnRef = useRef(null);
+  const previousFocusRef = useRef(null);
 
   useEffect(() => {
     setActiveIdx(currentIndex);
@@ -64,13 +66,23 @@ export default function MediaLightboxModal({
 
   useEffect(() => {
     if (!isOpen) return;
+    previousFocusRef.current = document.activeElement;
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft") handlePrev();
       if (e.key === "ArrowRight") handleNext();
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    const frameId = requestAnimationFrame(() => {
+      closeBtnRef.current?.focus();
+    });
+    return () => {
+      cancelAnimationFrame(frameId);
+      window.removeEventListener("keydown", handleKeyDown);
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === "function") {
+        previousFocusRef.current.focus();
+      }
+    };
   }, [isOpen, onClose, handlePrev, handleNext]);
 
   const currentUrl = imageList[activeIdx];
@@ -96,6 +108,7 @@ export default function MediaLightboxModal({
           onClick={onClose}
           role="dialog"
           aria-modal="true"
+          aria-label={title || badge || "Image preview"}
         >
           {/* Top Header Bar */}
           <div
@@ -146,6 +159,7 @@ export default function MediaLightboxModal({
 
               {/* High Contrast Close Button */}
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
                 className="min-h-[40px] px-4 rounded-[var(--radius-card,8px)] bg-white hover:bg-red-600 text-slate-900 hover:text-white font-bold text-xs transition-all cursor-pointer flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none shadow-md active:scale-95"
@@ -229,7 +243,9 @@ export default function MediaLightboxModal({
                     setIsZoomed(false);
                     onIndexChange?.(idx);
                   }}
-                  className={`w-14 h-14 rounded-[var(--radius-card,8px)] overflow-hidden border-2 transition-all p-0.5 bg-black/40 cursor-pointer ${
+                  aria-label={`View image ${idx + 1} of ${imageList.length}`}
+                  aria-current={activeIdx === idx ? "true" : undefined}
+                  className={`w-14 h-14 rounded-[var(--radius-card,8px)] overflow-hidden border-2 transition-all p-0.5 bg-black/40 cursor-pointer focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none ${
                     activeIdx === idx
                       ? "border-emerald-400 scale-105"
                       : "border-transparent opacity-60 hover:opacity-100"

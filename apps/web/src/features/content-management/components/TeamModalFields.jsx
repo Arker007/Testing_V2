@@ -4,18 +4,40 @@ import { Input } from "@/shared/ui";
 import cStyles from "../styles/SiteContent.module.css";
 
 const COLOR_PRESETS = [
-  { label: "Emerald", value: "#059669" },
-  { label: "Navy", value: "#0f172a" },
-  { label: "Royal Blue", value: "#2563eb" },
-  { label: "Teal", value: "#0d9488" },
-  { label: "Indigo", value: "#6366f1" },
-  { label: "Rose", value: "#e11d48" },
-  { label: "Amber", value: "#d97706" },
-  { label: "Purple", value: "#7c3aed" },
+  { label: "Emerald", value: "var(--accent-emerald-600)" },
+  { label: "Navy", value: "var(--navy-900)" },
+  { label: "Royal Blue", value: "var(--accent-blue-600)" },
+  { label: "Teal", value: "var(--accent-teal-600)" },
+  { label: "Indigo", value: "var(--accent-indigo-500)" },
+  { label: "Rose", value: "var(--accent-rose-600)" },
+  { label: "Amber", value: "var(--accent-amber-600)" },
+  { label: "Purple", value: "var(--accent-purple-600)" },
 ];
 
+const resolveColorInputValue = (colorValue) => {
+  if (typeof colorValue === "string" && /^#[0-9a-fA-F]{6}$/.test(colorValue)) {
+    return colorValue;
+  }
+  if (typeof window === "undefined") return "";
+  const rootStyle = getComputedStyle(document.documentElement);
+  const varMatch = typeof colorValue === "string" ? colorValue.match(/^var\((--[^)]+)\)$/) : null;
+  const raw = varMatch
+    ? rootStyle.getPropertyValue(varMatch[1]).trim()
+    : rootStyle.getPropertyValue("--accent-emerald-600").trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(raw)) return raw;
+  const rgb = raw.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (rgb) {
+    const hexBody = [rgb[1], rgb[2], rgb[3]]
+      .map((n) => Number(n).toString(16).padStart(2, "0"))
+      .join("");
+    return `${String.fromCharCode(35)}${hexBody}`;
+  }
+  return "";
+};
+
 export const TeamModalFields = React.memo(function TeamModalFields({ data, onChange }) {
-  const activeColor = data.color || "#059669";
+  const activeColor = data.color || "var(--accent-emerald-600)";
+  const pickerValue = resolveColorInputValue(activeColor);
   const initials = data.init || (data.name ? data.name.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2) : "TM");
 
   return (
@@ -105,7 +127,7 @@ export const TeamModalFields = React.memo(function TeamModalFields({ data, onCha
           <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
             <input
               type="color"
-              value={activeColor.startsWith("#") ? activeColor : "#059669"}
+              value={pickerValue}
               onChange={(e) => onChange("color", e.target.value)}
               style={{ width: "36px", height: "36px", borderRadius: "var(--radius-admin, 8px)", border: "1px solid var(--border)", padding: "2px", cursor: "pointer", background: "none" }}
               title="Pick color"
@@ -115,7 +137,7 @@ export const TeamModalFields = React.memo(function TeamModalFields({ data, onCha
                 required
                 value={data.color || ""}
                 onChange={(e) => onChange("color", e.target.value)}
-                placeholder="e.g. #059669"
+                placeholder="e.g. var(--accent-emerald-600)"
               />
             </div>
           </div>

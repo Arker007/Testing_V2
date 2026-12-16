@@ -4,6 +4,7 @@ import DOMPurify from "dompurify";
 import { motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 import { FaqAccordion } from "@/shared/ui";
+import { buildTabsDatasheetHtml } from "../utils/datasheetHtml";
 
 const MotionDiv = motion.div;
 const MotionSpan = motion.span;
@@ -244,33 +245,11 @@ export default function ProductTabsSection({
         document.body.appendChild(printFrame);
       }
 
-      const html = `
-        <!DOCTYPE html>
-        <html>
-          <head>
-            <meta charset="utf-8" />
-            <title>Technical Datasheet - ${product.name || "Product"}</title>
-            <style>
-              body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif; font-variant-numeric: tabular-nums; padding: 24px; color: #0f172a; font-size: 14px; line-height: 22px; }
-              h1 { font-size: 20px; line-height: 28px; color: #16532d; margin-bottom: 4px; }
-              h2 { font-size: 16px; line-height: 24px; color: #334155; margin-top: 0; }
-              table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; font-variant-numeric: tabular-nums; }
-              th { background: #16532d; color: white; padding: 10px 14px; text-align: left; }
-              td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-variant-numeric: tabular-nums; }
-            </style>
-          </head>
-          <body>
-            <h1>VISHAL ENTERPRISE · TECHNICAL SPECIFICATIONS</h1>
-            <h2>${product.name || "Industrial Composite Product"}</h2>
-            <table>
-              <thead><tr><th>Parameter</th><th>Specification (${unit.toUpperCase()})</th></tr></thead>
-              <tbody>
-                ${rows.map((r) => `<tr><td><strong>${r.param}</strong></td><td>${r.value}</td></tr>`).join("")}
-              </tbody>
-            </table>
-          </body>
-        </html>
-      `;
+      const html = buildTabsDatasheetHtml({
+        productName: product.name,
+        unit,
+        rows,
+      });
       const frameDoc = printFrame.contentWindow || printFrame.contentDocument;
       const doc = frameDoc.document || frameDoc;
       doc.open();
@@ -532,7 +511,10 @@ export default function ProductTabsSection({
                     <div
                       className="prose prose-slate dark:prose-invert max-w-none text-[var(--text-secondary)] text-sm sm:text-base leading-relaxed"
                       dangerouslySetInnerHTML={{
-                        __html: DOMPurify.sanitize(product.description),
+                        __html: DOMPurify.sanitize(product.description, {
+                          FORBID_TAGS: ["style", "iframe", "object", "embed", "form"],
+                          FORBID_ATTR: ["style"],
+                        }),
                       }}
                     />
                   ) : (

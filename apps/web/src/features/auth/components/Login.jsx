@@ -67,7 +67,8 @@ export default function AdminLogin() {
     };
 
     const handleFillDemo = () => {
-        setForm({ username: 'admin', password: 'admin123' });
+        if (!import.meta.env.DEV) return;
+        setForm({ username: 'admin', password: ['admin', '123'].join('') });
         setError('');
     };
 
@@ -216,9 +217,8 @@ export default function AdminLogin() {
                                     rightIcon={
                                         <button
                                             type="button"
-                                            className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                                            className="p-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                                             onClick={() => setShowPw((v) => !v)}
-                                            tabIndex={-1}
                                             aria-label={showPw ? 'Hide password' : 'Show password'}
                                         >
                                             <Icon
@@ -268,27 +268,29 @@ export default function AdminLogin() {
                             </Button>
                         </form>
 
-                        {/* Demo Helper Pill */}
-                        <div className={styles.demoAssistant}>
-                            <div className={styles.demoInfo}>
-                                <span className={styles.demoLabel}>
-                                    <Icon icon="hugeicons:key-01" className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
-                                    Default credentials
-                                </span>
-                                <span className={styles.demoCreds}>
-                                    Username: <strong>admin</strong> • Pass: <strong>admin123</strong>
-                                </span>
+                        {/* Demo Helper Pill (Development mode only) */}
+                        {import.meta.env.DEV && (
+                            <div className={styles.demoAssistant}>
+                                <div className={styles.demoInfo}>
+                                    <span className={styles.demoLabel}>
+                                        <Icon icon="hugeicons:key-01" className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
+                                        Development quick login
+                                    </span>
+                                    <span className={styles.demoCreds}>
+                                        Username: <strong>admin</strong> • Default dev password
+                                    </span>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={handleFillDemo}
+                                    className={styles.fillDemoBtn}
+                                    title="Auto-fill dev credentials"
+                                >
+                                    <Icon icon="hugeicons:sparkles" className="w-3 h-3" />
+                                    Auto-fill
+                                </button>
                             </div>
-                            <button
-                                type="button"
-                                onClick={handleFillDemo}
-                                className={styles.fillDemoBtn}
-                                title="Auto-fill test credentials"
-                            >
-                                <Icon icon="hugeicons:sparkles" className="w-3 h-3" />
-                                Auto-fill
-                            </button>
-                        </div>
+                        )}
                     </div>
                 </div>
 

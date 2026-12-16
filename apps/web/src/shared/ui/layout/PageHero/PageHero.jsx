@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { motion as Motion } from "motion/react";
 import { Icon } from "@iconify/react";
-import defaultHeroBg from "@assets/images/marketing/recycled_plastic_profiles_1785866736886.jpg";
+import defaultHeroBg from "@assets/images/marketing/recycled_plastic_profiles_1785866736886.webp";
 import styles from "./PageHero.module.css";
 
 export default function PageHero({
@@ -34,8 +34,8 @@ export default function PageHero({
             loading="eager"
             decoding="async"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--neutral-950,#061A26)] via-transparent to-[var(--neutral-950,#061A26)]/60 pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[var(--neutral-950,#061A26)]/70 via-transparent to-[var(--neutral-950,#061A26)]/70 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--neutral-950)] via-transparent to-[var(--neutral-950)]/60 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[var(--neutral-950)]/70 via-transparent to-[var(--neutral-950)]/70 pointer-events-none" />
         </div>
       )}
 
@@ -55,7 +55,7 @@ export default function PageHero({
                 <React.Fragment key={item.label || idx}>
                   {idx > 0 && (
                     <Icon
-                      icon="carbon:chevron-right"
+                      icon="hugeicons:arrow-right-01"
                       className={`${styles.breadcrumbSep} w-3 h-3`}
                     />
                   )}
@@ -67,7 +67,7 @@ export default function PageHero({
                     <Link to={item.to} className={styles.breadcrumbLink}>
                       {idx === 0 && (
                         <Icon
-                          icon="carbon:home"
+                          icon="hugeicons:home-01"
                           className="w-3.5 h-3.5 opacity-80 shrink-0"
                         />
                       )}

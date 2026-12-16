@@ -1,9 +1,12 @@
 /**
  * Media Service
- * Business logic for media and certifications.
+ * Business logic for media and certifications with coalesced caching.
  */
 const mediaRepository = require("./media.repository");
 const mediaMapper = require("./media.mapper");
+const { getOrSet, invalidate } = require("../../infrastructure/cache/cache");
+
+const CERTIFICATIONS_TTL = 300; // 5 minutes
 
 class MediaService {
   /**
@@ -21,16 +24,23 @@ class MediaService {
   async createMedia(mediaData) {
     const persistenceData = mediaMapper.toMediaPersistence(mediaData);
     const result = await mediaRepository.createMedia(persistenceData);
+    invalidate("stats");
     return { success: true, id: result.lastID };
   }
 
   /**
-   * Get all certifications.
+   * Get all certifications (cached).
    */
   async getAllCertifications() {
-    const rows = await mediaRepository.findAllCertifications();
-    const certifications = rows.map(mediaMapper.toCertificationDomain);
-    return { certifications };
+    const { value } = await getOrSet(
+      "certifications",
+      async () => {
+        const rows = await mediaRepository.findAllCertifications();
+        return { certifications: rows.map(mediaMapper.toCertificationDomain) };
+      },
+      CERTIFICATIONS_TTL
+    );
+    return value;
   }
 }
 

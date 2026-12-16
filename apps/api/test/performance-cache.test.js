@@ -1,0 +1,102 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const request = require("supertest");
+require("./setup");
+
+const { app } = require("../index");
+const { initDatabase } = require("../src/database/database");
+const { createAuthToken } = require("../src/infrastructure/security");
+const {
+  getCache,
+  setCache,
+  getOrSet,
+  invalidate,
+  clearCache,
+} = require("../src/infrastructure/cache/cache");
+
+test("Cache coalesces concurrent misses behind a single fetcher invocation", async () => {
+  clearCache();
+  let calls = 0;
+
+  const fetcher = async () => {
+    calls += 1;
+    await new Promise((r) => setTimeout(r, 15));
+    return { items: [1, 2, 3] };
+  };
+
+  const results = await Promise.all([
+    getOrSet("coalesce:test", fetcher, 60),
+    getOrSet("coalesce:test", fetcher, 60),
+    getOrSet("coalesce:test", fetcher, 60),
+  ]);
+
+  assert.equal(calls, 1);
+  assert.deepEqual(results[0].value, { items: [1, 2, 3] });
+  assert.deepEqual(results[1].value, { items: [1, 2, 3] });
+  assert.deepEqual(results[2].value, { items: [1, 2, 3] });
+
+  const hit = await getOrSet("coalesce:test", fetcher, 60);
+  assert.equal(calls, 1);
+  assert.equal(hit.fromCache, true);
+});
+
+test("Cache enforces bounded LRU eviction and regex invalidation", () => {
+  clearCache();
+  for (let i = 0; i < 260; i++) {
+    setCache(`k_${i}`, i, 60);
+  }
+  assert.equal(getCache("k_0"), null);
+  assert.equal(getCache("k_259"), 259);
+
+  setCache("products_50_0", { total: 10 }, 60);
+  setCache("products_1000_0", { total: 10 }, 60);
+  invalidate(/^products_/);
+  assert.equal(getCache("products_50_0"), null);
+  assert.equal(getCache("products_1000_0"), null);
+});
+
+test("Product mutations invalidate paginated product list cache and emit Server-Timing", async () => {
+  await initDatabase();
+  clearCache();
+
+  const firstRes = await request(app).get("/api/products?limit=20&offset=0");
+  assert.equal(firstRes.status, 200);
+  assert.equal(firstRes.headers["x-cache"], "MISS");
+  assert.match(firstRes.headers["server-timing"] || "", /total;dur=\d+\.\d+/);
+  assert.ok(firstRes.headers["x-request-id"]);
+  assert.match(firstRes.headers["vary"] || "", /Authorization/i);
+
+  const secondRes = await request(app).get("/api/products?limit=20&offset=0");
+  assert.equal(secondRes.status, 200);
+  assert.equal(secondRes.headers["x-cache"], "HIT");
+
+  const adminToken = createAuthToken("admin", "admin");
+  const createRes = await request(app)
+    .post("/api/products")
+    .set("Authorization", `Bearer ${adminToken}`)
+    .send({
+      name: "Perf Test Recycled Pallet",
+      category: "pallets",
+      description: "Automated cache invalidation verification product.",
+      published: true,
+    });
+  assert.equal(createRes.status, 200);
+
+  const afterMutationRes = await request(app).get("/api/products?limit=20&offset=0");
+  assert.equal(afterMutationRes.status, 200);
+  assert.equal(
+    afterMutationRes.headers["x-cache"],
+    "MISS",
+    "Expected paginated product list cache to be invalidated on create"
+  );
+
+  // Clean up test product
+  const created = (afterMutationRes.body.products || []).find(
+    (p) => p.name === "Perf Test Recycled Pallet"
+  );
+  if (created?.id) {
+    await request(app)
+      .delete(`/api/products/${created.id}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+  }
+});

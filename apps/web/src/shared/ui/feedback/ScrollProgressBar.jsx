@@ -56,7 +56,7 @@ export default function ScrollProgressBar() {
         style={{
           width: `${progress}%`,
           height: "100%",
-          backgroundColor: "var(--brand-primary, #6BBF54)",
+          backgroundColor: "var(--brand-primary)",
           boxShadow: "0 0 8px rgba(107, 191, 84, 0.4)",
           transition: "width 0.1s ease-out",
         }}

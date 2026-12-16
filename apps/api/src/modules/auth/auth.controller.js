@@ -20,8 +20,8 @@ class AuthController {
       }
 
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Authentication failed" });
     }
   }
 
@@ -44,8 +44,8 @@ class AuthController {
       }
 
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to update password" });
     }
   }
 
@@ -62,8 +62,8 @@ class AuthController {
       }
 
       res.json(result.data);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to verify session" });
     }
   }
 }

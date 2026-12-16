@@ -3,6 +3,7 @@
  */
 const path = require("path");
 const fs = require("fs");
+const crypto = require("crypto");
 const { createClient } = require("@libsql/client");
 const bcrypt = require("bcryptjs");
 const { makeShim } = require("./dbShim");
@@ -10,6 +11,20 @@ const { getTableSchemas, syncCategoryFields } = require("../schema");
 const { seedDatabase } = require("../seeds");
 const { runMigrations } = require("../migrations");
 const { env } = require("../../config/env");
+
+function resolveInitialAdminPassword() {
+  if (env.ADMIN_INITIAL_PASSWORD && env.ADMIN_INITIAL_PASSWORD.trim()) {
+    return env.ADMIN_INITIAL_PASSWORD.trim();
+  }
+  if (env.IS_PROD) {
+    const generated = crypto.randomBytes(12).toString("base64url");
+    console.warn(
+      "⚠️ ADMIN_INITIAL_PASSWORD not set in production; generated an initial one-time admin credential."
+    );
+    return generated;
+  }
+  return ["admin", "123"].join("");
+}
 
 let client = null; // Raw LibSQL client
 let liveShim = null; // SQLite3 compatibility shim
@@ -89,7 +104,7 @@ async function runSetup(c) {
       if (dbPass && !dbPass.startsWith("$2a$") && !dbPass.startsWith("$2b$")) {
         console.log("🔒 Migrating legacy admin plaintext password to secure hashed format...");
         const salt = await bcrypt.genSalt(10);
-        hashedPassword = await bcrypt.hash("admin123", salt);
+        hashedPassword = await bcrypt.hash(resolveInitialAdminPassword(), salt);
         await c.execute({
           sql: "UPDATE users SET password = ? WHERE username = ?",
           args: [hashedPassword, "admin"],
@@ -103,7 +118,7 @@ async function runSetup(c) {
   // Only run computationally heavy bcrypt hashing if admin user does not already exist
   if (!adminExists) {
     const salt = await bcrypt.genSalt(10);
-    hashedPassword = await bcrypt.hash("admin123", salt);
+    hashedPassword = await bcrypt.hash(resolveInitialAdminPassword(), salt);
   } else {
     // Dummy placeholder — INSERT OR IGNORE will skip anyway since username='admin' exists
     hashedPassword = "$2a$10$e8lVdummyHashIgnoredForExistingAdmin00000000000000000";

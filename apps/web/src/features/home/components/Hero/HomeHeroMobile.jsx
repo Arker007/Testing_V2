@@ -6,9 +6,9 @@ import { useSite } from "../../../../shared/context/SiteContext";
 import { OptimizedImage } from "@/shared/ui";
 import styles from "./Hero.module.css";
 
-import recycledPlasticProfiles from "../../../../assets/images/marketing/recycled_plastic_profiles_1785866736886.jpg";
-import highLoadCapacity from "../../../../assets/images/backgrounds/high_load_capacity_1785866759510.jpg";
-import weatherResistantBg from "../../../../assets/images/backgrounds/weather_resistant_bg_1785866780021.jpg";
+import recycledPlasticProfiles from "../../../../assets/images/marketing/recycled_plastic_profiles_1785866736886.webp";
+import highLoadCapacity from "../../../../assets/images/backgrounds/high_load_capacity_1785866759510.webp";
+import weatherResistantBg from "../../../../assets/images/backgrounds/weather_resistant_bg_1785866780021.webp";
 
 const iconMap = {
   ShieldCheck: "hugeicons:security-check",
@@ -197,11 +197,13 @@ export default function HomeHeroMobile() {
         <img
           src={recycledPlasticProfiles}
           alt=""
+          width="1600"
+          height="900"
           className="w-full h-full object-cover object-center opacity-60 brightness-85 contrast-105 mix-blend-luminosity scale-105 pointer-events-none"
           loading="eager"
           decoding="async"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[var(--neutral-950,#061A26)]/60 via-transparent to-[var(--neutral-950,#061A26)]/60 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[var(--neutral-950)]/60 via-transparent to-[var(--neutral-950)]/60 pointer-events-none" />
       </div>
 
       {/* Top right dots pattern */}
@@ -219,7 +221,7 @@ export default function HomeHeroMobile() {
           {/* Left Column: Badge, Title, Underline, and Description/Button (only for screens >= 615px) */}
           <div className="flex flex-col">
             {/* Badge */}
-            <div className="inline-flex items-center gap-[0.75rem] bg-[var(--neutral-950,#0a0a0a)] border border-white/12 py-2 pl-3 pr-5 mb-5 w-fit shadow-[0_4px_16px_var(--shadow-md,rgba(0,0,0,0.3))] backdrop-blur-md rounded-[8px]">
+            <div className="inline-flex items-center gap-[0.75rem] bg-[var(--neutral-950)] border border-white/12 py-2 pl-3 pr-5 mb-5 w-fit shadow-[var(--shadow-md)] backdrop-blur-md rounded-[8px]">
               <div className="flex items-center justify-center bg-transparent text-[var(--brand)] pr-3 border-r border-white/12 rounded-none">
                 <svg className="w-6 h-6" viewBox="0 0 32 32" fill="currentColor">
                   <path d="M28 26V10a2 2 0 00-2-2h-4V4a2 2 0 00-2-2h-8a2 2 0 00-2 2v4H4a2 2 0 00-2 2v16a2 2 0 002 2h24a2 2 0 002-2zM12 4h8v4h-8zm-8 6h16v16H4zm22 16h-4V10h4z" />
@@ -343,9 +345,9 @@ export default function HomeHeroMobile() {
                     >
                       <defs>
                         <radialGradient id="stageSpotlight" cx="50%" cy="52%" r="50%">
-                          <stop offset="0%" stopColor="#5FBF50" stopOpacity="0.14" />
-                          <stop offset="50%" stopColor="#011A38" stopOpacity="0.04" />
-                          <stop offset="100%" stopColor="#F2F2F2" stopOpacity="0" />
+                          <stop offset="0%" stopColor="var(--brand-green)" stopOpacity="0.14" />
+                          <stop offset="50%" stopColor="var(--brand-navy)" stopOpacity="0.04" />
+                          <stop offset="100%" stopColor="var(--bg-primary)" stopOpacity="0" />
                         </radialGradient>
                         <clipPath id="heroHexagonClipMobile">
                           <path
@@ -368,7 +370,7 @@ export default function HomeHeroMobile() {
                             C 225 505, 45 420, 35 405
                             C 25 390, 25 130, 35 115
                             C 45 100, 225 15, 250 15 Z"
-                        fill="var(--white, #ffffff)"
+                        fill="var(--white)"
                       />
                       {/* Specular Inner Top Highlight Line */}
                       <path
@@ -439,7 +441,7 @@ export default function HomeHeroMobile() {
                             C 54 376, 54 144, 62 131
                             C 70 118, 230 42, 250 42 Z"
                         fill="none"
-                        stroke="var(--brand-primary, #6BBF54)"
+                        stroke="var(--brand-primary)"
                         strokeWidth="2.5"
                       />
                     </Motion.svg>
@@ -551,8 +553,8 @@ export default function HomeHeroMobile() {
                       borderRight: (idx % 2 === 0) ? "1px solid var(--border-on-dark, rgba(255, 255, 255, 0.12))" : "none",
                     }}
                   >
-                    <div className="w-[34px] h-[34px] shrink-0 rounded-full border-2 border-[var(--brand-primary,#6BBF54)] bg-transparent flex items-center justify-center text-[var(--brand-primary,#6BBF54)] mb-1">
-                      <Icon icon={iconName} className="w-[16px] h-[16px]" style={{ color: "var(--brand-primary, #6BBF54)" }} />
+                    <div className="w-[34px] h-[34px] shrink-0 rounded-full border-2 border-[var(--brand-primary)] bg-transparent flex items-center justify-center text-[var(--brand-primary)] mb-1">
+                      <Icon icon={iconName} className="w-[16px] h-[16px]" style={{ color: "var(--brand-primary)" }} />
                     </div>
                     <div className="flex flex-col items-center justify-center w-full">
                       <span className="text-white text-[11px] font-bold uppercase tracking-wider leading-tight text-center">{feat.title}</span>
@@ -569,7 +571,7 @@ export default function HomeHeroMobile() {
         <Motion.div
           whileHover={shouldReduceMotion ? {} : { y: -2 }}
           transition={{ duration: 0.2 }}
-          className="flex flex-row items-center justify-between gap-2 bg-white border border-[#E2E8F0] py-3 px-3.5 rounded-[8px] shadow-[0_10px_30px_rgba(0,0,0,0.08)] mb-8 w-full max-w-full"
+          className="flex flex-row items-center justify-between gap-2 bg-white border border-[var(--color-split)] py-3 px-3.5 rounded-[8px] shadow-[0_10px_30px_rgba(0,0,0,0.08)] mb-8 w-full max-w-full"
         >
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center w-[38px] h-[38px] rounded-[8px] bg-[var(--brand)] shrink-0">
@@ -579,7 +581,7 @@ export default function HomeHeroMobile() {
             </div>
             
             <div className="flex flex-col gap-0.5">
-              <span className="text-[#0f1319] text-[11px] font-bold tracking-normal">{c("hero_assistance_title", "Need assistance?")}</span>
+              <span className="text-[var(--brand-navy)] text-[11px] font-bold tracking-normal">{c("hero_assistance_title", "Need assistance?")}</span>
               <span className="text-slate-500 text-[9.5px] font-medium leading-snug max-w-[140px]">
                 {c("hero_assistance_sub", "Our team is ready to help you find the right solution.")}
               </span>
@@ -590,7 +592,7 @@ export default function HomeHeroMobile() {
             href={`tel:${cleanedPhone}`}
             whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
             transition={{ type: "spring", stiffness: 450, damping: 25 }}
-            className="flex items-center justify-center gap-1.5 bg-[#0f1319] border border-[#0f1319] !text-white py-2 px-3 rounded-[8px] text-[10px] font-bold uppercase transition hover:bg-[var(--brand)] hover:border-[var(--brand)] hover:!text-[#0f1319] shrink-0"
+            className="flex items-center justify-center gap-1.5 bg-[var(--brand-navy)] border border-[var(--brand-navy)] !text-white py-2 px-3 rounded-[8px] text-[10px] font-bold uppercase transition hover:bg-[var(--brand)] hover:border-[var(--brand)] hover:!text-[var(--brand-navy)] shrink-0"
           >
             <svg className="w-3.5 h-3.5 !text-white" viewBox="0 0 32 32" fill="currentColor">
               <path d="M26 29h-1a22.09 22.09 0 01-22-22V6a3 3 0 013-3h5a1 1 0 011 .72l1.63 6.13a1 1 0 01-.34 1l-3.32 2.5A16.07 16.07 0 0015.65 19l2.5-3.32a1 1 0 011-.34l6.13 1.63a1 1 0 01.72 1.09v5a3 3 0 01-3 3z" />

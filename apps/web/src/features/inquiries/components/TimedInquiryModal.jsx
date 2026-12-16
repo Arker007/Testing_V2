@@ -249,7 +249,7 @@ export default function TimedInquiryModal() {
                 className={styles.closeBtn}
                 aria-label="Close inquiry dialog"
               >
-                <Icon icon="carbon:close" className="w-4 sm:w-5 h-4 sm:h-5" />
+                <Icon icon="hugeicons:cancel-01" className="w-4 sm:w-5 h-4 sm:h-5" />
               </button>
             </div>
 
@@ -258,7 +258,7 @@ export default function TimedInquiryModal() {
               <div className={styles.modalScrollBody}>
                 <div className="text-center py-6 sm:py-8 flex flex-col items-center">
                   <div className="w-10 h-10 rounded-full bg-[var(--brand-primary)]/10 border border-[var(--brand-primary)]/20 flex items-center justify-center mx-auto mb-2.5 text-[var(--brand-primary)]">
-                    <Icon icon="carbon:checkmark" className="w-5 h-5" />
+                    <Icon icon="hugeicons:tick-02" className="w-5 h-5" />
                   </div>
                   <h3 className="text-[var(--text-primary)] font-bold text-base mb-1">Quote Request Sent</h3>
 
@@ -276,7 +276,7 @@ export default function TimedInquiryModal() {
                         aria-label="Copy reference code"
                       >
                         <Icon
-                          icon={copiedRef ? "carbon:checkmark" : "carbon:copy"}
+                          icon={copiedRef ? "hugeicons:tick-02" : "hugeicons:copy-01"}
                           className="w-3.5 h-3.5 text-[var(--brand-primary)]"
                         />
                       </button>
@@ -350,7 +350,7 @@ export default function TimedInquiryModal() {
                           required
                           type="text"
                           size="sm"
-                          leftIcon="carbon:user"
+                          leftIcon="hugeicons:user"
                           placeholder="Name"
                           value={form.fullName || ""}
                           onChange={handleChange("fullName")}
@@ -364,7 +364,7 @@ export default function TimedInquiryModal() {
                           required
                           type="email"
                           size="sm"
-                          leftIcon="carbon:email"
+                          leftIcon="hugeicons:mail-01"
                           placeholder="name@company.com"
                           value={form.email || ""}
                           onChange={handleChange("email")}
@@ -392,7 +392,7 @@ export default function TimedInquiryModal() {
                               <option value="+61" className="bg-[var(--bg-surface)] text-[var(--text-primary)]">+61</option>
                             </select>
                             <Icon
-                              icon="carbon:chevron-down"
+                              icon="hugeicons:arrow-down-01"
                               className="w-2.5 h-2.5 text-[var(--text-muted)] absolute right-1.5 pointer-events-none z-0"
                             />
                           </div>
@@ -414,7 +414,7 @@ export default function TimedInquiryModal() {
                           id="modalCompany"
                           type="text"
                           size="sm"
-                          leftIcon="carbon:enterprise"
+                          leftIcon="hugeicons:building-02"
                           placeholder="Company"
                           value={form.company || ""}
                           onChange={handleChange("company")}
@@ -442,7 +442,7 @@ export default function TimedInquiryModal() {
                             id="modalEstimatedVolume"
                             type="text"
                             size="sm"
-                            leftIcon="carbon:box"
+                            leftIcon="hugeicons:package"
                             placeholder="e.g. 500 units"
                             value={form.estimatedVolume || ""}
                             onChange={handleChange("estimatedVolume")}
@@ -455,7 +455,7 @@ export default function TimedInquiryModal() {
                             id="modalTargetApplication"
                             type="text"
                             size="sm"
-                            leftIcon="carbon:settings"
+                            leftIcon="hugeicons:settings-01"
                             placeholder="e.g. Warehouse, Outdoor"
                             value={form.targetApplication || ""}
                             onChange={handleChange("targetApplication")}
@@ -467,7 +467,7 @@ export default function TimedInquiryModal() {
                       <FormField label="Message" htmlFor="modalMessage">
                         <div className="relative">
                           <div className="absolute top-2.5 left-2.5 pointer-events-none text-[var(--text-muted)] z-10">
-                            <Icon icon="carbon:edit" className="w-3.5 h-3.5" />
+                            <Icon icon="hugeicons:edit-02" className="w-3.5 h-3.5" />
                           </div>
                           <Textarea
                             id="modalMessage"
@@ -503,7 +503,7 @@ export default function TimedInquiryModal() {
                     loading={status === "sending"}
                     loadingText="Submitting..."
                     className="w-full sm:w-auto font-bold min-h-[44px] shadow-sm"
-                    icon={<Icon icon="carbon:arrow-right" className="w-4 h-4 ml-1 inline" />}
+                    icon={<Icon icon="hugeicons:arrow-right-01" className="w-4 h-4 ml-1 inline" />}
                     id="modal-submit-quote-btn"
                   >
                     Send Quote Request
@@ -511,7 +511,7 @@ export default function TimedInquiryModal() {
 
                   {/* Secure Info Badge */}
                   <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-                    <Icon icon="carbon:security" className="w-4 h-4 text-[var(--brand-primary)] shrink-0" />
+                    <Icon icon="hugeicons:security-check" className="w-4 h-4 text-[var(--brand-primary)] shrink-0" />
                     <span>Your information is secure &amp; confidential</span>
                   </div>
                 </div>

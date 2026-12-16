@@ -47,7 +47,7 @@ export default function Tag({
     removable:
       "bg-[var(--bg-surface-secondary)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]",
     subtle:
-      "bg-[var(--brand-soft)] text-[#1E622A] dark:text-[#6BBF54] border-[var(--brand-border)] font-medium",
+      "bg-[var(--brand-soft)] text-[var(--brand-green-deep)] dark:text-[var(--brand-primary)] border-[var(--brand-border)] font-medium",
     outline:
       "bg-transparent text-[var(--text-primary)] border-[var(--border-default)] hover:border-[var(--brand-primary)]",
     solid:

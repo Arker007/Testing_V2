@@ -4,8 +4,8 @@ import React from "react";
  * Authentic Goods and Services Tax (GST) Icon
  *
  * Renders the authentic Indian Goods and Services Tax (GST) emblem.
- * Features the signature Indian national tricolor (Saffron #FF9933, India Green #138808)
- * and deep navy blue (#0F294A) with bold vector "GST" typography.
+ * Features the signature Indian national tricolor (Saffron, India Green)
+ * and deep navy blue with bold vector "GST" typography.
  *
  * @param {Object} props
  * @param {'emblem' | 'document' | 'badge'} [props.variant='emblem']
@@ -58,13 +58,13 @@ export default function GstIcon({
     >
       <title>{title}</title>
       {/* Outer base container disc */}
-      <circle cx="16" cy="16" r="15" fill="#FFFFFF" />
-      <circle cx="16" cy="16" r="14.5" stroke="#E2E8F0" strokeWidth="0.8" />
+      <circle cx="16" cy="16" r="15" fill="var(--white)" />
+      <circle cx="16" cy="16" r="14.5" stroke="var(--color-split)" strokeWidth="0.8" />
 
       {/* Top Saffron Arch (Indian Flag Saffron) */}
       <path
         d="M 4 16 A 12 12 0 0 1 28 16"
-        stroke="#FF9933"
+        stroke="var(--gst-saffron)"
         strokeWidth="2.8"
         strokeLinecap="round"
         fill="none"
@@ -73,30 +73,30 @@ export default function GstIcon({
       {/* Bottom India Green Arch (Indian Flag Green) */}
       <path
         d="M 4 16 A 12 12 0 0 0 28 16"
-        stroke="#138808"
+        stroke="var(--gst-green)"
         strokeWidth="2.8"
         strokeLinecap="round"
         fill="none"
       />
 
       {/* Inner White Disc */}
-      <circle cx="16" cy="16" r="9.6" fill="#FFFFFF" />
+      <circle cx="16" cy="16" r="9.6" fill="var(--white)" />
 
-      {/* Vector GST Typography in Government of India Navy Blue (#0F294A) */}
+      {/* Vector GST Typography in Government of India Navy Blue */}
       <g transform="translate(16, 15.4) scale(0.235) translate(-48.14, -27.8)">
         {/* Letter 'G' */}
         <path
-          fill="#0F294A"
+          fill="var(--brand-navy)"
           d="M30.72,14.92a20.23,20.23,0,0,1,7.19,1.15l-1.66,6.8h-.61a21.59,21.59,0,0,0-3.32-1.38,10.68,10.68,0,0,0-3.06-.42,5.28,5.28,0,0,0-2.71.57,3.37,3.37,0,0,0-1.36,2,16.14,16.14,0,0,0-.42,4.22,16.7,16.7,0,0,0,.42,4.29,3.32,3.32,0,0,0,1.44,2.07,5.87,5.87,0,0,0,2.94.6A8.34,8.34,0,0,0,31,34.7V33.47l-.11-4.18,7-.5-.12,3.38V39a25,25,0,0,1-8.87,1.69q-6,0-9.11-3.21T16.7,28.29q0-6.54,3.63-9.95t10.39-3.42Z"
         />
         {/* Letter 'S' */}
         <path
-          fill="#0F294A"
+          fill="var(--brand-navy)"
           d="M51.18,14.92a20.28,20.28,0,0,1,7.22,1.35l-1.23,6.26L56.09,23a17.48,17.48,0,0,0-3.19-1.58,7.89,7.89,0,0,0-2.53-.57,2.48,2.48,0,0,0-1.4.34,1.05,1.05,0,0,0-.52.92,1.47,1.47,0,0,0,.79,1.25,21.33,21.33,0,0,0,2.63,1.37,34.62,34.62,0,0,1,3.53,1.78,8.12,8.12,0,0,1,2.42,2.27,5.92,5.92,0,0,1,1,3.55,7.42,7.42,0,0,1-1.29,4.25,8.83,8.83,0,0,1-3.67,3,12.93,12.93,0,0,1-5.53,1.12,25.68,25.68,0,0,1-8.22-1.46l1.12-6.69.76-.46a15.27,15.27,0,0,0,3.79,2.13,9.51,9.51,0,0,0,3.36.79,2.66,2.66,0,0,0,1.56-.36,1.13,1.13,0,0,0,.47-.91,1.62,1.62,0,0,0-.82-1.36A17.54,17.54,0,0,0,47.72,31a31,31,0,0,1-3.48-1.75A7.82,7.82,0,0,1,41.88,27a6,6,0,0,1-1-3.55,7.64,7.64,0,0,1,1.31-4.36A8.91,8.91,0,0,1,45.84,16a12.32,12.32,0,0,1,5.34-1.11Z"
         />
         {/* Letter 'T' */}
         <path
-          fill="#0F294A"
+          fill="var(--brand-navy)"
           d="M79.58,15.92l-.42,5.61-5.07-.23h-.46l-.19,10.87.3,8.06H66.06l.39-7.29-.2-11.64h-.5l-5.1.23L60.18,21l.43-5.61H79.16l.42.54Z"
         />
       </g>
@@ -104,7 +104,7 @@ export default function GstIcon({
       {/* Subtle India Blue compliance underline accent */}
       <path
         d="M 11.2 21.3 Q 16 22.1 20.8 21.3"
-        stroke="#1E3A8A"
+        stroke="var(--gst-blue)"
         strokeWidth="0.8"
         strokeLinecap="round"
         fill="none"

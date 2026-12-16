@@ -133,7 +133,7 @@ const Input = forwardRef(function Input(
 
       {isLoading && (
         <div className="pr-3 flex items-center">
-          <Icon icon="solar:refresh-circle-linear" flip="horizontal" className={`${currentIconSize} animate-spin text-[var(--brand-primary)]`} />
+          <Icon icon="hugeicons:loading-03" className={`${currentIconSize} animate-spin text-[var(--brand-primary)]`} />
         </div>
       )}
 
@@ -145,7 +145,7 @@ const Input = forwardRef(function Input(
           className="pr-2.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           aria-label="Clear value"
         >
-          <Icon icon="solar:close-circle-bold" className={currentIconSize} />
+          <Icon icon="hugeicons:cancel-circle" className={currentIconSize} />
         </button>
       )}
 

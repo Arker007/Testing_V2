@@ -3,6 +3,15 @@
  * HTTP request/response handling for products endpoints.
  */
 const productService = require("./product.service");
+const { getOptionalAuthUser } = require("../../middleware/auth");
+
+function parseBoundedPagination(query) {
+  const rawLimit = Number.parseInt(query?.limit, 10);
+  const rawOffset = Number.parseInt(query?.offset, 10);
+  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 1000) : 1000;
+  const offset = Number.isFinite(rawOffset) && rawOffset >= 0 ? rawOffset : 0;
+  return { limit, offset };
+}
 
 class ProductController {
   /**
@@ -10,26 +19,23 @@ class ProductController {
    */
   async getAllProducts(req, res) {
     try {
-      const isAdmin = !!req.headers.authorization;
-      const limit = parseInt(req.query.limit, 10) || 1000;
-      const offset = parseInt(req.query.offset, 10) || 0;
+      const authUser = getOptionalAuthUser(req);
+      const isAdmin = authUser?.role === "admin";
+      const { limit, offset } = parseBoundedPagination(req.query);
       const result = await productService.getAllProducts(isAdmin, limit, offset);
 
-      if (result.fromCache) {
-        res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=300");
-        res.setHeader("X-Cache", "HIT");
-        return res.json(result.data);
-      }
+      res.setHeader("Vary", "Authorization");
+      res.locals.cacheStatus = result.fromCache ? "HIT" : "MISS";
 
       if (isAdmin) {
-        res.setHeader("Cache-Control", "no-store");
+        res.setHeader("Cache-Control", "private, no-store");
       } else {
-        res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=300");
+        res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
       }
-      res.setHeader("X-Cache", "MISS");
+      res.setHeader("X-Cache", result.fromCache ? "HIT" : "MISS");
       res.json(result.data);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to load products" });
     }
   }
 
@@ -44,16 +50,13 @@ class ProductController {
         return res.status(404).json({ error: "Product not found" });
       }
 
-      res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=300");
-      if (result.fromCache) {
-        res.setHeader("X-Cache", "HIT");
-      } else {
-        res.setHeader("X-Cache", "MISS");
-      }
+      res.locals.cacheStatus = result.fromCache ? "HIT" : "MISS";
+      res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+      res.setHeader("X-Cache", result.fromCache ? "HIT" : "MISS");
 
       res.json(result.data);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to load product" });
     }
   }
 
@@ -64,8 +67,8 @@ class ProductController {
     try {
       const result = await productService.createProduct(req.body);
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to create product" });
     }
   }
 
@@ -76,8 +79,8 @@ class ProductController {
     try {
       const result = await productService.updateProduct(req.params.id, req.body);
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to update product" });
     }
   }
 
@@ -88,8 +91,8 @@ class ProductController {
     try {
       const result = await productService.deleteProduct(req.params.id);
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to delete product" });
     }
   }
 }

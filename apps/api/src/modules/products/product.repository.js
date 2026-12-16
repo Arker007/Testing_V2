@@ -20,17 +20,22 @@ class ProductRepository {
       LIMIT ? OFFSET ?
     `;
 
-    return new Promise((resolve, reject) => {
+    const countPromise = new Promise((resolve, reject) => {
       db.get(countSql, [], (countErr, countRow) => {
         if (countErr) return reject(countErr);
-        const total = countRow ? countRow.total : 0;
-
-        db.all(sql, [limit, offset], (err, rows) => {
-          if (err) return reject(err);
-          resolve({ rows: rows || [], total });
-        });
+        resolve(countRow ? countRow.total : 0);
       });
     });
+
+    const rowsPromise = new Promise((resolve, reject) => {
+      db.all(sql, [limit, offset], (err, rows) => {
+        if (err) return reject(err);
+        resolve(rows || []);
+      });
+    });
+
+    const [total, rows] = await Promise.all([countPromise, rowsPromise]);
+    return { rows, total };
   }
 
   /**

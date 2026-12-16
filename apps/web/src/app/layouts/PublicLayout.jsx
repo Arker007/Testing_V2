@@ -1,15 +1,39 @@
 import { Outlet, useLocation } from "react-router-dom";
-import { useEffect, lazy, Suspense } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { Navbar, MobileBottomNav, Footer } from "../../features/navigation";
 
 const TimedInquiryModal = lazy(() => import("../../features/inquiries/components/TimedInquiryModal"));
 
 export default function PublicLayout() {
   const { pathname } = useLocation();
+  const [mountTimedModal, setMountTimedModal] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
+
+  useEffect(() => {
+    const activate = () => setMountTimedModal(true);
+    window.addEventListener("open-inquiry-modal", activate, { once: true });
+
+    let idleId = null;
+    let timerId = null;
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(activate, { timeout: 3500 });
+    } else {
+      timerId = window.setTimeout(activate, 3000);
+    }
+
+    return () => {
+      window.removeEventListener("open-inquiry-modal", activate);
+      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const targets = Array.from(
@@ -71,9 +95,11 @@ export default function PublicLayout() {
       </main>
       <Footer />
       <MobileBottomNav />
-      <Suspense fallback={null}>
-        <TimedInquiryModal />
-      </Suspense>
+      {mountTimedModal && (
+        <Suspense fallback={null}>
+          <TimedInquiryModal />
+        </Suspense>
+      )}
     </>
   );
 }

@@ -402,24 +402,41 @@ export default function MegaMenu({
     e.preventDefault();
     if (!activeCategoryData) return;
     try {
-      const catName = activeCategoryData?.name || "Industrial Products";
-      const catDesc =
+      const escapeHtmlText = (str) =>
+        String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      const rootStyle = getComputedStyle(document.documentElement);
+      const readToken = (name, fb) => rootStyle.getPropertyValue(name).trim() || fb;
+      const inkColor = readToken("--brand-navy", "rgb(6, 26, 38)");
+      const brandColor = readToken("--brand-green-deep", "rgb(36, 93, 21)");
+      const subtitleColor = readToken("--text-secondary", "rgb(51, 65, 85)");
+      const cardBg = readToken("--neutral-100", "rgb(248, 250, 252)");
+      const borderColor = readToken("--color-split", "rgb(226, 232, 240)");
+      const footerColor = readToken("--neutral-500", "rgb(100, 116, 139)");
+
+      const catName = escapeHtmlText(activeCategoryData?.name || "Industrial Products");
+      const catDesc = escapeHtmlText(
         activeCategoryData?.description ||
-        "High-performance recycled plastic solutions engineered for longevity.";
-      const catSlug = activeCategoryData?.slug || "catalog";
+          "High-performance recycled plastic solutions engineered for longevity."
+      );
+      const catSlug = String(activeCategoryData?.slug || "catalog").replace(/[^a-zA-Z0-9_-]/g, "_");
       const htmlContent = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
   <title>Vishal Enterprise - ${catName} Catalog</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif; font-variant-numeric: tabular-nums; padding: 40px; color: #0f172a; line-height: 1.6; max-width: 800px; margin: 0 auto; }
-    .header { border-bottom: 2px solid #16532d; padding-bottom: 16px; margin-bottom: 24px; }
-    h1 { color: #16532d; margin: 0 0 4px 0; font-size: 24px; letter-spacing: -0.02em; }
-    .subtitle { color: #475569; font-size: 14px; margin: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif; font-variant-numeric: tabular-nums; padding: 40px; color: ${inkColor}; line-height: 1.6; max-width: 800px; margin: 0 auto; }
+    .header { border-bottom: 2px solid ${brandColor}; padding-bottom: 16px; margin-bottom: 24px; }
+    h1 { color: ${brandColor}; margin: 0 0 4px 0; font-size: 24px; letter-spacing: -0.02em; }
+    .subtitle { color: ${subtitleColor}; font-size: 14px; margin: 0; }
     .section { margin: 20px 0; }
-    .spec-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 12px; }
-    .footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b; }
+    .spec-card { background: ${cardBg}; border: 1px solid ${borderColor}; border-radius: 8px; padding: 20px; margin-bottom: 12px; }
+    .footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid ${borderColor}; font-size: 12px; color: ${footerColor}; }
   </style>
 </head>
 <body>
@@ -486,23 +503,27 @@ export default function MegaMenu({
 
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            className={styles.dropdownMenu}
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6, transition: { duration: 0.12, ease: "easeOut" } }}
-            transition={{
-              type: "spring",
-              damping: 28,
-              stiffness: 360,
-              mass: 0.5,
-            }}
-            style={{
-              display: "flex",
-              willChange: "transform, opacity",
-              transform: "translate3d(0, 0, 0)",
-            }}
-          >
+          <>
+            <motion.div
+              key="megamenu-backdrop"
+              className={styles.megaMenuBackdrop}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.12 } }}
+              onClick={handleMouseLeave}
+            />
+            <motion.div
+              key="megamenu-panel"
+              className={styles.dropdownMenu}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4, transition: { duration: 0.1, ease: "easeOut" } }}
+              transition={{
+                duration: 0.18,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              style={{ display: "flex" }}
+            >
             <div className={styles.dropdownMenuPanel}>
               {categoryList.length === 0 ? (
                 <div className="py-12 flex flex-col items-center justify-center text-center text-sm text-[var(--text-secondary)]">
@@ -778,8 +799,9 @@ export default function MegaMenu({
               )}
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
+        </>
+      )}
+    </AnimatePresence>
     </div>
   );
 }

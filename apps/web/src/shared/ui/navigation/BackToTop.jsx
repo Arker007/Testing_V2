@@ -101,7 +101,7 @@ export default function BackToTop({
                 cx="24"
                 cy="24"
                 r={radius}
-                className="stroke-[var(--brand,#6BBF54)] fill-transparent transition-all duration-100 ease-out"
+                className="stroke-[var(--brand)] fill-transparent transition-all duration-100 ease-out"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 style={{

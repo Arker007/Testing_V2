@@ -9,29 +9,31 @@ html[data-theme="dark"] {
 
   /* === DARK THEME SEMANTIC TOKENS === */
   /* Base Surfaces & Backgrounds (Matched directly to Industrial Recycling Reference) */
-  --brand-navy: #04141E;
-  --bg-primary: #04141E;
-  --bg-canvas: #04141E;
-  --bg-base: #04141E;
-  --bg-page: #04141E;
-  --bg-default: #04141E;
-  --bg-dark: #04141E;
-  --bg-dark-container: #04141E;
-  --dark-page: #04141E;
-  --bg-section: #04141E;
+  --brand-navy: var(--dark-bg-base);
+  --bg-primary: var(--dark-bg-base);
+  --bg-canvas: var(--dark-bg-base);
+  --bg-base: var(--dark-bg-base);
+  --bg-page: var(--dark-bg-base);
+  --bg-default: var(--dark-bg-base);
+  --bg-dark: var(--dark-bg-base);
+  --bg-dark-container: var(--dark-bg-base);
+  --dark-page: var(--dark-bg-base);
+  --bg-section: var(--dark-bg-base);
 
-  --bg-surface: #071E2C;
-  --bg-surface-secondary: #0D2B3E;
-  --bg-surface-tertiary: #133950;
-  --bg-surface-elevated: #0D2B3E;
-  --bg-subtle: #071E2C;
-  --bg-hero: linear-gradient(135deg, #04141E 0%, #071E2C 60%, #0D2B3E 100%);
-  --hero-bg: #04141E;
-  --hero-gradient: linear-gradient(135deg, #04141E 0%, #071E2C 60%, #0D2B3E 100%);
+  --bg-surface: var(--dark-bg-surface);
+  --bg-surface-secondary: var(--dark-bg-surface-secondary);
+  --bg-surface-tertiary: var(--dark-bg-surface-tertiary);
+  --bg-surface-elevated: var(--dark-bg-surface-secondary);
+  --bg-subtle: var(--dark-bg-surface);
+  --bg-hero: var(--hero-gradient-dark);
+  --hero-bg: var(--dark-bg-base);
+  --hero-gradient: var(--hero-gradient-dark);
   --bg-grid-overlay: rgba(255, 255, 255, 0.04);
   --bg-nav: rgba(4, 20, 30, 0.95);
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --bg-surface-hover: rgba(255, 255, 255, 0.08);
 
-  /* Brand & Accent Colors (Retaining existing high-performance eco green #78BF45 / #8ED35A) */
+  /* Brand & Accent Colors */
   --primary: var(--brand-green);
   --primary-hover: var(--brand-400);
   --primary-muted: rgba(120, 191, 69, 0.16);
@@ -46,16 +48,16 @@ html[data-theme="dark"] {
   --brand-glow-subtle: rgba(120, 191, 69, 0.10);
 
   /* Typography Colors */
-  --text-primary: #FFFFFF;
-  --text-secondary: #CBD5E1;
-  --text-muted: #94A3B8;
-  --text-inverse: #FFFFFF;
+  --text-primary: var(--white);
+  --text-secondary: var(--neutral-400);
+  --text-muted: var(--dark-text-muted);
+  --text-inverse: var(--white);
   --text-inverse-secondary: rgba(255, 255, 255, 0.85);
   --text-inverse-muted: rgba(255, 255, 255, 0.65);
-  --text-on-dark: #FFFFFF;
-  --text-on-dark-secondary: #CBD5E1;
-  --text-disabled: #64748B;
-  --text-brand: #8ED35A;
+  --text-on-dark: var(--white);
+  --text-on-dark-secondary: var(--neutral-400);
+  --text-disabled: var(--neutral-500);
+  --text-brand: var(--brand-400);
 
   /* Borders & Dividers */
   --border-subtle: rgba(255, 255, 255, 0.10);
@@ -67,7 +69,7 @@ html[data-theme="dark"] {
   --border-on-dark: rgba(255, 255, 255, 0.12);
   --divider: var(--border-subtle);
 
-  /* ✨ Elevation & Shadows (Dark Mode Calibrated Hierarchy) */
+  /* Elevation & Shadows (Dark Mode Calibrated Hierarchy) */
   --shadow-none: none;
   --shadow-3-down: 0 6px 16px -8px rgba(0, 0, 0, 0.45), 0 9px 28px 0 rgba(0, 0, 0, 0.35), 0 12px 48px 16px rgba(0, 0, 0, 0.25);
   --shadow-3-down-core: 0 6px 16px -8px rgba(0, 0, 0, 0.45);
@@ -88,12 +90,12 @@ html[data-theme="dark"] {
   --shadow-panel:      0 4px 12px 0 rgba(0, 0, 0, 0.40);
   --shadow-table:      0 2px 8px 0 rgba(0, 0, 0, 0.35);
 
-  /* 🟢 Status Feedback Semantics (Dark Mode - Ant Design Natural HSB) */
-  --color-success: #52C41A;
-  --color-warning: #FA8C16;
-  --color-danger:  #F5222D;
-  --color-error:   #F5222D;
-  --color-info:    #1677FF;
+  /* Status Feedback Semantics (Dark Mode - Ant Design Natural HSB) */
+  --color-success: var(--success-500);
+  --color-warning: var(--warning-500);
+  --color-danger:  var(--danger-500);
+  --color-error:   var(--danger-500);
+  --color-info:    var(--info-500);
 
   --color-error-bg: var(--danger-bg);
   --color-success-bg: var(--success-bg);
@@ -102,19 +104,19 @@ html[data-theme="dark"] {
 
   --success-bg:     rgba(82, 196, 26, 0.16);
   --success-border: rgba(82, 196, 26, 0.35);
-  --success-text:   #95DE64;
+  --success-text:   var(--success-300);
 
   --warning-bg:     rgba(250, 140, 22, 0.16);
   --warning-border: rgba(250, 140, 22, 0.35);
-  --warning-text:   #FFC069;
+  --warning-text:   var(--warning-300);
 
   --danger-bg:      rgba(245, 34, 45, 0.16);
   --danger-border:  rgba(245, 34, 45, 0.35);
-  --danger-text:    #FF7875;
+  --danger-text:    var(--danger-300);
 
   --info-bg:        rgba(22, 119, 255, 0.16);
   --info-border:    rgba(22, 119, 255, 0.35);
-  --info-text:      #69B1FF;
+  --info-text:      var(--info-300);
 
   /* Overlays & Special */
   --hero-gradient: linear-gradient(135deg, var(--bg-base) 0%, var(--bg-surface) 100%);
@@ -185,7 +187,7 @@ html[data-theme="dark"] {
   --shell-bg: var(--bg-page);
   --navy-subtle: var(--border-subtle);
   --navy-glow: var(--brand-glow);
-  --whatsapp: #25D366;
+  --whatsapp: var(--color-whatsapp);
 
   --gray-50: var(--neutral-800);
   --gray-100: var(--neutral-900);
@@ -211,10 +213,10 @@ html[data-theme="dark"] {
 .dark-context,
 .dark-section,
 .bg-navy {
-  --text-primary: var(--text-on-dark, #FFFFFF);
-  --text-secondary: var(--text-on-dark-secondary, #D8DEDA);
-  --text-muted: var(--text-inverse-muted, rgba(255, 255, 255, 0.65));
-  --border-subtle: var(--border-on-dark, rgba(255, 255, 255, 0.12));
+  --text-primary: var(--text-on-dark);
+  --text-secondary: var(--dark-text-secondary);
+  --text-muted: var(--text-inverse-muted);
+  --border-subtle: var(--border-on-dark);
 }
 
 /* ─── Global Theme Switch Transitions ──────────────────────────────────── */

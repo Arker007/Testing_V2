@@ -11,18 +11,15 @@ class CategoryController {
   async getAllCategories(req, res) {
     try {
       const result = await categoryService.getAllCategories();
+      res.locals.cacheStatus = result.fromCache ? "HIT" : "MISS";
       res.setHeader(
         "Cache-Control",
-        "public, max-age=60, stale-while-revalidate=600",
+        "public, max-age=60, stale-while-revalidate=300",
       );
-      if (result.fromCache) {
-        res.setHeader("X-Cache", "HIT");
-      } else {
-        res.setHeader("X-Cache", "MISS");
-      }
+      res.setHeader("X-Cache", result.fromCache ? "HIT" : "MISS");
       res.json(result.data);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to load categories" });
     }
   }
 
@@ -36,8 +33,8 @@ class CategoryController {
         return res.status(404).json({ error: "Category not found" });
       }
       res.json(category);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to load category" });
     }
   }
 
@@ -48,8 +45,8 @@ class CategoryController {
     try {
       const result = await categoryService.createCategory(req.body);
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to create category" });
     }
   }
 
@@ -60,8 +57,8 @@ class CategoryController {
     try {
       const result = await categoryService.updateCategory(req.params.id, req.body);
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to update category" });
     }
   }
 
@@ -72,8 +69,8 @@ class CategoryController {
     try {
       const result = await categoryService.deleteCategory(req.params.id);
       res.json(result);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(500).json({ error: "Failed to delete category" });
     }
   }
 }

@@ -10,13 +10,45 @@ const path = require("path");
 const { env } = require("./config/env");
 const { httpLogger } = require("./infrastructure/logger");
 const { checkDatabaseHealth } = require("./database");
-const { errorHandler } = require("./middleware");
+const { errorHandler, requestTiming } = require("./middleware");
+
+function parseAllowedOrigins() {
+  const configured = (env.ALLOWED_ORIGINS || process.env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const defaults = [
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:5173",
+  ];
+  return new Set([...defaults, ...configured]);
+}
+
+function isOriginAllowed(origin, allowedSet, isProd) {
+  if (!origin) return true;
+  if (allowedSet.has(origin)) return true;
+  if (!isProd) {
+    try {
+      const { hostname } = new URL(origin);
+      if (hostname === "localhost" || hostname === "127.0.0.1") {
+        return true;
+      }
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
 
 function createApp() {
   const app = express();
   const IS_PROD = env.IS_PROD;
+  const allowedOrigins = parseAllowedOrigins();
 
   app.set("trust proxy", 1);
+  app.use(requestTiming);
 
   // Security Headers (Helmet)
   app.use(
@@ -25,12 +57,12 @@ function createApp() {
         ? {
             directives: {
               defaultSrc: ["'self'"],
-              scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+              scriptSrc: ["'self'", "'unsafe-inline'"],
               styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
               fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
-              imgSrc: ["'self'", "data:", "blob:", "https:", "http:"],
-              connectSrc: ["'self'", "*"],
-              frameAncestors: ["*"],
+              imgSrc: ["'self'", "data:", "blob:", "https:"],
+              connectSrc: ["'self'", "https://api.iconify.design"],
+              frameAncestors: ["'self'"],
             },
           }
         : false,
@@ -51,12 +83,14 @@ function createApp() {
     })
   );
 
-  // CORS
+  // CORS — explicit allowlist in production, localhost-permissive in dev/test
   app.use(
     cors({
       origin: (origin, callback) => {
-        // Dynamic origin support for dev, preview & iframe environments
-        callback(null, true);
+        if (isOriginAllowed(origin, allowedOrigins, IS_PROD)) {
+          return callback(null, true);
+        }
+        return callback(null, false);
       },
       credentials: true,
     })
@@ -76,8 +110,8 @@ function createApp() {
     let dbHealth = { healthy: false };
     try {
       dbHealth = await checkDatabaseHealth();
-    } catch (err) {
-      dbHealth = { healthy: false, error: err.message };
+    } catch {
+      dbHealth = { healthy: false, error: "Health check failed" };
     }
 
     if (req.headers.accept && req.headers.accept.includes("application/json")) {
@@ -131,8 +165,8 @@ function createApp() {
     if (IS_PROD) {
       res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
     }
-    if (req.path.endsWith(".html")) {
-      res.setHeader("Cache-Control", "public, max-age=3600");
+    if (req.path === "/" || req.path.endsWith(".html")) {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     }
     next();
   });

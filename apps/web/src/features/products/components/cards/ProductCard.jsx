@@ -183,13 +183,13 @@ function ProductCard({
             {categoryName}
           </span>
 
-          <h3 className="text-sm sm:text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--brand-primary,#059669)] transition-colors line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem] leading-snug">
+          <h3 className="text-sm sm:text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--brand-primary)] transition-colors line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem] leading-snug">
             {title}
           </h3>
 
           <div className="flex flex-col gap-1.5 py-1 text-xs">
             <div className="flex items-center gap-1.5 text-[var(--text-secondary)] font-medium">
-              <Icon icon="hugeicons:package" className="w-3.5 h-3.5 text-[var(--brand-primary,#059669)] shrink-0" />
+              <Icon icon="hugeicons:package" className="w-3.5 h-3.5 text-[var(--brand-primary)] shrink-0" />
               <span className="truncate">{cleanDimStr}</span>
             </div>
             <div className="flex items-center gap-1.5 text-[var(--text-muted)]">
@@ -200,7 +200,7 @@ function ProductCard({
 
           <div className="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border-subtle)] mt-auto">
             <div className="flex flex-col min-w-0">
-              <span className={`text-xs font-bold font-mono ${hasNumericPrice ? "text-[var(--text-primary)]" : "text-[var(--brand-primary,#059669)]"}`}>
+              <span className={`text-xs font-bold font-mono ${hasNumericPrice ? "text-[var(--text-primary)]" : "text-[var(--brand-primary)]"}`}>
                 {priceText}
               </span>
               <span className="text-[10px] text-[var(--text-muted)] truncate">
@@ -208,7 +208,7 @@ function ProductCard({
               </span>
             </div>
 
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-primary,#059669)] group-hover:underline transition-all shrink-0">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-primary)] group-hover:underline transition-all shrink-0">
               <span>Specs</span>
               <Icon icon="hugeicons:arrow-right-01" className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </span>

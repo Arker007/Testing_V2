@@ -22,8 +22,6 @@ export { default as CookieConsent } from './overlays/CookieConsent';
 export { default as Drawer } from './overlays/Drawer';
 export { default as ConfirmDialog } from './overlays/ConfirmDialog';
 export { default as Tooltip } from './overlays/Tooltip';
-export { default as InquiryModal } from './overlays/InquiryModal';
-export { default as TimedInquiryModal } from './overlays/TimedInquiryModal';
 export { default as MediaLightboxModal } from './overlays/MediaLightboxModal';
 
 // Feedback
@@ -60,7 +58,6 @@ export { default as IconBox } from './data-display/IconBox';
 export { default as SpecRow } from './data-display/SpecRow';
 export { default as Accordion, AccordionItem } from './data-display/Accordion';
 export { default as FaqAccordion, FaqAccordionItem } from './data-display/FaqAccordion';
-export { default as ProductCard } from './data-display/ProductCard';
 export { default as Kbd } from './data-display/Kbd';
 export { default as GstIcon } from './data-display/GstIcon';
 

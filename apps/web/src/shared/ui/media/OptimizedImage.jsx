@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 
-const DEFAULT_FALLBACK = "/uploads/products/pallets/pallets-1770374237161-67758.webp";
+const DEFAULT_FALLBACK = "/uploads/products/pallets/pallets-1770374237161-67758_medium.webp";
 
 /**
  * Enterprise OptimizedImage component with synchronized loading state,

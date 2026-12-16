@@ -1,7 +1,7 @@
 import React from "react";
 import { useSite } from "../../../../shared/context/SiteContext";
 import { PageHero } from "@/shared/ui";
-import productsHeroBg from "@assets/images/backgrounds/high_load_capacity_1785866759510.jpg";
+import productsHeroBg from "@assets/images/backgrounds/high_load_capacity_1785866759510.webp";
 
 export default function ProductsHero({ activeCategory }) {
   const { c } = useSite();

@@ -71,7 +71,7 @@
   }
 
   .waItem:hover, .waItem:active {
-    color: #25D366;
+    color: var(--color-whatsapp);
   }
 
   .quoteItem {
@@ -87,7 +87,7 @@
 :global(.dark) .mobileNav,
 :root[data-theme="dark"] .mobileNav,
 html.dark .mobileNav {
-  background: var(--bg-surface-elevated, #132E40) !important;
+  background: var(--neutral-800) !important;
   border-top-color: var(--border-subtle) !important;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.6) !important;
 }

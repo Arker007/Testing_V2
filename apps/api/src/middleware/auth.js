@@ -22,8 +22,23 @@ function requireAuth(req, res, next) {
     }
     req.user = user;
     next();
-  } catch (err) {
+  } catch {
     return res.status(401).json({ success: false, error: "Invalid or expired token" });
+  }
+}
+
+/**
+ * Safely parse optional Bearer token without enforcing authentication
+ */
+function getOptionalAuthUser(req) {
+  const authHeader = req?.headers?.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return null;
+  }
+  try {
+    return verifyAuthToken(authHeader.slice(7));
+  } catch {
+    return null;
   }
 }
 
@@ -66,7 +81,9 @@ function rateLimit(req, res, next) {
 
 module.exports = {
   requireAuth,
+  getOptionalAuthUser,
   rateLimit,
   createAuthToken,
   verifyAuthToken,
 };
+

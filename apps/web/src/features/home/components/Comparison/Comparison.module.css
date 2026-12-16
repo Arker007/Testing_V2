@@ -1,6 +1,6 @@
 .comparisonSection {
   padding: 5rem 0;
-  background: var(--bg-surface-secondary, #f8fafc);
+  background: var(--bg-surface-secondary);
   border-top: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
   border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
   position: relative;
@@ -21,9 +21,9 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-brand, #15803d);
-  background: var(--brand-soft, rgba(22, 163, 74, 0.1));
-  border: 1px solid var(--border-brand, rgba(22, 163, 74, 0.25));
+  color: var(--text-brand);
+  background: var(--brand-soft);
+  border: 1px solid var(--border-brand);
   border-radius: var(--radius-badge, 4px);
   box-shadow: var(--shadow-xs);
   margin-bottom: 1rem;
@@ -32,7 +32,7 @@
 .title {
   font-size: clamp(1.75rem, 3vw, 2.5rem);
   font-weight: 800;
-  color: var(--text-main, #0f172a);
+  color: var(--text-main);
   letter-spacing: -0.02em;
   line-height: 1.2;
   margin-bottom: 1rem;
@@ -41,7 +41,7 @@
 
 .subtitle {
   font-size: 1rem;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted);
   line-height: 1.6;
 }
 
@@ -184,13 +184,13 @@
 }
 
 .iconNeutral {
-  color: var(--neutral-400, #94a3b8);
+  color: var(--neutral-400);
   flex-shrink: 0;
   margin-top: 0.125rem;
 }
 
 .iconAlert {
-  color: var(--color-danger, #ef4444);
+  color: var(--color-danger);
   flex-shrink: 0;
   margin-top: 0.125rem;
 }
@@ -234,7 +234,7 @@
   gap: 0.5rem;
   padding: 0.65rem 1.25rem;
   background: var(--brand-primary);
-  color: var(--brand-btn-text, #061A26);
+  color: var(--brand-btn-text);
   border-radius: var(--radius-btn, 6px);
   font-size: 0.875rem;
   font-weight: 600;

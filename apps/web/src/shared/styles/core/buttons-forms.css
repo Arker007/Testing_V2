@@ -141,17 +141,17 @@ button.btn:hover i.fa-chevron-left {
 .btn-primary:hover,
 .btn--primary:hover,
 .btn-shared-brand:hover:not(:disabled) {
-  background-color: var(--brand-hover, #8ED35A);
-  color: var(--action-primary-text, var(--brand-navy));
-  border-color: var(--brand-hover, #8ED35A);
+  background-color: var(--brand-hover);
+  color: var(--action-primary-text);
+  border-color: var(--brand-hover);
   box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .btn-primary:active,
 .btn--primary:active {
-  background-color: var(--brand-active, #5FA530);
-  color: var(--action-primary-text, var(--brand-navy));
+  background-color: var(--brand-active);
+  color: var(--action-primary-text);
   transform: translateY(0);
 }
 
@@ -159,9 +159,9 @@ button.btn:hover i.fa-chevron-left {
 .btn-secondary,
 .btn--secondary,
 .btn-shared-navy {
-  background-color: var(--bg-surface, #FFFFFF);
-  color: var(--action-secondary-text, var(--brand-green-deep));
-  border: 1px solid var(--border-accent, var(--brand-green-deep));
+  background-color: var(--bg-surface);
+  color: var(--action-secondary-text);
+  border: 1px solid var(--border-accent);
   border-radius: var(--radius-btn, 6px);
   font-weight: 600;
   box-shadow: var(--shadow-sm);
@@ -181,9 +181,9 @@ button.btn:hover i.fa-chevron-left {
 /* Outline Button */
 .btn-outline,
 .btn--outline {
-  border: 1px solid var(--border-accent, var(--brand-green-deep));
-  color: var(--action-secondary-text, var(--brand-green-deep));
-  background-color: var(--bg-surface, #FFFFFF);
+  border: 1px solid var(--border-accent);
+  color: var(--action-secondary-text);
+  background-color: var(--bg-surface);
   border-radius: var(--radius-btn, 6px);
   font-weight: 600;
 }
@@ -294,9 +294,9 @@ button.btn::after {
 }
 
 .swipe-btn:hover {
-  background-color: var(--brand-hover, #8ED35A) !important;
-  border-color: var(--brand-hover, #8ED35A) !important;
-  color: var(--action-primary-text, var(--brand-navy)) !important;
+  background-color: var(--brand-hover) !important;
+  border-color: var(--brand-hover) !important;
+  color: var(--action-primary-text) !important;
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
@@ -439,10 +439,13 @@ button.btn::after {
 
 .form-input:focus,
 .form-select:focus,
-.form-textarea:focus {
-  border-color: var(--brand-primary);
+.form-textarea:focus,
+.form-input:focus-visible,
+.form-select:focus-visible,
+.form-textarea:focus-visible {
+  border-color: var(--brand-green-deep);
   outline: none;
-  box-shadow: none;
+  box-shadow: 0 0 0 3px var(--brand-glow-subtle);
 }
 
 /* ─── Data Tables ────────────────────────────────────────── */

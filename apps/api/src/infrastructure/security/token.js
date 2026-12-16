@@ -5,10 +5,7 @@
 const crypto = require("crypto");
 const { env } = require("../../config/env");
 
-const TOKEN_SECRET =
-  process.env.AUTH_TOKEN_SECRET ||
-  process.env.JWT_SECRET ||
-  "change-this-in-production";
+const TOKEN_SECRET = env.JWT_SECRET;
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 function base64UrlEncode(input) {
@@ -54,17 +51,38 @@ function verifyAuthToken(token) {
 
   const encodedPayload = parts[1];
   const sig = parts[2];
+  if (!encodedPayload || !sig) {
+    throw new Error("Invalid token format");
+  }
+
   const expectedSig = crypto
     .createHmac("sha256", TOKEN_SECRET)
     .update(encodedPayload)
     .digest("hex");
 
-  if (sig !== expectedSig) {
+  const sigBuf = Buffer.from(sig, "utf8");
+  const expectedBuf = Buffer.from(expectedSig, "utf8");
+  if (
+    sigBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(sigBuf, expectedBuf)
+  ) {
     throw new Error("Invalid token signature");
   }
 
-  const payload = JSON.parse(base64UrlDecode(encodedPayload));
-  if (!payload?.u || !payload?.r || !payload?.exp) {
+  let payload;
+  try {
+    payload = JSON.parse(base64UrlDecode(encodedPayload));
+  } catch {
+    throw new Error("Invalid token payload");
+  }
+
+  if (
+    typeof payload?.u !== "string" ||
+    !payload.u ||
+    typeof payload?.r !== "string" ||
+    !payload.r ||
+    !Number.isFinite(Number(payload?.exp))
+  ) {
     throw new Error("Invalid token payload");
   }
   if (Date.now() > Number(payload.exp)) {

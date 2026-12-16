@@ -35,7 +35,7 @@ export default class ErrorBoundary extends Component {
         <div className={styles.container}>
           <div className={styles.card}>
             <div className={styles.iconWrap}>
-              <Icon icon="carbon:warning-alt" className="w-8 h-8 text-rose-500" />
+              <Icon icon="hugeicons:alert-02" className="w-8 h-8 text-rose-500" />
             </div>
             <h1 className={styles.title}>Something went wrong</h1>
             <p className={styles.message}>
@@ -48,10 +48,10 @@ export default class ErrorBoundary extends Component {
             )}
             <div className={styles.actions}>
               <button className={styles.btnPrimary} onClick={() => window.location.reload()}>
-                <Icon icon="carbon:renew" className="w-4 h-4 mr-1.5 inline" /> Reload page
+                <Icon icon="hugeicons:refresh" className="w-4 h-4 mr-1.5 inline" /> Reload page
               </button>
               <a href="/" className={styles.btnOutline}>
-                <Icon icon="carbon:home" className="w-4 h-4 mr-1.5 inline" /> Return to home
+                <Icon icon="hugeicons:home-01" className="w-4 h-4 mr-1.5 inline" /> Return to home
               </a>
             </div>
           </div>

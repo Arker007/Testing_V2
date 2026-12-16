@@ -1,29 +1,28 @@
 /**
  * Category Service
- * Business logic and caching operations for categories.
+ * Business logic and coalesced caching operations for categories.
  */
 const categoryRepository = require("./category.repository");
 const categoryMapper = require("./category.mapper");
-const { getCache, setCache, invalidate } = require("../../infrastructure/cache/cache");
+const { getOrSet, invalidate } = require("../../infrastructure/cache/cache");
 
 const CATEGORIES_TTL = 120; // seconds — categories change rarely
 
 class CategoryService {
   /**
-   * Get all categories (with caching).
+   * Get all categories (with coalesced caching).
    */
   async getAllCategories() {
-    const cached = getCache("categories");
-    if (cached) {
-      return { fromCache: true, data: cached };
-    }
+    const { value, fromCache } = await getOrSet(
+      "categories",
+      async () => {
+        const rows = await categoryRepository.findAll();
+        return { categories: rows.map(categoryMapper.toDomain) };
+      },
+      CATEGORIES_TTL
+    );
 
-    const rows = await categoryRepository.findAll();
-    const categoriesWithFields = rows.map(categoryMapper.toDomain);
-    const payload = { categories: categoriesWithFields };
-
-    setCache("categories", payload, CATEGORIES_TTL);
-    return { fromCache: false, data: payload };
+    return { fromCache, data: value };
   }
 
   /**
@@ -44,6 +43,8 @@ class CategoryService {
     const result = await categoryRepository.create(persistenceData);
 
     invalidate("categories");
+    invalidate(/^products_/);
+    invalidate("stats");
     return { success: true, id: result.lastID };
   }
 
@@ -55,6 +56,9 @@ class CategoryService {
     const result = await categoryRepository.update(id, persistenceData);
 
     invalidate("categories");
+    invalidate(/^products_/);
+    invalidate(/^product:/);
+    invalidate("stats");
     return { success: true, changes: result.changes };
   }
 
@@ -64,6 +68,8 @@ class CategoryService {
   async deleteCategory(id) {
     await categoryRepository.delete(id);
     invalidate("categories");
+    invalidate(/^products_/);
+    invalidate("stats");
     return { success: true };
   }
 }

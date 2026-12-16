@@ -5,6 +5,7 @@ require("./setup");
 
 const { app } = require("../index");
 const { initDatabase } = require("../src/database/database");
+const { createAuthToken } = require("../src/infrastructure/security");
 const statsModule = require("../src/modules/stats");
 const statsRepository = require("../src/modules/stats/stats.repository");
 const statsService = require("../src/modules/stats/stats.service");
@@ -43,9 +44,19 @@ test("StatsService computes composite dashboard stats object", async () => {
   assert.equal(stats.clients, 200);
 });
 
-test("GET /api/stats returns counts for products, categories, media, and inquiries", async () => {
+test("GET /api/stats returns 401 without admin authentication", async () => {
   await initDatabase();
   const res = await request(app).get("/api/stats");
+  assert.equal(res.status, 401);
+  assert.equal(res.body.success, false);
+});
+
+test("GET /api/stats returns counts for products, categories, media, and inquiries when authenticated", async () => {
+  await initDatabase();
+  const token = createAuthToken("admin", "admin");
+  const res = await request(app)
+    .get("/api/stats")
+    .set("Authorization", `Bearer ${token}`);
   assert.equal(res.status, 200);
   assert.equal(typeof res.body.products, "number");
   assert.equal(typeof res.body.categories, "number");

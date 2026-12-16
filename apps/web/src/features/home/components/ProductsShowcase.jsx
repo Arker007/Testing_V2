@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { motion as Motion } from "motion/react";
 import { Icon } from "@iconify/react";
 import { OptimizedImage } from "@/shared/ui";
-import { useProducts } from "@/shared/hooks/useProducts";
-import { getImg, simplifyFeature } from "@/features/products";
+import { useProducts, getImg, simplifyFeature } from "@/features/products";
+import recycledPlasticProfiles from "@assets/images/marketing/recycled_plastic_profiles_1785866736886.webp";
 
 const DEFAULT_SPECIFICATIONS = [
   { title: "Waterproof", icon: "hugeicons:droplet" },
@@ -191,7 +191,7 @@ export default function ProductsShowcase() {
           <div className="absolute inset-0 z-0 bg-slate-950 pointer-events-none overflow-hidden">
             <OptimizedImage
               src={getImgUrl(featuredProduct)}
-              fallbackSrc="/images/products/profiles.png"
+              fallbackSrc={recycledPlasticProfiles}
               alt={featuredProduct.name}
               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
             />
@@ -245,7 +245,7 @@ export default function ProductsShowcase() {
                 {featuredProduct.name || "Plastic Lumber"}
               </h3>
 
-              <p className="!text-[#D8DEDA] text-xs sm:text-sm leading-relaxed font-medium max-w-xl drop-shadow-xs">
+              <p className="!text-[var(--dark-text-secondary)] text-xs sm:text-sm leading-relaxed font-medium max-w-xl drop-shadow-xs">
                 {featuredProduct.description ||
                   "Durable recycled plastic profiles for construction framing, decking, walkways and industrial applications."}
               </p>
@@ -264,7 +264,7 @@ export default function ProductsShowcase() {
                       className="flex items-center gap-1.5 bg-black/55 backdrop-blur-md px-3 py-1.5 rounded-[var(--radius-btn,6px)] border border-white/20 shadow-xs text-[var(--brand-primary)]"
                     >
                       {renderFeatureIcon(iconName, feat.title)}
-                      <span className="!text-[#F4F5F7] text-[11px] sm:text-xs font-semibold">{feat.title}</span>
+                      <span className="!text-[var(--neutral-100)] text-[11px] sm:text-xs font-semibold">{feat.title}</span>
                     </Motion.div>
                   );
                 })}

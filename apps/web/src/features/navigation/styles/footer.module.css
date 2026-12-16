@@ -160,7 +160,7 @@
 
 .socialCard:hover {
   transform: translateX(4px);
-  color: #ffffff;
+  color: var(--white);
 }
 
 .socialIconWrap {
@@ -235,57 +235,57 @@
    ───────────────────────────────────────────────────────────── */
 .social_whatsapp:hover .socialIcon,
 .social_whatsapp:hover .socialIconWrap {
-  color: #25D366;
+  color: var(--color-whatsapp);
 }
 .social_whatsapp:hover .socialUnderline {
-  background-color: #25D366;
+  background-color: var(--color-whatsapp);
 }
 .social_whatsapp:hover .socialArrow {
-  color: #25D366;
+  color: var(--color-whatsapp);
 }
 
 .social_linkedin:hover .socialIcon,
 .social_linkedin:hover .socialIconWrap {
-  color: #0A66C2;
+  color: var(--social-linkedin);
 }
 .social_linkedin:hover .socialUnderline {
-  background-color: #0A66C2;
+  background-color: var(--social-linkedin);
 }
 .social_linkedin:hover .socialArrow {
-  color: #0A66C2;
+  color: var(--social-linkedin);
 }
 
 .social_instagram:hover .socialIcon,
 .social_instagram:hover .socialIconWrap {
-  color: #E1306C;
+  color: var(--social-instagram);
 }
 .social_instagram:hover .socialUnderline {
-  background: linear-gradient(90deg, #F09433, #E1306C, #BC1888);
+  background: linear-gradient(90deg, var(--social-instagram-start), var(--social-instagram), var(--social-instagram-end));
 }
 .social_instagram:hover .socialArrow {
-  color: #E1306C;
+  color: var(--social-instagram);
 }
 
 .social_youtube:hover .socialIcon,
 .social_youtube:hover .socialIconWrap {
-  color: #FF0000;
+  color: var(--social-youtube);
 }
 .social_youtube:hover .socialUnderline {
-  background-color: #FF0000;
+  background-color: var(--social-youtube);
 }
 .social_youtube:hover .socialArrow {
-  color: #FF0000;
+  color: var(--social-youtube);
 }
 
 .social_facebook:hover .socialIcon,
 .social_facebook:hover .socialIconWrap {
-  color: #1877F2;
+  color: var(--social-facebook);
 }
 .social_facebook:hover .socialUnderline {
-  background-color: #1877F2;
+  background-color: var(--social-facebook);
 }
 .social_facebook:hover .socialArrow {
-  color: #1877F2;
+  color: var(--social-facebook);
 }
 
 @media (prefers-reduced-motion: reduce) {

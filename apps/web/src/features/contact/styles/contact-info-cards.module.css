@@ -112,7 +112,7 @@
 
 /* Assistance Quick Banner */
 .assistanceBanner {
-  background: var(--brand-soft, #E8F5EE);
+  background: var(--brand-soft);
   border: 1px solid rgba(0, 135, 62, 0.2);
   border-radius: 12px;
   padding: 1.25rem 1.5rem;
@@ -162,7 +162,7 @@
   gap: 0.5rem;
   border: none;
   background: var(--brand-primary);
-  color: #ffffff;
+  color: var(--white);
   border-radius: 8px;
   padding: 0.6rem 1.15rem;
   font-size: 0.85rem;
@@ -278,8 +278,8 @@
 }
 
 .waButton {
-  background: #25D366;
-  color: #ffffff;
+  background: var(--color-whatsapp);
+  color: var(--white);
   font-weight: 600;
   font-size: 0.875rem;
   padding: 0.65rem 1.25rem;
