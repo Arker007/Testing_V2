@@ -7,8 +7,8 @@ describe("API Client", () => {
     localStorage.clear();
   });
 
-  it("attaches Authorization header when admin_token exists in localStorage", async () => {
-    localStorage.setItem("admin_token", "test-token-xyz");
+  it("sends httpOnly cookie credentials without reading admin_token from localStorage", async () => {
+    localStorage.setItem("admin_token", "should-be-ignored");
 
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
@@ -20,8 +20,33 @@ describe("API Client", () => {
     const result = await api.get("/test-endpoint");
     expect(result).toEqual({ success: true });
     expect(fetchMock).toHaveBeenCalled();
-    const callHeaders = fetchMock.mock.calls[0][1].headers;
-    expect(callHeaders.Authorization).toBe("Bearer test-token-xyz");
+    const callOptions = fetchMock.mock.calls[0][1];
+    expect(callOptions.credentials).toBe("include");
+    expect(callOptions.headers.Authorization).toBeUndefined();
+  });
+
+  it("dispatches auth:unauthorized event on 401 responses for protected endpoints only", async () => {
+    const listener = vi.fn();
+    window.addEventListener("auth:unauthorized", listener);
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      statusText: "Unauthorized",
+      headers: new Headers({ "content-type": "application/json" }),
+      json: async () => ({ success: false, error: "Session expired" }),
+    });
+
+    await expect(api.get("/products")).rejects.toThrowError("Session expired");
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    await expect(api.post("/auth/login", { username: "a", password: "b" })).rejects.toThrowError(
+      "Session expired"
+    );
+    await expect(api.get("/auth/me")).rejects.toThrowError("Session expired");
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    window.removeEventListener("auth:unauthorized", listener);
   });
 
   it("appends query params cleanly to URL", async () => {

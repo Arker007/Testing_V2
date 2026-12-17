@@ -9,8 +9,49 @@
   <title>Vishal Enterprise - Industrial Recycled Plastic Solutions</title>
   <meta name="description"
     content="Industrial recycled plastic pallets, lumber, and circular manufacturing solutions with unified design tokens." />
-  <meta name="theme-color" content="#9EC037" />
+  <meta name="theme-color" content="#78BF45" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vishal Ent" />
   <meta name="robots" content="index, follow" />
+
+  <!-- Critical Shell CSS & Metric-Matched Font Fallback (Zero-CLS instant first paint) -->
+  <style id="critical-css">
+    @font-face {
+      font-family: "DM Sans Fallback";
+      src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue"), local("Roboto");
+      size-adjust: 97.6%;
+      ascent-override: 99%;
+      descent-override: 26%;
+      line-gap-override: 0%;
+    }
+    :root {
+      --brand-navy: #061A26;
+      --brand-green: #78BF45;
+      --bg-primary: #F2F2F2;
+      --bg-surface: #FFFFFF;
+      --text-primary: #061A26;
+      --header-height: 56px;
+    }
+    html.dark, html[data-theme="dark"] {
+      --bg-primary: #061A26;
+      --bg-surface: #0A2233;
+      --text-primary: #F2F2F2;
+    }
+    html {
+      -webkit-text-size-adjust: 100%;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: "DM Sans", "DM Sans Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+  </style>
 
   <!-- Theme Initialization Script (Prevents FOUC) -->
   <script>
@@ -30,7 +71,8 @@
     })();
   </script>
 
-  <!-- Favicon -->
+  <!-- Favicon & PWA Icons -->
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 

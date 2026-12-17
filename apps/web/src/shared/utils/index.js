@@ -6,3 +6,5 @@ export * from './parsers';
 export { default as parsers } from './parsers';
 export * from './whatsapp';
 export { default as whatsapp } from './whatsapp';
+export * from './prefetch';
+

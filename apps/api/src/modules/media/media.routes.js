@@ -13,22 +13,32 @@ const { validateCreateMedia } = require("./media.validator");
  * GET /api/media
  * List all media files (admin)
  */
-router.get("/media", requireAuth, (req, res) => mediaController.getAllMedia(req, res));
+router.get("/media", requireAuth, (req, res, next) =>
+  mediaController.getAllMedia(req, res, next)
+);
 
 /**
  * POST /api/media
  * Add media record (admin)
  */
-router.post("/media", requireAuth, validate(validateCreateMedia), (req, res) =>
-  mediaController.createMedia(req, res)
+router.post("/media", requireAuth, validate(validateCreateMedia), (req, res, next) =>
+  mediaController.createMedia(req, res, next)
+);
+
+/**
+ * DELETE /api/media/:id
+ * Delete media record and uploaded file variants (admin)
+ */
+router.delete("/media/:id", requireAuth, (req, res, next) =>
+  mediaController.deleteMedia(req, res, next)
 );
 
 /**
  * GET /api/certifications
  * List all certifications
  */
-router.get("/certifications", (req, res) =>
-  mediaController.getAllCertifications(req, res)
+router.get("/certifications", (req, res, next) =>
+  mediaController.getAllCertifications(req, res, next)
 );
 
 module.exports = router;

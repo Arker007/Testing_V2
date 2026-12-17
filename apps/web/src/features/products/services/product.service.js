@@ -1,35 +1,36 @@
-import api from "../../../shared/utils/api";
+import { api, API_ENDPOINTS } from "@/shared/api";
+import { isConstrainedConnection } from "@/shared/utils/prefetch";
 
-const CACHE_TTL_MS = 60 * 1000; // 60 seconds
+const CACHE_TTL_MS = 60 * 1000;
+const MAX_PRODUCT_DETAIL_CACHE = 80;
 let productsCache = { data: null, timestamp: 0, promise: null };
-let categoriesCache = { data: null, timestamp: 0, promise: null };
+const productDetailCache = new Map();
 
 export const ProductService = {
   async getProducts(params = {}) {
     const hasParams = Object.keys(params).length > 0;
     const now = Date.now();
 
-    // Return cached list if request has no custom filters and is fresh
     if (!hasParams && productsCache.data && now - productsCache.timestamp < CACHE_TTL_MS) {
       return productsCache.data;
     }
 
-    // Reuse in-flight promise if available
     if (!hasParams && productsCache.promise) {
       return productsCache.promise;
     }
 
-    const query = new URLSearchParams(params).toString();
-    const endpoint = query ? `/products?${query}` : "/products";
-    const requestPromise = api.get(endpoint).then((res) => {
-      if (!hasParams) {
-        productsCache = { data: res, timestamp: Date.now(), promise: null };
-      }
-      return res;
-    }).catch((err) => {
-      if (!hasParams) productsCache.promise = null;
-      throw err;
-    });
+    const requestPromise = api
+      .get(API_ENDPOINTS.PRODUCTS, { params })
+      .then((res) => {
+        if (!hasParams) {
+          productsCache = { data: res, timestamp: Date.now(), promise: null };
+        }
+        return res;
+      })
+      .catch((err) => {
+        if (!hasParams) productsCache.promise = null;
+        throw err;
+      });
 
     if (!hasParams) {
       productsCache.promise = requestPromise;
@@ -38,38 +39,56 @@ export const ProductService = {
     return requestPromise;
   },
 
-  async getProductById(id) {
-    return api.get(`/products/${id}`);
-  },
-
-  async getCategories() {
+  async getProductById(id, { useCache = true } = {}) {
+    if (!id) throw new Error("Product ID is required");
+    const key = String(id);
     const now = Date.now();
-    if (categoriesCache.data && now - categoriesCache.timestamp < CACHE_TTL_MS) {
-      return categoriesCache.data;
+    const entry = productDetailCache.get(key);
+
+    if (useCache && entry?.data && now - entry.timestamp < CACHE_TTL_MS) {
+      return entry.data;
     }
-    if (categoriesCache.promise) {
-      return categoriesCache.promise;
+    if (useCache && entry?.promise) {
+      return entry.promise;
     }
 
-    const requestPromise = api.get("/categories").then((res) => {
-      categoriesCache = { data: res, timestamp: Date.now(), promise: null };
-      return res;
-    }).catch((err) => {
-      categoriesCache.promise = null;
-      throw err;
-    });
+    if (productDetailCache.size >= MAX_PRODUCT_DETAIL_CACHE) {
+      const oldest = productDetailCache.keys().next().value;
+      if (oldest) productDetailCache.delete(oldest);
+    }
 
-    categoriesCache.promise = requestPromise;
+    const requestPromise = api
+      .get(`${API_ENDPOINTS.PRODUCTS}/${encodeURIComponent(id)}`)
+      .then((res) => {
+        if (useCache) {
+          productDetailCache.set(key, { data: res, timestamp: Date.now(), promise: null });
+        }
+        return res;
+      })
+      .catch((err) => {
+        productDetailCache.delete(key);
+        throw err;
+      });
+
+    if (useCache) {
+      productDetailCache.set(key, { data: null, timestamp: now, promise: requestPromise });
+    }
     return requestPromise;
   },
 
-  clearCache() {
-    productsCache = { data: null, timestamp: 0, promise: null };
-    categoriesCache = { data: null, timestamp: 0, promise: null };
+  prefetchProductById(id) {
+    if (!id || typeof window === "undefined" || isConstrainedConnection()) return;
+    this.getProductById(id).catch(() => {});
   },
 
-  async getCategoryById(id) {
-    return api.get(`/categories/${id}`);
+  clearCache(id) {
+    if (id) {
+      productDetailCache.delete(String(id));
+      productsCache = { data: null, timestamp: 0, promise: null };
+      return;
+    }
+    productsCache = { data: null, timestamp: 0, promise: null };
+    productDetailCache.clear();
   },
 
   async getFeaturedProducts() {
@@ -78,42 +97,26 @@ export const ProductService = {
     return products.filter((p) => p.is_featured);
   },
 
-  async createProduct(payload, token) {
+  async createProduct(payload) {
     this.clearCache();
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    return api.post("/products", payload, { headers });
+    return api.post(API_ENDPOINTS.PRODUCTS, payload);
   },
 
-  async updateProduct(id, payload, token) {
-    this.clearCache();
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    return api.put(`/products/${id}`, payload, { headers });
+  async updateProduct(id, payload) {
+    this.clearCache(id);
+    return api.put(`${API_ENDPOINTS.PRODUCTS}/${encodeURIComponent(id)}`, payload);
   },
 
-  async deleteProduct(id, token) {
-    this.clearCache();
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    return api.delete(`/products/${id}`, { headers });
+  async deleteProduct(id) {
+    this.clearCache(id);
+    return api.delete(`${API_ENDPOINTS.PRODUCTS}/${encodeURIComponent(id)}`);
   },
 
-  async createCategory(payload, token) {
-    this.clearCache();
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    return api.post("/categories", payload, { headers });
-  },
-
-  async updateCategory(id, payload, token) {
-    this.clearCache();
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    return api.put(`/categories/${id}`, payload, { headers });
-  },
-
-  async deleteCategory(id, token) {
-    this.clearCache();
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    return api.delete(`/categories/${id}`, { headers });
+  async uploadImages(files) {
+    const formData = new FormData();
+    files.forEach((file) => formData.append("images", file));
+    return api.post(API_ENDPOINTS.UPLOADS, formData);
   },
 };
 
 export default ProductService;
-

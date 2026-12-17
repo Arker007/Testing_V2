@@ -3,13 +3,13 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { motion as Motion, AnimatePresence } from "motion/react";
 import { useSite, useSiteUI } from "../../../shared/context/SiteContext";
-import { QuoteButton, ScrollProgressBar } from "@/shared/ui";
+import { QuoteButton, ScrollProgressBar, PWAInstallButton } from "@/shared/ui";
 import MegaMenu from "./MegaMenu";
 import MobileNavDrawer from "./MobileNavDrawer";
 import NavbarSearch from "./NavbarSearch";
 import styles from "../styles/navbar.module.css";
-import { ProductService } from "../../products/services/product.service";
-import { CategoryService } from "../../categories/services/category.service";
+import { ProductService } from "@/features/products";
+import { CategoryService } from "@/features/categories";
 
 const ROUTE_PREFETCHERS = {
   "/": () => import("../../../pages/Home"),
@@ -343,6 +343,8 @@ export default function Navbar() {
                   setOpen(false);
                 }}
               />
+
+              <PWAInstallButton compact className="hidden sm:inline-flex" />
 
               <Motion.button
                 type="button"

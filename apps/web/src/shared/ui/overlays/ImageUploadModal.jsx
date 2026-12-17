@@ -1,6 +1,10 @@
 import React, { useState, useRef } from "react";
 import { Icon } from "@iconify/react";
-import { Modal, Button, Alert, Badge } from "@/shared/ui";
+import Modal from "./Modal";
+import Button from "../buttons/Button";
+import Alert from "../feedback/Alert";
+import Badge from "../data-display/Badge";
+import { api, API_ENDPOINTS } from "../../api";
 
 export default function ImageUploadModal({
   isOpen,
@@ -73,19 +77,7 @@ export default function ImageUploadModal({
       const formData = new FormData();
       formData.append("images", file);
 
-      const token = localStorage.getItem("admin_token");
-      const res = await fetch("/api/upload/images", {
-        method: "POST",
-        headers: {
-          Authorization: token ? `Bearer ${token}` : "",
-        },
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || data.message || "Failed to upload file.");
-      }
+      const data = await api.post(API_ENDPOINTS.UPLOADS, formData);
 
       const uploadedUrl = data.images?.[0] || data.url || "";
       if (onUploadSuccess) {

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { useSite } from "../../../shared/context/SiteContext";
+import { useSite } from "@/shared/context/SiteContext";
+import { AuthService } from "@/features/auth";
+import { InquiryService } from "@/features/inquiries";
 import styles from "../styles/AdminLayout.module.css";
 import AdminSidebar from "./AdminSidebar";
 import AdminTopBar from "./AdminTopBar";
@@ -9,32 +11,17 @@ import AdminCommandPalette from "./AdminCommandPalette";
 
 const MOBILE_BREAKPOINT = 1024;
 
-const INITIAL_NOTIFICATIONS = [
-  {
-    id: 1,
-    title: "New Enterprise Inquiry",
-    body: "Special request for recycled polypropylene from PolymerTech Ltd.",
-    time: "5m ago",
-    type: "inquiry",
-    read: false,
-  },
-  {
-    id: 2,
-    title: "Database Sync Alert",
-    body: "Registry index backfilled successfully with 0 latency issues.",
-    time: "1h ago",
-    type: "sync",
-    read: false,
-  },
-  {
-    id: 3,
-    title: "Lumber Category Updated",
-    body: "Catalog products updated under 'Plastic Lumber'.",
-    time: "3h ago",
-    type: "catalog",
-    read: false,
-  },
-];
+function formatTimeAgo(dateStr) {
+  if (!dateStr) return "";
+  const ms = Date.now() - new Date(dateStr).getTime();
+  if (Number.isNaN(ms)) return "";
+  const mins = Math.max(0, Math.floor(ms / 60000));
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
+}
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(() =>
@@ -45,39 +32,59 @@ export default function AdminLayout() {
   const [showNotifDropdown, setShowNotifDropdown] = useState(false);
   const [showSearchCmd, setShowSearchCmd] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [unreadCount, setUnreadCount] = useState(3);
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notifications, setNotifications] = useState([]);
 
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { co } = useSite();
-  const token = localStorage.getItem("admin_token");
 
   useEffect(() => {
-    const verifyToken = async () => {
-      if (!token) {
-        navigate("/admin/login", { replace: true });
-        return;
-      }
+    let active = true;
+
+    const verifySession = async () => {
       try {
-        const res = await fetch("/api/auth/me", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) {
-          localStorage.removeItem("admin_token");
+        const res = await AuthService.me();
+        if (!active) return;
+        if (!res?.user) {
           navigate("/admin/login", { replace: true });
           return;
         }
+        const inquiryRes = await InquiryService.getAll({ limit: 5 }).catch(() => ({ inquiries: [] }));
+        if (!active) return;
+        const recent = Array.isArray(inquiryRes) ? inquiryRes : inquiryRes?.inquiries || [];
+        const items = recent.slice(0, 5).map((inq) => ({
+          id: `${inq.source || "inquiry"}-${inq.id}`,
+          title: inq.source === "product_inquiry" ? "Product Quote Request" : "Client Inquiry",
+          body: `${inq.name || "Visitor"}: ${(inq.message || "").slice(0, 80)}${(inq.message || "").length > 80 ? "..." : ""}`,
+          time: formatTimeAgo(inq.created_at),
+          type: "inquiry",
+          read: false,
+        }));
+        setNotifications(items);
+        setUnreadCount(items.length);
       } catch {
-        localStorage.removeItem("admin_token");
-        navigate("/admin/login", { replace: true });
-        return;
+        if (active) {
+          navigate("/admin/login", { replace: true });
+        }
       } finally {
-        setCheckingAuth(false);
+        if (active) {
+          setCheckingAuth(false);
+        }
       }
     };
-    verifyToken();
-  }, [token, navigate]);
+
+    verifySession();
+
+    const handleUnauthorized = () => {
+      navigate("/admin/login", { replace: true });
+    };
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () => {
+      active = false;
+      window.removeEventListener("auth:unauthorized", handleUnauthorized);
+    };
+  }, [navigate]);
 
   useEffect(() => {
     const onResize = () => {
@@ -112,8 +119,12 @@ export default function AdminLayout() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const logout = () => {
-    localStorage.removeItem("admin_token");
+  const logout = async () => {
+    try {
+      await AuthService.logout();
+    } catch {
+      // Redirect even if cookie clear request already expired
+    }
     navigate("/admin/login", { replace: true });
   };
 
@@ -141,7 +152,7 @@ export default function AdminLayout() {
       : pathname === "/admin/catalog"
       ? "Interactive Catalog Builder"
       : pathname === "/admin/settings"
-      ? "System Settings"
+      ? "Account Settings"
       : "Admin Portal";
 
   const pageCrumb = pathname.split("/").filter(Boolean).slice(-1)[0] || "admin";
@@ -162,7 +173,6 @@ export default function AdminLayout() {
         />
       )}
 
-      {/* Sidebar Component */}
       <AdminSidebar
         sidebarOpen={sidebarOpen}
         co={co}
@@ -170,7 +180,6 @@ export default function AdminLayout() {
         pathname={pathname}
       />
 
-      {/* Primary Workspace Panel */}
       <main className={`${styles.main} ${!sidebarOpen ? styles.mainCollapsed : ""}`}>
         <AdminTopBar
           sidebarOpen={sidebarOpen}
@@ -189,7 +198,6 @@ export default function AdminLayout() {
           navigate={navigate}
         />
 
-        {/* Command Palette Modal */}
         <AdminCommandPalette
           showSearchCmd={showSearchCmd}
           setShowSearchCmd={setShowSearchCmd}

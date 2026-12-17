@@ -22,6 +22,18 @@ async function runMigrations(client) {
           // Schema base initialized by getTableSchemas
         },
       },
+      {
+        name: "002_users_token_version",
+        up: async () => {
+          try {
+            await client.execute(
+              "ALTER TABLE users ADD COLUMN token_version INTEGER DEFAULT 0"
+            );
+          } catch {
+            // Column may already exist on freshly created tables
+          }
+        },
+      },
     ];
 
     for (const m of migrations) {

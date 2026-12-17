@@ -1,8 +1,7 @@
 /**
  * Image Optimizer Infrastructure
- * Handles image compression, WebP transcoding, and multi-resolution generation via Sharp.
+ * Handles fail-closed magic-byte verification, WebP transcoding, and multi-resolution generation via Sharp.
  */
-const path = require("path");
 const fs = require("fs");
 
 let sharp = null;
@@ -13,11 +12,66 @@ try {
   console.error("⚠️  Sharp module failed to load:", err.message);
 }
 
+/**
+ * Lightweight zero-dependency magic-byte verifier so image verification fails closed even without Sharp.
+ */
+function inspectImageMagicBytes(filePath) {
+  let fd;
+  try {
+    fd = fs.openSync(filePath, "r");
+    const header = Buffer.alloc(16);
+    const bytesRead = fs.readSync(fd, header, 0, 16, 0);
+    if (bytesRead < 8) return null;
+
+    // JPEG: FF D8 FF
+    if (header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff) {
+      return "jpeg";
+    }
+    // PNG: 89 50 4E 47 0D 0A 1A 0A
+    if (
+      header[0] === 0x89 &&
+      header[1] === 0x50 &&
+      header[2] === 0x4e &&
+      header[3] === 0x47 &&
+      header[4] === 0x0d &&
+      header[5] === 0x0a &&
+      header[6] === 0x1a &&
+      header[7] === 0x0a
+    ) {
+      return "png";
+    }
+    // GIF87a / GIF89a
+    const sig6 = header.slice(0, 6).toString("ascii");
+    if (sig6 === "GIF87a" || sig6 === "GIF89a") {
+      return "gif";
+    }
+    // WebP: RIFF....WEBP
+    if (
+      bytesRead >= 12 &&
+      header.slice(0, 4).toString("ascii") === "RIFF" &&
+      header.slice(8, 12).toString("ascii") === "WEBP"
+    ) {
+      return "webp";
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    if (fd !== undefined) {
+      try {
+        fs.closeSync(fd);
+      } catch {
+        // Ignore close error
+      }
+    }
+  }
+}
+
 class ImageOptimizer {
   /**
    * Optimize image file to WebP and generate thumbnail/medium sizes.
    */
-  async optimizeImage(finalPath, category, filename) {
+  async optimizeImage(finalPath) {
     if (!sharp) {
       return { finalPath, optimized: false };
     }
@@ -44,11 +98,12 @@ class ImageOptimizer {
       if (fs.existsSync(webpPath)) {
         try {
           fs.unlinkSync(webpPath);
-        } catch (e) {}
+        } catch {
+          // Ignore replace unlink errors
+        }
       }
       fs.renameSync(tempWebpPath, webpPath);
 
-      // Generate thumbnail and medium sizes
       await pipeline
         .clone()
         .resize({ width: 400, withoutEnlargement: true })
@@ -64,7 +119,9 @@ class ImageOptimizer {
       if (finalPath !== webpPath && fs.existsSync(finalPath)) {
         try {
           fs.unlinkSync(finalPath);
-        } catch (e) {}
+        } catch {
+          // Ignore original cleanup error
+        }
       }
 
       return {
@@ -80,9 +137,15 @@ class ImageOptimizer {
   }
 
   async verifyImage(filePath) {
-    if (!sharp) {
-      return { valid: true };
+    const detectedFormat = inspectImageMagicBytes(filePath);
+    if (!detectedFormat) {
+      return { valid: false, error: "File magic bytes do not match an allowed image format" };
     }
+
+    if (!sharp) {
+      return { valid: true, metadata: { format: detectedFormat } };
+    }
+
     try {
       const metadata = await sharp(filePath).metadata();
       const allowedFormats = new Set(["jpeg", "png", "webp", "gif"]);

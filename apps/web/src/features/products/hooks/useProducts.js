@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { ProductService } from "../services/product.service";
+import { CategoryService } from "@/features/categories";
 
 // In-memory client cache with TTL
 const CACHE_TTL_MS = 60 * 1000; // 1 minute
@@ -33,7 +34,7 @@ export function useProducts() {
 
     Promise.all([
       ProductService.getProducts().catch(() => ({ products: [] })),
-      ProductService.getCategories().catch(() => ({ categories: [] })),
+      CategoryService.getAll().catch(() => ({ categories: [] })),
     ])
       .then(([productsRes, categoriesRes]) => {
         if (!isMounted) return;

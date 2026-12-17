@@ -8,7 +8,7 @@ class UploadController {
   /**
    * POST /api/upload/images
    */
-  async uploadImages(req, res) {
+  async uploadImages(req, res, next) {
     try {
       const result = await uploadService.processUploadedImages(
         req.files,
@@ -20,9 +20,8 @@ class UploadController {
       }
 
       res.json(result);
-    } catch (error) {
-      console.error("Upload Error:", error);
-      res.status(500).json({ error: "Image processing failed" });
+    } catch (err) {
+      next(err);
     }
   }
 }

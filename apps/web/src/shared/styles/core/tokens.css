@@ -396,7 +396,7 @@
      ======================================================================== */
   /* 3.1 Font Families (Ant Design Native System Fallback Stack) */
   --font-family-ant: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-sans: "DM Sans", var(--font-family-ant);
+  --font-sans: "DM Sans", "DM Sans Fallback", var(--font-family-ant);
   --font-admin: var(--font-family-ant);
   --font-family-primary: var(--font-sans);
   --font-family-admin: var(--font-family-ant);

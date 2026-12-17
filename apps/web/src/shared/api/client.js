@@ -1,8 +1,9 @@
 /**
  * Centralized API Fetch Client
- * Handles token attachment, JSON parsing, URL query formatting, and error normalization.
+ * Uses httpOnly session cookies (`credentials: "include"`), JSON/FormData serialization,
+ * URL query formatting, GET in-flight deduplication, and normalized ApiError handling.
  */
-const BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
 export class ApiError extends Error {
   constructor(message, status = 500, details = null) {
@@ -15,12 +16,7 @@ export class ApiError extends Error {
 }
 
 function getHeaders(headers = {}) {
-  const token = typeof window !== "undefined" ? localStorage.getItem("admin_token") : null;
-  const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
-  return {
-    ...authHeaders,
-    ...headers,
-  };
+  return { ...headers };
 }
 
 function buildUrl(path, params) {
@@ -78,15 +74,26 @@ async function request(path, options = {}) {
 
     const response = await fetch(url, {
       ...options,
+      credentials: options.credentials ?? "include",
       headers,
       body,
     });
 
     const contentType = response?.headers?.get ? response.headers.get("content-type") : "";
-    const isJson = contentType ? contentType.includes("application/json") : (typeof response?.json === "function");
-    const data = isJson && typeof response?.json === "function" ? await response.json().catch(() => null) : (await response?.text?.() || null);
+    const isJson = contentType ? contentType.includes("application/json") : typeof response?.json === "function";
+    const data = isJson && typeof response?.json === "function"
+      ? await response.json().catch(() => null)
+      : (await response?.text?.()) || null;
 
     if (!response.ok) {
+      if (
+        response.status === 401 &&
+        typeof window !== "undefined" &&
+        !String(path).startsWith("/auth/login") &&
+        !String(path).startsWith("/auth/me")
+      ) {
+        window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+      }
       const errorMsg = extractErrorMessage(data, response);
       const details = typeof data === "object" && data !== null ? data.details || data.errors || null : null;
       throw new ApiError(errorMsg, response.status, details);

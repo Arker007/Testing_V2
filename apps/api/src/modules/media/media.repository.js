@@ -18,6 +18,18 @@ class MediaRepository {
   }
 
   /**
+   * Find a media record by ID.
+   */
+  async findMediaById(id) {
+    return new Promise((resolve, reject) => {
+      db.get("SELECT * FROM media WHERE id = ?", [id], (err, row) => {
+        if (err) return reject(err);
+        resolve(row || null);
+      });
+    });
+  }
+
+  /**
    * Insert new media record.
    */
   async createMedia({ filename, url }) {
@@ -26,6 +38,18 @@ class MediaRepository {
       db.run(sql, [filename, url], function (err) {
         if (err) return reject(err);
         resolve({ lastID: this.lastID });
+      });
+    });
+  }
+
+  /**
+   * Delete media record by ID.
+   */
+  async deleteMedia(id) {
+    return new Promise((resolve, reject) => {
+      db.run("DELETE FROM media WHERE id = ?", [id], function (err) {
+        if (err) return reject(err);
+        resolve({ changes: this.changes });
       });
     });
   }

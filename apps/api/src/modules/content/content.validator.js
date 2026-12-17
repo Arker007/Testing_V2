@@ -1,13 +1,16 @@
 /**
  * Content Validator
- * Validation middleware for CMS content endpoints.
+ * Delegates to canonical bounded @vishal/contracts contentUpdateSchema.
  */
-const { z } = require("zod");
+const path = require("path");
 
-const contentSchema = z.record(z.any()).refine((data) => {
-  return typeof data === "object" && data !== null && !Array.isArray(data);
-}, { message: "Body must be a key/value object" });
+let contracts;
+try {
+  contracts = require("@vishal/contracts");
+} catch {
+  contracts = require(path.resolve(__dirname, "../../../../../packages/contracts"));
+}
 
 module.exports = {
-  validateContentUpdate: contentSchema,
+  validateContentUpdate: contracts.contentUpdateSchema,
 };

@@ -3,6 +3,20 @@
  * Transforms raw database rows to domain entities and vice versa.
  */
 
+function safeJsonParse(raw, fallback) {
+  if (raw === null || raw === undefined || raw === "") {
+    return fallback;
+  }
+  if (typeof raw !== "string") {
+    return raw;
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
 /**
  * Maps a raw database row into a structured Product entity.
  */
@@ -10,15 +24,9 @@ function toDomain(row) {
   if (!row) return null;
   return {
     ...row,
-    specifications: typeof row.specifications === "string"
-      ? JSON.parse(row.specifications || "{}")
-      : (row.specifications || {}),
-    features: typeof row.features === "string"
-      ? JSON.parse(row.features || "[]")
-      : (row.features || []),
-    faqs: typeof row.faqs === "string"
-      ? JSON.parse(row.faqs || "[]")
-      : (row.faqs || []),
+    specifications: safeJsonParse(row.specifications, {}),
+    features: safeJsonParse(row.features, []),
+    faqs: safeJsonParse(row.faqs, []),
   };
 }
 
@@ -42,15 +50,18 @@ function toPersistence(data, seededSpecifications) {
     dispatch: p.dispatch ?? null,
     customization: p.customization ?? null,
     technical_blurb: p.technical_blurb ?? null,
-    applications: p.applications ?? null,
-    specifications: JSON.stringify(seededSpecifications ?? p.specifications ?? {}),
-    features: JSON.stringify(p.features || []),
-    faqs: JSON.stringify(p.faqs || []),
-    published: p.published !== undefined ? (p.published ? 1 : 0) : 1,
+    applications: Array.isArray(p.applications)
+      ? p.applications.join(", ")
+      : (p.applications ?? null),
+    specifications: JSON.stringify(seededSpecifications ?? safeJsonParse(p.specifications, {})),
+    features: JSON.stringify(safeJsonParse(p.features, [])),
+    faqs: JSON.stringify(safeJsonParse(p.faqs, [])),
+    published: p.published !== undefined && p.published !== null ? (p.published ? 1 : 0) : 1,
   };
 }
 
 module.exports = {
+  safeJsonParse,
   toDomain,
   toPersistence,
 };

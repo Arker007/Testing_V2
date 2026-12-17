@@ -6,40 +6,43 @@ const express = require("express");
 const router = express.Router();
 const productController = require("./product.controller");
 const validate = require("../../middleware/validate");
+const { requireAuth } = require("../../middleware/auth");
 const { validateProduct } = require("./product.validator");
 
 /**
  * GET /api/products
  * List all products
  */
-router.get("/", (req, res) => productController.getAllProducts(req, res));
+router.get("/", (req, res, next) => productController.getAllProducts(req, res, next));
 
 /**
  * GET /api/products/:id
  * Get single product
  */
-router.get("/:id", (req, res) => productController.getProductById(req, res));
+router.get("/:id", (req, res, next) => productController.getProductById(req, res, next));
 
 /**
  * POST /api/products
- * Create new product
+ * Create new product (admin)
  */
-router.post("/", validate(validateProduct), (req, res) =>
-  productController.createProduct(req, res)
+router.post("/", requireAuth, validate(validateProduct), (req, res, next) =>
+  productController.createProduct(req, res, next)
 );
 
 /**
  * PUT /api/products/:id
- * Update product
+ * Update product (admin)
  */
-router.put("/:id", validate(validateProduct), (req, res) =>
-  productController.updateProduct(req, res)
+router.put("/:id", requireAuth, validate(validateProduct), (req, res, next) =>
+  productController.updateProduct(req, res, next)
 );
 
 /**
  * DELETE /api/products/:id
- * Delete product
+ * Delete product (admin)
  */
-router.delete("/:id", (req, res) => productController.deleteProduct(req, res));
+router.delete("/:id", requireAuth, (req, res, next) =>
+  productController.deleteProduct(req, res, next)
+);
 
 module.exports = router;

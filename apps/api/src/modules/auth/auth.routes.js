@@ -6,29 +6,40 @@ const express = require("express");
 const router = express.Router();
 const authController = require("./auth.controller");
 const validate = require("../../middleware/validate");
+const { requireAuth } = require("../../middleware/auth");
 const { authLimiter } = require("../../middleware/rateLimiter");
 const { validateLogin, validateChangePassword } = require("./auth.validator");
 
 /**
  * POST /api/auth/login
- * Authenticate user
+ * Authenticate user and issue httpOnly session cookie + token
  */
-router.post("/login", authLimiter, validate(validateLogin), (req, res) =>
-  authController.login(req, res)
+router.post("/login", authLimiter, validate(validateLogin), (req, res, next) =>
+  authController.login(req, res, next)
 );
 
 /**
- * PUT /api/auth/password
- * Change admin password
+ * POST /api/auth/logout
+ * Clear admin session cookie
  */
-router.put("/password", authLimiter, validate(validateChangePassword), (req, res) =>
-  authController.changePassword(req, res)
+router.post("/logout", (req, res) => authController.logout(req, res));
+
+/**
+ * PUT /api/auth/password
+ * Change admin password (requires valid session)
+ */
+router.put(
+  "/password",
+  authLimiter,
+  requireAuth,
+  validate(validateChangePassword),
+  (req, res, next) => authController.changePassword(req, res, next)
 );
 
 /**
  * GET /api/auth/me
- * Verify token
+ * Verify current session
  */
-router.get("/me", (req, res) => authController.getMe(req, res));
+router.get("/me", requireAuth, (req, res, next) => authController.getMe(req, res, next));
 
 module.exports = router;

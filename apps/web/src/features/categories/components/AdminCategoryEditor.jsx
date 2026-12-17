@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useOutletContext } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import styles from "@/features/admin/styles/AdminTable.module.css";
+import styles from "@/shared/styles/AdminTable.module.css";
 import {
   Input,
   Textarea,
@@ -9,8 +9,9 @@ import {
   Card,
   Spinner,
   OptimizedImage,
+  useToast,
+  ImageUploadModal,
 } from "@/shared/ui";
-import { ImageUploadModal } from "@/features/admin/components";
 import { CategoryService } from "../services/category.service";
 
 const EMPTY = { name: "", description: "", image: "", fields: [] };
@@ -18,6 +19,7 @@ const EMPTY = { name: "", description: "", image: "", fields: [] };
 export default function AdminCategoryEditor() {
   const { id } = useParams();
   const isNew = !id || id === "new";
+  const toast = useToast();
 
   const [form, setForm] = useState(EMPTY);
   const [loading, setLoading] = useState(!isNew);
@@ -74,32 +76,46 @@ export default function AdminCategoryEditor() {
       setLoading(true);
       CategoryService.getById(id)
         .then((c) => {
-          if (c.error) { alert("Category not found."); navigate("/admin/categories"); return; }
+          if (!c || c.error) {
+            toast.error("Category not found.");
+            navigate("/admin/categories");
+            return;
+          }
           setForm({ name: c.name || "", description: c.description || "", image: c.image || "", fields: Array.isArray(c.fields) ? c.fields : [] });
+        })
+        .catch(() => {
+          toast.error("Category not found.");
+          navigate("/admin/categories");
         })
         .finally(() => setLoading(false));
     }
-  }, [id, isNew, navigate]);
+  }, [id, isNew, navigate, toast]);
 
   const f = (k) => (e) => setForm((p) => ({ ...p, [k]: e.target.value }));
 
   const handleImagesSelected = (urls) => {
-    if (urls && urls[0]) {
-      setForm((p) => ({ ...p, image: urls[0] }));
+    const nextUrl = Array.isArray(urls) ? urls[0] : urls;
+    if (nextUrl) {
+      setForm((p) => ({ ...p, image: nextUrl }));
     }
   };
 
   const handleSave = async (e) => {
     e.preventDefault(); setSaving(true);
-    const token = localStorage.getItem("admin_token");
     try {
       if (isNew) {
-        await CategoryService.create(form, token);
+        await CategoryService.create(form);
+        toast.success("Category created successfully");
       } else {
-        await CategoryService.update(id, form, token);
+        await CategoryService.update(id, form);
+        toast.success("Category updated successfully");
       }
       navigate("/admin/categories");
-    } catch (err) { alert(err.message || "A network error occurred. Please try again."); } finally { setSaving(false); }
+    } catch (err) {
+      toast.error(err?.message || "A network error occurred. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (loading) return <div className={styles.loadingState}><Icon icon="hugeicons:recycle-01" flip="horizontal" className="w-5 h-5 animate-spin inline mr-2" /> Loading category editor...</div>;

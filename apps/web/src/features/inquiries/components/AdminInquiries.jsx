@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
-import styles from '../../admin/styles/AdminTable.module.css';
+import styles from '@/shared/styles/AdminTable.module.css';
 import iStyles from '../styles/Inquiries.module.css';
 import { normalizeInquiry } from '../../../shared/utils/parsers';
 import AdminPageHeader from '@/shared/ui/layout/AdminPageHeader';
@@ -30,8 +30,7 @@ export default function AdminInquiries() {
 
     const load = useCallback(() => {
         setLoading(true);
-        const token = localStorage.getItem('admin_token');
-        InquiryService.getAll(token)
+        InquiryService.getAll()
             .then(d => setInquiries(Array.isArray(d) ? d : d.inquiries || []))
             .catch(() => setInquiries([]))
             .finally(() => setLoading(false));
@@ -45,8 +44,7 @@ export default function AdminInquiries() {
         const deleteKey = `${source}-${id}`;
         setDeleting(deleteKey);
         try {
-            const token = localStorage.getItem('admin_token');
-            await InquiryService.delete(id, source, token);
+            await InquiryService.delete(id, source);
             if (activeItem?.id === id && activeItem?.source === source) {
                 setActiveItem(null);
             }

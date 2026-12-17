@@ -187,9 +187,9 @@ export default function AdminNotificationsDropdown({
             setShowNotifDropdown(false);
           }}
           className="!w-full !text-xs !py-1.5 font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-          icon={<Icon icon="hugeicons:analytics-01" className="w-3.5 h-3.5 mr-1.5" />}
+          icon={<Icon icon="hugeicons:mail-01" className="w-3.5 h-3.5 mr-1.5" />}
         >
-          View all system logs
+          View all inquiries
         </Button>
       </div>
     </Motion.div>

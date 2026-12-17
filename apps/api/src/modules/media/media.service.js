@@ -1,12 +1,32 @@
 /**
  * Media Service
- * Business logic for media and certifications with coalesced caching.
+ * Business logic for media, safe local upload cleanup, and certifications with coalesced caching.
  */
+const path = require("path");
 const mediaRepository = require("./media.repository");
 const mediaMapper = require("./media.mapper");
+const storage = require("../../infrastructure/storage");
 const { getOrSet, invalidate } = require("../../infrastructure/cache/cache");
+const { NotFoundError } = require("../../errors");
 
 const CERTIFICATIONS_TTL = 300; // 5 minutes
+
+function cleanupLocalUploadVariants(urlOrFilename) {
+  if (!urlOrFilename || typeof urlOrFilename !== "string") return;
+  const normalized = urlOrFilename.replace(/^\/+/, "");
+  if (!normalized.startsWith("uploads/products/")) return;
+
+  const relFromProducts = normalized.slice("uploads/products/".length);
+  const baseDir = path.resolve(storage.getUploadsDir("products"));
+  const target = path.resolve(baseDir, relFromProducts);
+  if (!target.startsWith(baseDir + path.sep)) return;
+
+  storage.deleteFile(target);
+  if (target.endsWith(".webp")) {
+    storage.deleteFile(target.replace(/\.webp$/, "_thumb.webp"));
+    storage.deleteFile(target.replace(/\.webp$/, "_medium.webp"));
+  }
+}
 
 class MediaService {
   /**
@@ -26,6 +46,25 @@ class MediaService {
     const result = await mediaRepository.createMedia(persistenceData);
     invalidate("stats");
     return { success: true, id: result.lastID };
+  }
+
+  /**
+   * Delete a media record and safely remove local upload variants inside uploads base dir.
+   */
+  async deleteMedia(id) {
+    const existing = await mediaRepository.findMediaById(id);
+    if (!existing) {
+      throw new NotFoundError(`Media record '${id}' not found`);
+    }
+
+    const result = await mediaRepository.deleteMedia(id);
+    if (!result || result.changes === 0) {
+      throw new NotFoundError(`Media record '${id}' not found`);
+    }
+
+    cleanupLocalUploadVariants(existing.url || existing.filename);
+    invalidate("stats");
+    return { success: true };
   }
 
   /**

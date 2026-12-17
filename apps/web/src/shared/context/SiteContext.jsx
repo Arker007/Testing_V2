@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useMemo, useCallback } from 'react'
+import { api, API_ENDPOINTS } from '../api'
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const SiteContext = createContext({})
@@ -45,8 +46,8 @@ export function SiteProvider({ children }) {
 
     useEffect(() => {
         const pf = window.__prefetch || {}
-        const companyPromise = pf.company || fetch('/api/company').then(r => r.json()).catch(() => ({}))
-        const contentPromise = pf.content || fetch('/api/content').then(r => r.json()).catch(() => ({}))
+        const companyPromise = pf.company || api.get(API_ENDPOINTS.COMPANY).catch(() => ({}))
+        const contentPromise = pf.content || api.get(API_ENDPOINTS.CONTENT).catch(() => ({}))
         Promise.all([companyPromise, contentPromise]).then(([co, cm]) => {
             const resolvedCompany = co || {}
             setCompany(resolvedCompany)

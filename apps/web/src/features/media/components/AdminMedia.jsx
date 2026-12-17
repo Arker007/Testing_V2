@@ -1,9 +1,10 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { Icon } from '@iconify/react';
-import styles from '../../admin/styles/AdminTable.module.css';
+import styles from '@/shared/styles/AdminTable.module.css';
 import mStyles from '../styles/Media.module.css';
 import AdminPageHeader from '@/shared/ui/layout/AdminPageHeader';
-import { EmptyState, Skeleton, Button, MediaLightboxModal } from "@/shared/ui";
+import { EmptyState, Skeleton, Button, MediaLightboxModal, ConfirmDialog, Spinner, useToast } from "@/shared/ui";
+import { MediaService } from '../services/media.service';
 
 const getFileCategory = (url) => {
     if (!url) return 'general';
@@ -21,12 +22,14 @@ export default function AdminMedia() {
     const [copied, setCopied] = useState(null);
     const [activeCategory, setActiveCategory] = useState('all');
     const [previewMedia, setPreviewMedia] = useState(null);
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const [deleting, setDeleting] = useState(false);
     const fileInputRef = useRef(null);
+    const toast = useToast();
 
     const load = useCallback(() => {
         setLoading(true);
-        const headers = { Authorization: `Bearer ${localStorage.getItem('admin_token')}` };
-        fetch('/api/media', { headers }).then(r => r.json())
+        MediaService.getAll()
             .then(d => setMedia(d.media || []))
             .catch(() => setMedia([]))
             .finally(() => setLoading(false));
@@ -38,27 +41,36 @@ export default function AdminMedia() {
         const files = Array.from(e.target.files);
         if (!files.length) return;
         setUploading(true);
-        const headers = { Authorization: `Bearer ${localStorage.getItem('admin_token')}` };
-        const fd = new FormData();
-        files.forEach(f => fd.append('images', f));
         try {
-            const res = await fetch('/api/upload/images', {
-                method: 'POST', headers,
-                body: fd,
-            });
-            const data = await res.json();
-            if (data.images) {
+            const data = await MediaService.upload(files);
+            if (data?.images) {
                 await Promise.all(data.images.map(url =>
-                    fetch('/api/media', {
-                        method: 'POST',
-                        headers: { ...headers, 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ filename: url.split('/').pop(), url }),
-                    })
+                    MediaService.create({ filename: url.split('/').pop(), url })
                 ));
+                toast.success('Media assets uploaded successfully');
                 load();
             }
-        } catch { alert('Upload failed'); }
-        finally { setUploading(false); e.target.value = ''; }
+        } catch (err) {
+            toast.error(err?.message || 'Upload failed');
+        } finally {
+            setUploading(false);
+            e.target.value = '';
+        }
+    };
+
+    const handleDelete = async () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
+        try {
+            await MediaService.delete(deleteTarget.id);
+            toast.success('Media asset deleted');
+            setDeleteTarget(null);
+            load();
+        } catch (err) {
+            toast.error(err?.message || 'Failed to delete media asset');
+        } finally {
+            setDeleting(false);
+        }
     };
 
     const copyUrl = (url) => {
@@ -104,7 +116,6 @@ export default function AdminMedia() {
             />
 
             <div className={mStyles.splitLayout}>
-                {/* Left Folder Directory Menu */}
                 <aside className={mStyles.folderTree}>
                     <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--muted)', letterSpacing: '0.05em', margin: '4px 8px 8px' }}>
                         Directories
@@ -135,7 +146,6 @@ export default function AdminMedia() {
                     })}
                 </aside>
 
-                {/* Right Asset Grid Canvas */}
                 <main className={mStyles.canvas}>
                     {loading ? (
                         <div className={mStyles.grid}>
@@ -181,14 +191,25 @@ export default function AdminMedia() {
                                                 <Icon icon={copied === m.url ? "hugeicons:checkmark-circle-02" : "hugeicons:copy-01"} className="w-3.5 h-3.5 mr-1 inline" />
                                                 {copied === m.url ? 'Copied!' : 'Copy URL'}
                                             </button>
-                                            <button
-                                                type="button"
-                                                className="p-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs"
-                                                onClick={() => setPreviewMedia(m)}
-                                                title="Preview image"
-                                            >
-                                                <Icon icon="hugeicons:view" className="w-3.5 h-3.5" />
-                                            </button>
+                                            <div className="flex items-center gap-1">
+                                                <button
+                                                    type="button"
+                                                    className="p-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs"
+                                                    onClick={() => setPreviewMedia(m)}
+                                                    title="Preview image"
+                                                >
+                                                    <Icon icon="hugeicons:view" className="w-3.5 h-3.5" />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="p-1 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 hover:text-rose-700 text-xs"
+                                                    onClick={() => setDeleteTarget(m)}
+                                                    title="Delete media asset"
+                                                    disabled={deleting && deleteTarget?.id === m.id}
+                                                >
+                                                    {deleting && deleteTarget?.id === m.id ? <Spinner size="xs" /> : <Icon icon="hugeicons:delete-02" className="w-3.5 h-3.5" />}
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -205,6 +226,16 @@ export default function AdminMedia() {
                 title={previewMedia?.filename}
                 badge="Media Asset"
                 allowCopy={true}
+            />
+
+            <ConfirmDialog
+                isOpen={Boolean(deleteTarget)}
+                onClose={() => !deleting && setDeleteTarget(null)}
+                onConfirm={handleDelete}
+                title="Delete media asset?"
+                message={`Are you sure you want to delete "${deleteTarget?.filename || 'this file'}"? Any pages referencing it may display broken images.`}
+                confirmText="Delete asset"
+                loading={deleting}
             />
         </div>
     );

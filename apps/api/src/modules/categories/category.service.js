@@ -5,6 +5,7 @@
 const categoryRepository = require("./category.repository");
 const categoryMapper = require("./category.mapper");
 const { getOrSet, invalidate } = require("../../infrastructure/cache/cache");
+const { ConflictError, NotFoundError } = require("../../errors");
 
 const CATEGORIES_TTL = 120; // seconds — categories change rarely
 
@@ -45,7 +46,7 @@ class CategoryService {
     invalidate("categories");
     invalidate(/^products_/);
     invalidate("stats");
-    return { success: true, id: result.lastID };
+    return { success: true, id: result.lastID ?? persistenceData.id };
   }
 
   /**
@@ -55,18 +56,35 @@ class CategoryService {
     const persistenceData = categoryMapper.toPersistence(categoryData);
     const result = await categoryRepository.update(id, persistenceData);
 
+    if (!result || result.changes === 0) {
+      throw new NotFoundError(`Category '${id}' not found`);
+    }
+
     invalidate("categories");
     invalidate(/^products_/);
-    invalidate(/^product:/);
+    invalidate(/^product:pub:/);
     invalidate("stats");
     return { success: true, changes: result.changes };
   }
 
   /**
-   * Delete category.
+   * Delete category (guards against orphaning assigned products).
    */
   async deleteCategory(id) {
-    await categoryRepository.delete(id);
+    const assignedCount = await categoryRepository.countProductsByCategory(id);
+    if (assignedCount > 0) {
+      throw new ConflictError(
+        `Cannot delete category while ${assignedCount} product(s) are assigned to it.`,
+        { assignedCount },
+        "CATEGORY_IN_USE"
+      );
+    }
+
+    const result = await categoryRepository.delete(id);
+    if (!result || result.changes === 0) {
+      throw new NotFoundError(`Category '${id}' not found`);
+    }
+
     invalidate("categories");
     invalidate(/^products_/);
     invalidate("stats");

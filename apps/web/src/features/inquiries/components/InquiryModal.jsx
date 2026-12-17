@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { motion, AnimatePresence } from "motion/react";
 import { useInquiry } from "../hooks/useInquiry";
-import { getSkuCode } from "@/features/products/utils/product.utils";
+import { getSkuCode } from "@/features/products";
 import styles from "../styles/InquiryModal.module.css";
 
 const PRESET_VOLUMES = ["50 units", "100 units", "500 units", "1,000+ units", "Custom Batch"];

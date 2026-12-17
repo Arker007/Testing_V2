@@ -45,10 +45,9 @@ export function useProductEditor(id, isNew) {
 
     if (!isNew) {
       setLoading(true);
-      ProductService.getProductById(id)
-        .then((r) => r.json())
+      ProductService.getProductById(id, { useCache: false })
         .then((p) => {
-          if (p.error) {
+          if (!p || p.error) {
             toast.error("Product not found.");
             navigate("/admin/products");
             return;
@@ -114,6 +113,10 @@ export function useProductEditor(id, isNew) {
                 : Number(p.published) !== 0,
           });
         })
+        .catch(() => {
+          toast.error("Product not found.");
+          navigate("/admin/products");
+        })
         .finally(() => setLoading(false));
     }
   }, [id, isNew, navigate, toast]);
@@ -121,10 +124,6 @@ export function useProductEditor(id, isNew) {
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
-    const headers = {
-      Authorization: `Bearer ${localStorage.getItem("admin_token")}`,
-      "Content-Type": "application/json",
-    };
     const moqVal = form.specifications.moq || form.specifications.MOQ || form.moq;
     const capVal =
       form.specifications.capacity ||
@@ -141,22 +140,17 @@ export function useProductEditor(id, isNew) {
       capacity: capVal,
       dispatch: dispVal,
     };
-    const url = isNew ? "/api/products" : `/api/products/${id}`;
     try {
-      const res = await fetch(url, {
-        method: isNew ? "POST" : "PUT",
-        headers,
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) {
-        toast.success(isNew ? "Product created successfully" : "Product saved successfully");
-        navigate("/admin/products");
+      if (isNew) {
+        await ProductService.createProduct(payload);
+        toast.success("Product created successfully");
       } else {
-        const d = await res.json();
-        toast.error(d.error || "Failed to save product.");
+        await ProductService.updateProduct(id, payload);
+        toast.success("Product saved successfully");
       }
-    } catch {
-      toast.error("A network error occurred. Please try again.");
+      navigate("/admin/products");
+    } catch (err) {
+      toast.error(err?.message || "Failed to save product.");
     } finally {
       setSaving(false);
     }
@@ -166,22 +160,15 @@ export function useProductEditor(id, isNew) {
     const files = Array.from(e.target.files);
     if (!files.length) return;
     setUploading(true);
-    const fd = new FormData();
-    files.forEach((file) => fd.append("images", file));
     try {
-      const res = await fetch("/api/upload/images", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${localStorage.getItem("admin_token")}` },
-        body: fd,
-      });
-      const data = await res.json();
-      if (data.images) {
+      const data = await ProductService.uploadImages(files);
+      if (data?.images) {
         const mapped = data.images.map((imgStr) => ({ local: imgStr, url: "" }));
         setForm((prev) => ({ ...prev, images: [...prev.images, ...mapped] }));
         toast.success("Images uploaded successfully");
       }
-    } catch {
-      toast.error("Image upload failed.");
+    } catch (err) {
+      toast.error(err?.message || "Image upload failed.");
     } finally {
       setUploading(false);
     }
@@ -191,16 +178,9 @@ export function useProductEditor(id, isNew) {
     const file = e.target.files[0];
     if (!file) return;
     setUploading(true);
-    const fd = new FormData();
-    fd.append("images", file);
     try {
-      const res = await fetch("/api/upload/images", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${localStorage.getItem("admin_token")}` },
-        body: fd,
-      });
-      const data = await res.json();
-      if (data.images && data.images[0]) {
+      const data = await ProductService.uploadImages([file]);
+      if (data?.images?.[0]) {
         setForm((prev) => {
           const imgs = [...prev.images];
           imgs[index] = { ...imgs[index], local: data.images[0] };
@@ -208,8 +188,8 @@ export function useProductEditor(id, isNew) {
         });
         toast.success("Image replaced successfully");
       }
-    } catch {
-      toast.error("Replacement image upload failed.");
+    } catch (err) {
+      toast.error(err?.message || "Replacement image upload failed.");
     } finally {
       setUploading(false);
     }

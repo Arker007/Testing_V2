@@ -1253,6 +1253,8 @@
   transition: all 0.25s cubic-bezier(0.645, 0.045, 0.355, 1);
   height: 100%;
   padding: 12px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 380px;
 }
 
 .gridCard:hover {
@@ -1670,6 +1672,8 @@
   padding: 1.25rem;
   align-items: stretch;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
 }
 
 @media (max-width: 991px) {

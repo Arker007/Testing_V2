@@ -1,22 +1,17 @@
 /**
  * Inquiry Validators
+ * Delegates to canonical @vishal/contracts inquiry schemas.
  */
-function validateInquiry(data) {
-  const errors = {};
-  if (!data.name || typeof data.name !== 'string' || !data.name.trim()) {
-    errors.name = "Name is required";
-  }
-  if (!data.email || typeof data.email !== 'string' || !data.email.trim()) {
-    errors.email = "Email is required";
-  } else {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(data.email)) {
-      errors.email = "Invalid email format";
-    }
-  }
-  return errors;
+const path = require("path");
+
+let contracts;
+try {
+  contracts = require("@vishal/contracts");
+} catch {
+  contracts = require(path.resolve(__dirname, "../../../../../packages/contracts"));
 }
 
 module.exports = {
-  validateInquiry
+  inquirySchema: contracts.inquirySchema,
+  inquiryStatusUpdateSchema: contracts.inquiryStatusUpdateSchema,
 };

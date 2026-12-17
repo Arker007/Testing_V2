@@ -44,6 +44,7 @@ function getTableSchemas(hashedPassword) {
               username TEXT UNIQUE NOT NULL,
               password TEXT NOT NULL,
               role TEXT DEFAULT 'admin',
+              token_version INTEGER DEFAULT 0,
               created_at DATETIME DEFAULT CURRENT_TIMESTAMP
           )`,
       args: [],

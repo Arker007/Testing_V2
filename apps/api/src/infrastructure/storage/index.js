@@ -11,5 +11,6 @@ module.exports = {
   ensureDir: (dir) => fileManager.ensureDir(dir),
   renameFile: (oldP, newP) => fileManager.renameFile(oldP, newP),
   deleteFile: (p) => fileManager.deleteFile(p),
+  verifyImage: (f) => imageOptimizer.verifyImage(f),
   optimizeImage: (f, c, n) => imageOptimizer.optimizeImage(f, c, n),
 };

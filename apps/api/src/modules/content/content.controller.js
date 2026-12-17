@@ -3,30 +3,30 @@
  * HTTP request/response handling for CMS content.
  */
 const contentService = require("./content.service");
+const { sendCachedJson } = require("../../infrastructure/cache/httpCache");
 
 class ContentController {
   /**
    * GET /api/content
    */
-  async getAllContent(req, res) {
+  async getAllContent(req, res, next) {
     try {
       const content = await contentService.getAllContent();
-      res.setHeader(
-        "Cache-Control",
-        "public, max-age=60, stale-while-revalidate=300"
-      );
-      res.json(content);
+      sendCachedJson(req, res, content, {
+        maxAge: 60,
+        swr: 300,
+      });
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      next(err);
     }
   }
 
   /**
    * POST /api/content
    */
-  async updateContent(req, res) {
+  async updateContent(req, res, next) {
     try {
-      const result = await contentService.updateContent(req.body);
+      const result = await contentService.updateContent(req.validated ?? req.body);
 
       if (result.error) {
         return res.status(result.status || 400).json({ error: result.error });
@@ -34,8 +34,7 @@ class ContentController {
 
       res.json(result);
     } catch (err) {
-      console.error("Content save error:", err);
-      res.status(500).json({ error: "Failed to update content" });
+      next(err);
     }
   }
 }

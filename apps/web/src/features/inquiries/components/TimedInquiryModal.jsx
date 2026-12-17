@@ -10,6 +10,7 @@ import {
   CustomSelect,
   Alert,
 } from "@/shared/ui";
+import { ContactService } from "@/features/contact";
 import styles from "../styles/TimedInquiryModal.module.css";
 
 const USAGE_THRESHOLD_MS = 60 * 1000; // 1 minute (60 seconds)
@@ -169,30 +170,16 @@ export default function TimedInquiryModal() {
         .join("\n")
         .trim() || `Inquiry for ${form.productService || "General Products"}`;
 
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.fullName,
-          email: form.email,
-          phone: `${form.phonePrefix || "+91"} ${form.phone || ""}`.trim(),
-          company: form.company || form.productService || "Inquiry",
-          message: composedMessage,
-        }),
+      const data = await ContactService.submit({
+        name: form.fullName,
+        email: form.email,
+        phone: `${form.phonePrefix || "+91"} ${form.phone || ""}`.trim(),
+        company: form.company || form.productService || "Inquiry",
+        message: composedMessage,
       });
 
-      if (!res.ok) {
-        throw new Error("Failed to submit inquiry. Please try again.");
-      }
-
-      let generatedRef = "";
-      try {
-        const data = await res.json();
-        const rawId = data?.id ?? Math.floor(10000 + Math.random() * 90000);
-        generatedRef = `RFQ-VE-${String(rawId).padStart(5, "0")}`;
-      } catch {
-        generatedRef = `RFQ-VE-${Math.floor(10000 + Math.random() * 90000)}`;
-      }
+      const rawId = data?.id ?? Math.floor(10000 + Math.random() * 90000);
+      const generatedRef = `RFQ-VE-${String(rawId).padStart(5, "0")}`;
 
       setReferenceId(generatedRef);
       setStatus("sent");

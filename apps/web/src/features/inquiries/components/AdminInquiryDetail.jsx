@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
-import styles from '../../admin/styles/AdminTable.module.css';
+import styles from '@/shared/styles/AdminTable.module.css';
 import iStyles from '../styles/Inquiries.module.css';
 import { normalizeInquiry } from '../../../shared/utils/parsers';
 import { Spinner, EmptyState, WhatsAppButton, BackHeader, Button, ConfirmDialog, useToast } from "@/shared/ui";
@@ -19,8 +19,7 @@ export default function AdminInquiryDetail() {
 
     useEffect(() => {
         setLoading(true);
-        const token = localStorage.getItem('admin_token');
-        InquiryService.getAll(token)
+        InquiryService.getAll()
             .then((d) => setInquiries(Array.isArray(d) ? d : d.inquiries || []))
             .catch(() => setInquiries([]))
             .finally(() => setLoading(false));
@@ -63,8 +62,7 @@ export default function AdminInquiryDetail() {
     const handleDelete = async () => {
         setDeleting(true);
         try {
-            const token = localStorage.getItem('admin_token');
-            await InquiryService.delete(current.id, current.source, token);
+            await InquiryService.delete(current.id, current.source);
             toast.success("Inquiry deleted successfully");
             navigate('/admin/inquiries');
         } catch (err) {

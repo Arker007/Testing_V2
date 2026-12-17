@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { VitePWA } from "vite-plugin-pwa";
 import path from "path";
 
 export default defineConfig(({ mode }) => {
@@ -9,7 +10,111 @@ export default defineConfig(({ mode }) => {
   const backendOrigin = env.VITE_API_URL || "http://localhost:3000";
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      VitePWA({
+        registerType: "autoUpdate",
+        injectRegister: "script-defer",
+        includeAssets: ["favicon.png", "apple-touch-icon.png", "icon.svg"],
+        manifest: {
+          id: "/",
+          name: "Vishal Enterprise",
+          short_name: "Vishal Ent",
+          description:
+            "Industrial recycled plastic pallets, lumber, and circular manufacturing solutions.",
+          theme_color: "#78BF45",
+          background_color: "#061A26",
+          display: "standalone",
+          start_url: "/",
+          scope: "/",
+          icons: [
+            {
+              src: "/pwa-192x192.png",
+              sizes: "192x192",
+              type: "image/png",
+              purpose: "any",
+            },
+            {
+              src: "/pwa-512x512.png",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "any",
+            },
+            {
+              src: "/pwa-maskable-512x512.png",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "maskable",
+            },
+          ],
+        },
+        workbox: {
+          globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff,woff2}"],
+          navigateFallback: "/index.html",
+          navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
+          runtimeCaching: [
+            {
+              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+              handler: "CacheFirst",
+              options: {
+                cacheName: "google-fonts-cache",
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+              handler: "CacheFirst",
+              options: {
+                cacheName: "gstatic-fonts-cache",
+                expiration: {
+                  maxEntries: 20,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: /\/uploads\/.*/i,
+              handler: "StaleWhileRevalidate",
+              options: {
+                cacheName: "catalog-media-swr",
+                expiration: {
+                  maxEntries: 200,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: /\/api\/(auth|inquiries|contact|stats|upload|settings).*/i,
+              handler: "NetworkOnly",
+            },
+            {
+              urlPattern: /\/api\/(products|categories|content|company|certifications).*/i,
+              handler: "StaleWhileRevalidate",
+              method: "GET",
+              options: {
+                cacheName: "public-catalog-api-swr",
+                expiration: {
+                  maxEntries: 80,
+                  maxAgeSeconds: 60 * 5,
+                },
+                cacheableResponse: { statuses: [200] },
+              },
+            },
+          ],
+        },
+        devOptions: {
+          enabled: true,
+          type: "module",
+        },
+      }),
+    ],
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),

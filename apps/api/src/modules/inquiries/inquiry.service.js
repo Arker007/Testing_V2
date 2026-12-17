@@ -5,6 +5,7 @@
 const inquiryRepository = require("./inquiry.repository");
 const inquiryMapper = require("./inquiry.mapper");
 const { invalidate } = require("../../infrastructure/cache/cache");
+const { NotFoundError, ValidationError } = require("../../errors");
 
 class InquiryService {
   /**
@@ -76,49 +77,42 @@ class InquiryService {
   }
 
   /**
-   * Get all inquiries (both product inquiries & contact messages combined).
+   * Get all inquiries (product inquiries & contact messages paginated accurately in SQL).
    */
   async getAllInquiries(limit = 100, offset = 0) {
-    const [inqRows, msgRows] = await Promise.all([
-      inquiryRepository.findAllInquiries(limit, offset),
-      inquiryRepository.findAllContactMessagesAsInquiries(limit, offset),
-    ]);
+    const { rows, total } = await inquiryRepository.findAllCombined(limit, offset);
+    const combined = rows.map((row) => inquiryMapper.normalizeInquiryData(row));
 
-    const combined = [...inqRows, ...msgRows]
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-      .slice(0, limit)
-      .map((row) => inquiryMapper.normalizeInquiryData(row));
-
-    return { inquiries: combined, limit, offset };
+    return { inquiries: combined, total, limit, offset };
   }
 
   /**
-   * Delete inquiry by type and id.
+   * Delete inquiry by explicit type and id.
    */
   async deleteInquiry(type, id) {
     const normType = String(type || "").toLowerCase().trim();
 
     if (normType === "contact_form" || normType === "contact" || normType === "message") {
       const result = await inquiryRepository.deleteContactMessage(id);
+      if (!result || result.changes === 0) {
+        throw new NotFoundError(`Contact message '${id}' not found`);
+      }
       invalidate("stats");
       return { success: true, changes: result.changes, type: "contact_form" };
-    } else if (normType === "product_inquiry" || normType === "inquiry" || normType === "product") {
+    }
+
+    if (normType === "product_inquiry" || normType === "inquiry" || normType === "product") {
       const result = await inquiryRepository.deleteInquiry(id);
+      if (!result || result.changes === 0) {
+        throw new NotFoundError(`Product inquiry '${id}' not found`);
+      }
       invalidate("stats");
       return { success: true, changes: result.changes, type: "product_inquiry" };
-    } else if (!normType) {
-      // Fallback if type not specified: try product inquiry first, then contact message
-      const inqRes = await inquiryRepository.deleteInquiry(id);
-      if (inqRes && inqRes.changes > 0) {
-        invalidate("stats");
-        return { success: true, changes: inqRes.changes, type: "product_inquiry" };
-      }
-      const msgRes = await inquiryRepository.deleteContactMessage(id);
-      invalidate("stats");
-      return { success: true, changes: msgRes.changes, type: "contact_form" };
-    } else {
-      return { error: "Invalid inquiry type", status: 400 };
     }
+
+    throw new ValidationError(
+      "Explicit inquiry type ('product_inquiry' or 'contact_form') is required"
+    );
   }
 }
 

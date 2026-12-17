@@ -1,7 +1,7 @@
 import React from "react";
-import RichTextEditor from "../../../admin/components/RichTextEditor";
+import { RichTextEditor } from "@/features/admin";
 import { Input, CustomSelect } from "@/shared/ui";
-import styles from "../../../admin/styles/AdminTable.module.css";
+import styles from "@/shared/styles/AdminTable.module.css";
 
 export default function GeneralTab({
   form,

@@ -5,7 +5,8 @@
 const bcrypt = require("bcryptjs");
 const authRepository = require("./auth.repository");
 const authMapper = require("./auth.mapper");
-const { createAuthToken, verifyAuthToken } = require("../../middleware/auth");
+const { createAuthToken } = require("../../infrastructure/security");
+const { invalidate } = require("../../infrastructure/cache/cache");
 
 class AuthService {
   /**
@@ -28,7 +29,8 @@ class AuthService {
       return { success: false, status: 401, message: "Invalid credentials" };
     }
 
-    const token = createAuthToken(user.username, user.role || "admin");
+    const tokenVersion = Number(user.token_version ?? 0);
+    const token = createAuthToken(user.username, user.role || "admin", tokenVersion);
     const domainUser = authMapper.toDomain(user);
 
     return {
@@ -39,19 +41,11 @@ class AuthService {
   }
 
   /**
-   * Change user password.
+   * Change user password and revoke prior tokens via token_version increment.
    */
-  async changePassword(authHeader, currentPassword, newPassword) {
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  async changePassword(username, currentPassword, newPassword) {
+    if (!username) {
       return { error: "Unauthorised", status: 401 };
-    }
-
-    let username;
-    try {
-      const decoded = verifyAuthToken(authHeader.slice(7));
-      username = decoded.username;
-    } catch {
-      return { error: "Invalid token", status: 401 };
     }
 
     const user = await authRepository.findByUsername(username);
@@ -78,23 +72,23 @@ class AuthService {
     });
 
     await authRepository.updatePassword(username, hashedPassword);
-    return { success: true };
+    invalidate(`auth_tv:${username}`);
+
+    const updated = await authRepository.findByUsername(username);
+    const nextVersion = Number(updated?.token_version ?? Number(user.token_version ?? 0) + 1);
+    const token = createAuthToken(user.username, user.role || "admin", nextVersion);
+
+    return { success: true, token };
   }
 
   /**
-   * Get current authenticated user details from token.
+   * Format authenticated user details.
    */
-  async getMe(authHeader) {
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  async getMe(user) {
+    if (!user || !user.username) {
       return { error: "Unauthorised", status: 401 };
     }
-
-    try {
-      const { username, role } = verifyAuthToken(authHeader.slice(7));
-      return { data: { username, role } };
-    } catch {
-      return { error: "Invalid token", status: 401 };
-    }
+    return { data: { username: user.username, role: user.role || "admin" } };
   }
 }
 

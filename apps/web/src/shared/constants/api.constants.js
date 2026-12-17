@@ -1,7 +1,8 @@
 /**
  * @file api.constants.js
- * @description Centralized API configuration constants, HTTP status codes, and endpoint URIs.
+ * @description Centralized API configuration constants, HTTP status codes, and shared endpoints.
  */
+import { API_ENDPOINTS } from "../api/endpoints";
 
 export const HTTP_STATUS = Object.freeze({
   OK: 200,
@@ -17,19 +18,7 @@ export const HTTP_STATUS = Object.freeze({
   INTERNAL_SERVER_ERROR: 500,
 });
 
-export const API_ENDPOINTS = Object.freeze({
-  PRODUCTS: "/products",
-  CATEGORIES: "/categories",
-  INQUIRIES: "/inquiries",
-  CONTENT: "/content",
-  MEDIA: "/media",
-  STATS: "/stats",
-  AUTH: {
-    LOGIN: "/auth/login",
-    VERIFY: "/auth/verify",
-    LOGOUT: "/auth/logout",
-  },
-});
+export { API_ENDPOINTS };
 
 export const API_CONFIG = Object.freeze({
   DEFAULT_TIMEOUT_MS: 15000,

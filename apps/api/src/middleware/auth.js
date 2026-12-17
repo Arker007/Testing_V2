@@ -1,89 +1,106 @@
 /**
  * Auth Middleware
- * Basic authentication check for admin routes
+ * Verifies admin session from httpOnly cookie or Bearer Authorization header,
+ * enforces role checks, and validates token_version against persisted user state.
  */
-const { createAuthToken, verifyAuthToken } = require("../infrastructure/security");
+const {
+  AUTH_COOKIE_NAME,
+  createAuthToken,
+  verifyAuthToken,
+  parseCookies,
+} = require("../infrastructure/security");
+const { getOrSet } = require("../infrastructure/cache/cache");
+const authRepository = require("../modules/auth/auth.repository");
+const { authLimiter } = require("./rateLimiter");
+
+function extractAuthToken(req) {
+  const authHeader = req?.headers?.authorization;
+  if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
+    const token = authHeader.slice(7).trim();
+    if (token) return token;
+  }
+
+  const cookieHeader = req?.headers?.cookie;
+  if (typeof cookieHeader === "string" && cookieHeader.length > 0) {
+    const cookies = parseCookies(cookieHeader);
+    if (cookies[AUTH_COOKIE_NAME]) {
+      return cookies[AUTH_COOKIE_NAME];
+    }
+  }
+
+  return null;
+}
+
+async function resolveCurrentTokenVersion(username) {
+  const { value } = await getOrSet(
+    `auth_tv:${username}`,
+    async () => {
+      const version = await authRepository.getTokenVersionIfAvailable(username);
+      return version === null ? null : { version };
+    },
+    30
+  );
+  return value ? value.version : null;
+}
 
 /**
  * Verify admin session
  */
 function requireAuth(req, res, next) {
-  const authHeader = req.headers.authorization;
+  const token = extractAuthToken(req);
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  if (!token) {
     return res.status(401).json({ success: false, error: "Authentication required" });
   }
 
-  const token = authHeader.slice(7);
+  let user;
   try {
-    const user = verifyAuthToken(token);
-    if (user.role !== "admin") {
-      return res.status(403).json({ success: false, error: "Admin access required" });
-    }
-    req.user = user;
-    next();
+    user = verifyAuthToken(token);
   } catch {
     return res.status(401).json({ success: false, error: "Invalid or expired token" });
   }
+
+  if (user.role !== "admin") {
+    return res.status(403).json({ success: false, error: "Admin access required" });
+  }
+
+  resolveCurrentTokenVersion(user.username)
+    .then((currentVersion) => {
+      if (currentVersion !== null && user.tokenVersion !== currentVersion) {
+        return res
+          .status(401)
+          .json({ success: false, error: "Session revoked. Please sign in again." });
+      }
+      req.user = user;
+      return next();
+    })
+    .catch(() => {
+      // Fallback safely if token_version check fails unexpectedly
+      req.user = user;
+      return next();
+    });
 }
 
 /**
- * Safely parse optional Bearer token without enforcing authentication
+ * Safely parse optional session cookie or Bearer token without enforcing authentication
  */
 function getOptionalAuthUser(req) {
-  const authHeader = req?.headers?.authorization;
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  const token = extractAuthToken(req);
+  if (!token) {
     return null;
   }
   try {
-    return verifyAuthToken(authHeader.slice(7));
+    return verifyAuthToken(token);
   } catch {
     return null;
   }
-}
-
-/**
- * Rate limiting for login attempts
- */
-const loginAttempts = new Map();
-
-setInterval(() => {
-  const now = Date.now();
-  const windowMs = 15 * 60 * 1000;
-  for (const [ip, attempts] of loginAttempts.entries()) {
-    if (now - attempts.firstAttempt > windowMs) {
-      loginAttempts.delete(ip);
-    }
-  }
-}, 15 * 60 * 1000).unref();
-
-function rateLimit(req, res, next) {
-  const ip = req.ip || req.connection?.remoteAddress || "127.0.0.1";
-  const now = Date.now();
-  const windowMs = 15 * 60 * 1000; // 15 minutes
-  const maxAttempts = 5;
-
-  const attempts = loginAttempts.get(ip) || { count: 0, firstAttempt: now };
-
-  if (now - attempts.firstAttempt > windowMs) {
-    loginAttempts.set(ip, { count: 1, firstAttempt: now });
-    return next();
-  }
-
-  if (attempts.count >= maxAttempts) {
-    return res.status(429).json({ error: "Too many login attempts. Try again later." });
-  }
-
-  attempts.count++;
-  loginAttempts.set(ip, attempts);
-  next();
 }
 
 module.exports = {
   requireAuth,
   getOptionalAuthUser,
-  rateLimit,
+  extractAuthToken,
+  rateLimit: authLimiter,
   createAuthToken,
   verifyAuthToken,
 };
-

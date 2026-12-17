@@ -23,6 +23,7 @@ export { default as Drawer } from './overlays/Drawer';
 export { default as ConfirmDialog } from './overlays/ConfirmDialog';
 export { default as Tooltip } from './overlays/Tooltip';
 export { default as MediaLightboxModal } from './overlays/MediaLightboxModal';
+export { default as ImageUploadModal } from './overlays/ImageUploadModal';
 
 // Feedback
 export { default as Alert } from './feedback/Alert';
@@ -33,6 +34,8 @@ export { default as Skeleton } from './feedback/Skeleton';
 export { default as EmptyState } from './feedback/EmptyState';
 export { default as ErrorBoundary } from './feedback/ErrorBoundary';
 export { default as ScrollProgressBar } from './feedback/ScrollProgressBar';
+export { default as PWAInstallButton } from './feedback/PWAInstallButton';
+export { default as OfflineIndicator } from './feedback/OfflineIndicator';
 
 // Media
 export { default as OptimizedImage } from './media/OptimizedImage';

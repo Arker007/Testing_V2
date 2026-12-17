@@ -6,40 +6,43 @@ const express = require("express");
 const router = express.Router();
 const categoryController = require("./category.controller");
 const validate = require("../../middleware/validate");
+const { requireAuth } = require("../../middleware/auth");
 const { validateCategory } = require("./category.validator");
 
 /**
  * GET /api/categories
  * List all categories with fields
  */
-router.get("/", (req, res) => categoryController.getAllCategories(req, res));
+router.get("/", (req, res, next) => categoryController.getAllCategories(req, res, next));
 
 /**
  * GET /api/categories/:id
  * Get single category
  */
-router.get("/:id", (req, res) => categoryController.getCategoryById(req, res));
+router.get("/:id", (req, res, next) => categoryController.getCategoryById(req, res, next));
 
 /**
  * POST /api/categories
- * Create new category
+ * Create new category (admin)
  */
-router.post("/", validate(validateCategory), (req, res) =>
-  categoryController.createCategory(req, res)
+router.post("/", requireAuth, validate(validateCategory), (req, res, next) =>
+  categoryController.createCategory(req, res, next)
 );
 
 /**
  * PUT /api/categories/:id
- * Update category
+ * Update category (admin)
  */
-router.put("/:id", validate(validateCategory), (req, res) =>
-  categoryController.updateCategory(req, res)
+router.put("/:id", requireAuth, validate(validateCategory), (req, res, next) =>
+  categoryController.updateCategory(req, res, next)
 );
 
 /**
  * DELETE /api/categories/:id
- * Delete category
+ * Delete category (admin)
  */
-router.delete("/:id", (req, res) => categoryController.deleteCategory(req, res));
+router.delete("/:id", requireAuth, (req, res, next) =>
+  categoryController.deleteCategory(req, res, next)
+);
 
 module.exports = router;

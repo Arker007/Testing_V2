@@ -1,20 +1,22 @@
+import { API_ENDPOINTS as SHARED_ENDPOINTS } from "@/shared/api/endpoints";
+
 /**
  * API Configuration Constants
- * Synchronized with backend routes and shared endpoints
+ * Synchronized from shared endpoints and Vite environment configuration
  */
 export const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
-export const API_ENDPOINTS = {
-  PRODUCTS: `${API_BASE_URL}/products`,
-  CATEGORIES: `${API_BASE_URL}/categories`,
-  INQUIRIES: `${API_BASE_URL}/inquiries`,
-  CONTACT: `${API_BASE_URL}/contact`,
-  CONTENT: `${API_BASE_URL}/content`,
-  COMPANY: `${API_BASE_URL}/company`,
-  MEDIA: `${API_BASE_URL}/media`,
-  CERTIFICATIONS: `${API_BASE_URL}/certifications`,
-  STATS: `${API_BASE_URL}/stats`,
-  UPLOADS: `${API_BASE_URL}/upload/images`,
-};
+export const API_ENDPOINTS = Object.freeze({
+  PRODUCTS: `${API_BASE_URL}${SHARED_ENDPOINTS.PRODUCTS}`,
+  CATEGORIES: `${API_BASE_URL}${SHARED_ENDPOINTS.CATEGORIES}`,
+  INQUIRIES: `${API_BASE_URL}${SHARED_ENDPOINTS.INQUIRIES}`,
+  CONTACT: `${API_BASE_URL}${SHARED_ENDPOINTS.CONTACT}`,
+  CONTENT: `${API_BASE_URL}${SHARED_ENDPOINTS.CONTENT}`,
+  COMPANY: `${API_BASE_URL}${SHARED_ENDPOINTS.COMPANY}`,
+  MEDIA: `${API_BASE_URL}${SHARED_ENDPOINTS.MEDIA}`,
+  CERTIFICATIONS: `${API_BASE_URL}${SHARED_ENDPOINTS.CERTIFICATIONS}`,
+  STATS: `${API_BASE_URL}${SHARED_ENDPOINTS.STATS}`,
+  UPLOADS: `${API_BASE_URL}${SHARED_ENDPOINTS.UPLOADS}`,
+});
 
 export default API_ENDPOINTS;

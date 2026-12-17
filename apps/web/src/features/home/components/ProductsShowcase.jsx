@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion as Motion } from "motion/react";
 import { Icon } from "@iconify/react";
 import { OptimizedImage } from "@/shared/ui";
-import { useProducts, getImg, simplifyFeature } from "@/features/products";
+import { useProducts, getImg, simplifyFeature, prefetchProductsCatalogRoute } from "@/features/products";
 import recycledPlasticProfiles from "@assets/images/marketing/recycled_plastic_profiles_1785866736886.webp";
 
 const DEFAULT_SPECIFICATIONS = [
@@ -21,38 +21,18 @@ const renderFeatureIcon = (iconName, title = "") => {
   const name = (typeof iconName === "string" ? iconName : "").toLowerCase();
   const titleLower = title.toLowerCase();
 
+  let resolved = iconName || "hugeicons:checkmark-circle-02";
   if (name.includes("drop") || name.includes("water") || titleLower.includes("water") || titleLower.includes("export") || titleLower.includes("fumigation")) {
-    return (
-      <svg className="w-3.5 h-3.5 text-[var(--brand-primary)] shrink-0 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-      </svg>
-    );
-  }
-  if (name.includes("sun") || name.includes("uv") || titleLower.includes("uv") || titleLower.includes("sun") || titleLower.includes("rack")) {
-    return (
-      <svg className="w-3.5 h-3.5 text-[var(--brand-primary)] shrink-0 stroke-current fill-none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-      </svg>
-    );
-  }
-  if (name.includes("shield") || name.includes("termite") || name.includes("check") || titleLower.includes("termite") || titleLower.includes("shield") || titleLower.includes("grip") || titleLower.includes("anti-slip")) {
-    return (
-      <svg className="w-3.5 h-3.5 text-[var(--brand-primary)] shrink-0 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        <path d="m9 12 2 2 4-4" />
-      </svg>
-    );
-  }
-  if (name.includes("wrench") || name.includes("maintenance") || name.includes("tool") || titleLower.includes("maintenance") || titleLower.includes("washable") || titleLower.includes("chemical")) {
-    return (
-      <svg className="w-3.5 h-3.5 text-[var(--brand-primary)] shrink-0 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-      </svg>
-    );
+    resolved = "hugeicons:droplet";
+  } else if (name.includes("sun") || name.includes("uv") || titleLower.includes("uv") || titleLower.includes("sun") || titleLower.includes("rack")) {
+    resolved = "hugeicons:sun-01";
+  } else if (name.includes("shield") || name.includes("termite") || name.includes("check") || titleLower.includes("termite") || titleLower.includes("shield") || titleLower.includes("grip") || titleLower.includes("anti-slip")) {
+    resolved = "hugeicons:security-check";
+  } else if (name.includes("wrench") || name.includes("maintenance") || name.includes("tool") || titleLower.includes("maintenance") || titleLower.includes("washable") || titleLower.includes("chemical")) {
+    resolved = "hugeicons:wrench-01";
   }
 
-  return <Icon icon={iconName || "hugeicons:checkmark-circle-02"} className="w-3.5 h-3.5 text-[var(--brand-primary)] shrink-0" />;
+  return <Icon icon={resolved} className="w-3.5 h-3.5 text-[var(--brand-primary)] shrink-0" />;
 };
 
 const getCardFeatures = (prod) => {
@@ -184,6 +164,8 @@ export default function ProductsShowcase() {
           key={featuredProduct.id || "featured-01"}
           variants={cardVariant}
           whileHover="hover"
+          onMouseEnter={() => prefetchProductsCatalogRoute()}
+          onFocus={() => prefetchProductsCatalogRoute()}
           onClick={() => handleCardClick(featuredProduct)}
           className="group relative lg:col-span-2 lg:row-span-2 min-h-[460px] lg:min-h-[520px] w-full rounded-lg overflow-hidden border border-[var(--border-card)] flex flex-col justify-between p-5 sm:p-7 cursor-pointer shadow-lg bg-slate-950"
         >
@@ -304,6 +286,8 @@ export default function ProductsShowcase() {
               key={prod.id || idx}
               variants={cardVariant}
               whileHover="hover"
+              onMouseEnter={() => prefetchProductsCatalogRoute()}
+              onFocus={() => prefetchProductsCatalogRoute()}
               onClick={() => handleCardClick(prod)}
               className="group relative aspect-square w-full rounded-lg overflow-hidden border border-[var(--border-card)] flex flex-col justify-between p-4 sm:p-5 cursor-pointer shadow-md bg-slate-950"
             >
@@ -311,7 +295,7 @@ export default function ProductsShowcase() {
               <div className="absolute inset-0 z-0 bg-slate-950 pointer-events-none overflow-hidden">
                 <OptimizedImage
                   src={img}
-                  fallbackSrc="/images/products/profiles.png"
+                  fallbackSrc={recycledPlasticProfiles}
                   alt={title}
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
                 />
@@ -378,6 +362,8 @@ export default function ProductsShowcase() {
               key={prod.id || idx + 3}
               variants={cardVariant}
               whileHover="hover"
+              onMouseEnter={() => prefetchProductsCatalogRoute()}
+              onFocus={() => prefetchProductsCatalogRoute()}
               onClick={() => handleCardClick(prod)}
               className="group relative aspect-square w-full rounded-lg overflow-hidden border border-[var(--border-card)] flex flex-col justify-between p-4 sm:p-5 cursor-pointer shadow-md bg-slate-950"
             >
@@ -385,7 +371,7 @@ export default function ProductsShowcase() {
               <div className="absolute inset-0 z-0 bg-slate-950 pointer-events-none overflow-hidden">
                 <OptimizedImage
                   src={img}
-                  fallbackSrc="/images/products/profiles.png"
+                  fallbackSrc={recycledPlasticProfiles}
                   alt={title}
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
                 />

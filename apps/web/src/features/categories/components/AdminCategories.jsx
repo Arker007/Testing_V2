@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import styles from "@/features/admin/styles/AdminTable.module.css";
+import styles from "@/shared/styles/AdminTable.module.css";
 import AdminPageHeader from "@/shared/ui/layout/AdminPageHeader";
 import {
   StatusToggle,
@@ -11,10 +11,12 @@ import {
   InteractiveHoverButton,
   Button,
   OptimizedImage,
+  useToast,
 } from "@/shared/ui";
 import { CategoryService } from "../services/category.service";
 
 export default function AdminCategories() {
+  const toast = useToast();
   const navigate = useNavigate();
   const [cats, setCats] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -35,24 +37,31 @@ export default function AdminCategories() {
 
   const handleDelete = async (id) => {
     setDeleting(id);
-    const token = localStorage.getItem("admin_token");
-    await CategoryService.delete(id, token);
-    load(); setDeleting(null); setConfirmDelete(null);
+    try {
+      await CategoryService.delete(id);
+      toast.success("Category deleted successfully");
+      load();
+    } catch (err) {
+      toast.error(err?.message || "Failed to delete category.");
+    } finally {
+      setDeleting(null);
+      setConfirmDelete(null);
+    }
   };
 
   const handleToggleStatus = async (cat, newChecked) => {
     const id = cat.id;
     setTogglingId(id);
-    const token = localStorage.getItem("admin_token");
     const nextStatus = newChecked ? 1 : 0;
     try {
-      await CategoryService.update(id, { status: nextStatus, is_active: newChecked }, token);
+      await CategoryService.update(id, { status: nextStatus, is_active: newChecked });
       setCats((prev) =>
         prev.map((c) => (c.id === id ? { ...c, status: nextStatus, is_active: newChecked } : c))
       );
       setModifiedId(id);
       setTimeout(() => setModifiedId((prev) => (prev === id ? null : prev)), 2000);
-    } catch {
+    } catch (err) {
+      toast.error(err?.message || "Failed to update category status.");
       load();
     } finally {
       setTogglingId(null);

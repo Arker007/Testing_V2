@@ -11,7 +11,8 @@
       "@vishal/contracts": ["../../packages/contracts/src/index.mjs"],
       "@contracts": ["../../packages/contracts/src/index.mjs"]
     },
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "types": ["vite/client", "vite-plugin-pwa/client"]
   },
   "include": ["src/**/*"]
 }

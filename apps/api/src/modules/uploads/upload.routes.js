@@ -9,6 +9,7 @@ const path = require("path");
 const uploadController = require("./upload.controller");
 const uploadRepository = require("./upload.repository");
 const { validateUpload } = require("./upload.validator");
+const { requireAuth } = require("../../middleware/auth");
 const { ValidationError } = require("../../errors");
 
 const ALLOWED_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".gif", ".webp"]);
@@ -48,13 +49,14 @@ const upload = multer({
 
 /**
  * POST /api/upload/images
- * Upload and optimize images
+ * Upload and optimize images (admin)
  */
 router.post(
   "/images",
+  requireAuth,
   upload.array("images", 10),
   validateUpload,
-  (req, res) => uploadController.uploadImages(req, res)
+  (req, res, next) => uploadController.uploadImages(req, res, next)
 );
 
 module.exports = router;

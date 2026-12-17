@@ -30,6 +30,22 @@ class CategoryRepository {
   }
 
   /**
+   * Count products referencing this category ID.
+   */
+  async countProductsByCategory(id) {
+    return new Promise((resolve, reject) => {
+      db.get(
+        "SELECT COUNT(*) AS count FROM products WHERE category = ?",
+        [id],
+        (err, row) => {
+          if (err) return reject(err);
+          resolve(Number(row?.count ?? 0));
+        }
+      );
+    });
+  }
+
+  /**
    * Insert a new category into database.
    */
   async create(persistenceData) {
@@ -78,9 +94,9 @@ class CategoryRepository {
    */
   async delete(id) {
     return new Promise((resolve, reject) => {
-      db.run("DELETE FROM categories WHERE id = ?", [id], (err) => {
+      db.run("DELETE FROM categories WHERE id = ?", [id], function (err) {
         if (err) return reject(err);
-        resolve(true);
+        resolve({ changes: this.changes });
       });
     });
   }

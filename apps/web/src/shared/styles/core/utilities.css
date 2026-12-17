@@ -2,14 +2,6 @@
    GENERIC UTILITY CLASSES
    ========================================================================== */
 
-/* ─── Gestalt Proximity Spacing Utilities (8px / 16px / 24px) ─── */
-.gap-prox-sm, .gap-prox-small   { gap: var(--space-proximity-small, 8px) !important; }
-.gap-prox-md, .gap-prox-medium  { gap: var(--space-proximity-medium, 16px) !important; }
-.gap-prox-lg, .gap-prox-large   { gap: var(--space-proximity-large, 24px) !important; }
-
-.space-y-prox-sm > * + * { margin-top: var(--space-proximity-small, 8px) !important; }
-.space-y-prox-md > * + * { margin-top: var(--space-proximity-medium, 16px) !important; }
-.space-y-prox-lg > * + * { margin-top: var(--space-proximity-large, 24px) !important; }
 
 /* ─── Semantic Typography Utility Classes (Functional Architecture) ─── */
 /* Ant Design 10-Tier Pentatonic Typography (font-size + 8px = line-height) */
@@ -141,44 +133,6 @@
   width: 100%;
 }
 
-/* ─── Contrast Through Weight & Tint ───────────────────────── */
-/* Skip-weight pairings guarantee obvious, unmistakable contrast */
-.skip-weight-primary {
-  font-weight: var(--font-weight-bold, 700) !important;
-  color: var(--charcoal-900) !important;
-}
-
-.skip-weight-secondary {
-  font-weight: var(--font-weight-regular, 400) !important;
-  color: var(--charcoal-body) !important;
-}
-
-.skip-weight-light-pair {
-  font-weight: var(--font-weight-light, 300) !important;
-}
-
-.skip-weight-semibold-pair {
-  font-weight: var(--font-weight-semibold, 600) !important;
-}
-
-/* Tinting utilities: de-prioritize info without shrinking font to illegible size */
-.text-tint-primary {
-  color: var(--charcoal-900) !important;
-}
-
-.text-tint-secondary {
-  color: var(--charcoal-body) !important;
-}
-
-.text-tint-muted {
-  color: var(--text-muted) !important;
-}
-
-.text-tint-timestamp {
-  color: var(--text-muted) !important;
-  font-size: var(--font-size-xs, 0.75rem);
-  line-height: var(--line-height-caption, 1.35);
-}
 
 /* ─── Global Button Utilities ────────────────────────────── */
 .exploreBtnGlobal {
@@ -241,24 +195,6 @@
   }
 }
 
-/* ─── Ant Design Directional Shadow Utility Classes (Layer 0 - 3) ─── */
-.shadow-0,
-.shadow-none    { box-shadow: var(--shadow-0, none) !important; }
-
-.shadow-1-up    { box-shadow: var(--shadow-1-up) !important; }
-.shadow-1-down  { box-shadow: var(--shadow-1-down) !important; }
-.shadow-1-left  { box-shadow: var(--shadow-1-left) !important; }
-.shadow-1-right { box-shadow: var(--shadow-1-right) !important; }
-
-.shadow-2-up    { box-shadow: var(--shadow-2-up) !important; }
-.shadow-2-down  { box-shadow: var(--shadow-2-down) !important; }
-.shadow-2-left  { box-shadow: var(--shadow-2-left) !important; }
-.shadow-2-right { box-shadow: var(--shadow-2-right) !important; }
-
-.shadow-3-up    { box-shadow: var(--shadow-3-up) !important; }
-.shadow-3-down  { box-shadow: var(--shadow-3-down) !important; }
-.shadow-3-left  { box-shadow: var(--shadow-3-left) !important; }
-.shadow-3-right { box-shadow: var(--shadow-3-right) !important; }
 
 .btn-whatsapp {
   background-color: var(--color-whatsapp) !important;
@@ -343,18 +279,6 @@ html.dark .customTextarea::placeholder {
   background: var(--brand);
 }
 
-/* ─── Screen Reader Only ─────────────────────────────────── */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
 
 /* ─── Button Radius Helper ────────────────────────────────── */
 .rounded-btn {

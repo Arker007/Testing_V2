@@ -1,11 +1,12 @@
 /**
  * Product Service
- * Business logic for products, including coalesced caching and specification auto-seeding.
+ * Business logic for products, including coalesced caching, draft visibility isolation, and spec auto-seeding.
  */
 const productRepository = require("./product.repository");
 const productMapper = require("./product.mapper");
 const { getOrSet, invalidate } = require("../../infrastructure/cache/cache");
 const { ensureSpecifications } = require("./specification/specificationSeeder");
+const { NotFoundError } = require("../../errors");
 
 const PRODUCTS_TTL = 60; // seconds
 const PRODUCT_TTL = 120; // seconds
@@ -36,14 +37,25 @@ class ProductService {
 
   /**
    * Get a single product by ID.
+   * Unpublished drafts (published === 0) are hidden from public callers and never stored in public cache.
    */
-  async getProductById(id) {
-    const cacheKey = `product:${id}`;
+  async getProductById(id, isAdmin = false) {
+    if (isAdmin) {
+      const row = await productRepository.findById(id);
+      if (!row) return null;
+      return { fromCache: false, data: productMapper.toDomain(row) };
+    }
+
+    const cacheKey = `product:pub:${id}`;
     const { value, fromCache } = await getOrSet(
       cacheKey,
       async () => {
         const row = await productRepository.findById(id);
-        return row ? productMapper.toDomain(row) : null;
+        if (!row) return null;
+        if (row.published !== null && row.published !== undefined && Number(row.published) === 0) {
+          return null;
+        }
+        return productMapper.toDomain(row);
       },
       PRODUCT_TTL
     );
@@ -62,7 +74,7 @@ class ProductService {
 
     invalidate(/^products_/);
     invalidate("stats");
-    return { success: true, id: result.lastID };
+    return { success: true, id: result.lastID ?? persistenceData.id };
   }
 
   /**
@@ -73,8 +85,12 @@ class ProductService {
     const persistenceData = productMapper.toPersistence(productData, seededSpecifications);
     const result = await productRepository.update(id, persistenceData);
 
+    if (!result || result.changes === 0) {
+      throw new NotFoundError(`Product '${id}' not found`);
+    }
+
     invalidate(/^products_/);
-    invalidate(`product:${id}`);
+    invalidate(`product:pub:${id}`);
     invalidate("stats");
     return { success: true, changes: result.changes };
   }
@@ -83,9 +99,12 @@ class ProductService {
    * Delete a product by ID.
    */
   async deleteProduct(id) {
-    await productRepository.delete(id);
+    const result = await productRepository.delete(id);
+    if (!result || result.changes === 0) {
+      throw new NotFoundError(`Product '${id}' not found`);
+    }
     invalidate(/^products_/);
-    invalidate(`product:${id}`);
+    invalidate(`product:pub:${id}`);
     invalidate("stats");
     return { success: true };
   }

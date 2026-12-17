@@ -100,3 +100,20 @@ test("Product mutations invalidate paginated product list cache and emit Server-
       .set("Authorization", `Bearer ${adminToken}`);
   }
 });
+
+test("Public catalog endpoints emit weak ETag and honor If-None-Match 304 Not Modified", async () => {
+  await initDatabase();
+  clearCache();
+
+  const res = await request(app).get("/api/categories");
+  assert.equal(res.status, 200);
+  const etag = res.headers["etag"];
+  assert.ok(etag && etag.startsWith('W/"'), "Expected weak ETag on public catalog response");
+  assert.match(res.headers["cache-control"] || "", /stale-while-revalidate=300/);
+
+  const notModified = await request(app)
+    .get("/api/categories")
+    .set("If-None-Match", etag);
+  assert.equal(notModified.status, 304);
+  assert.equal(notModified.text, "");
+});

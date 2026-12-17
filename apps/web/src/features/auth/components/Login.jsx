@@ -25,20 +25,13 @@ export default function AdminLogin() {
             setRememberMe(true);
         }
 
-        const token = localStorage.getItem('admin_token');
-        if (!token) return;
-
-        AuthService.me(token)
+        AuthService.me()
             .then((res) => {
-                if (res) {
+                if (res?.user) {
                     navigate('/admin/dashboard', { replace: true });
-                    return;
                 }
-                localStorage.removeItem('admin_token');
             })
-            .catch(() => {
-                localStorage.removeItem('admin_token');
-            });
+            .catch(() => {});
     }, [navigate]);
 
     const handleSubmit = async (e) => {
@@ -48,8 +41,7 @@ export default function AdminLogin() {
 
         try {
             const data = await AuthService.login(form.username.trim(), form.password);
-            if (data && data.token) {
-                localStorage.setItem('admin_token', data.token);
+            if (data?.success || data?.user) {
                 if (rememberMe) {
                     localStorage.setItem('admin_remembered_username', form.username.trim());
                 } else {
@@ -147,15 +139,11 @@ export default function AdminLogin() {
                     </div>
                 </div>
 
-                {/* Bottom Trust & Status Section */}
+                {/* Bottom Trust & Compliance Section */}
                 <div className={styles.brandFooter}>
-                    <div className={styles.statusIndicator}>
-                        <span className={styles.pulseDot} />
-                        <span>System status: All services operational</span>
-                    </div>
                     <div className={styles.complianceText}>
                         <Icon icon="hugeicons:lock-password" className="w-3.5 h-3.5" />
-                        <span>256-bit SSL encrypted • ISO 9001:2015 manufacturing standard</span>
+                        <span>Protected Admin Session • ISO 9001:2015 manufacturing standard</span>
                     </div>
                 </div>
             </aside>

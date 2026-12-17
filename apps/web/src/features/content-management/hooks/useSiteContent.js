@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { api } from "@/shared/api";
 import { SECTION_TOGGLE_KEYS } from "../constants/siteContent.constants";
 import { ContentService } from "../services/content.service";
 
@@ -17,16 +18,15 @@ export function useSiteContent() {
   const [activeFilterTab, setActiveFilterTab] = useState("All");
 
   useEffect(() => {
-    const h = { Authorization: `Bearer ${localStorage.getItem("admin_token")}`, "Content-Type": "application/json" };
     Promise.all([
-      fetch("/api/company", { headers: h }).then((r) => r.json()).catch(() => ({})),
+      ContentService.getCompany().catch(() => ({})),
       ContentService.getAll().catch(() => ({})),
     ])
       .then(([co, cm]) => {
         setCompany(co || {});
         const flat = {};
         Object.entries(cm || {}).forEach(([k, v]) => {
-          flat[k] = typeof v === "object" ? v.value : v;
+          flat[k] = typeof v === "object" && v !== null ? v.value : v;
         });
         setCms(flat);
       })
@@ -36,11 +36,8 @@ export function useSiteContent() {
   const executePost = useCallback(async (url, data) => {
     setSaving(true);
     try {
-      await fetch(url, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${localStorage.getItem("admin_token")}`, "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+      const normalizedPath = url.startsWith("/api/") ? url.slice(4) : url;
+      await api.post(normalizedPath, data);
       setSaving(false);
       setSaved(true);
       setToastMessage("Content settings updated successfully!");
@@ -49,9 +46,9 @@ export function useSiteContent() {
         setSaved(false);
         setShowToast(false);
       }, 3000);
-    } catch {
+    } catch (err) {
       setSaving(false);
-      setToastMessage("Failed to save changes.");
+      setToastMessage(err?.message || "Failed to save changes.");
       setShowToast(true);
       setTimeout(() => setShowToast(false), 3000);
     }
@@ -59,16 +56,19 @@ export function useSiteContent() {
 
   const uploadLogo = useCallback(async (file, key) => {
     if (!file) return;
-    const fd = new FormData(); fd.append("images", file);
     try {
-      const res = await fetch("/api/upload/images", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${localStorage.getItem("admin_token")}` },
-        body: fd,
-      });
-      const data = await res.json();
-      if (data.images?.[0]) setCompany((p) => ({ ...p, [key]: data.images[0] }));
-    } catch { alert("Image upload failed"); }
+      const data = await ContentService.uploadImage(file);
+      if (data?.images?.[0]) {
+        setCompany((p) => ({ ...p, [key]: data.images[0] }));
+        setToastMessage("Image uploaded successfully.");
+        setShowToast(true);
+        setTimeout(() => setShowToast(false), 3000);
+      }
+    } catch (err) {
+      setToastMessage(err?.message || "Failed to upload image.");
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+    }
   }, []);
 
   const getSectionToggleKey = useCallback((sectionName) => SECTION_TOGGLE_KEYS[sectionName] || null, []);

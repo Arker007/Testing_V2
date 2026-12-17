@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams, useOutletContext } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { Button, Card, StatusToggle } from "@/shared/ui";
-import styles from "../../admin/styles/AdminTable.module.css";
+import styles from "@/shared/styles/AdminTable.module.css";
 import GeneralTab from "./editor/GeneralTab";
 import ImagesTab from "./editor/ImagesTab";
 import SpecsTab from "./editor/SpecsTab";

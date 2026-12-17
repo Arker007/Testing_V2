@@ -1,18 +1,13 @@
-import api from "../../../shared/utils/api";
-import { ProductService } from "../../products/services/product.service";
-import { CategoryService } from "../../products/services/category.service";
+import { api, API_ENDPOINTS } from "@/shared/api";
 
 export const StatsService = {
-  async getSummary(token) {
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    
+  async getSummary() {
     try {
-      const res = await api.get("/stats", { headers });
-      return res;
+      return await api.get(API_ENDPOINTS.STATS);
     } catch {
       return null;
     }
-  }
+  },
 };
 
 export default StatsService;

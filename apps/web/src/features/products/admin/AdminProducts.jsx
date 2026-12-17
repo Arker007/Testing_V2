@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import styles from "../../admin/styles/AdminTable.module.css";
+import styles from "@/shared/styles/AdminTable.module.css";
 import { toPlainPreview } from "../../../shared/utils/parsers";
 import AdminPageHeader from "@/shared/ui/layout/AdminPageHeader";
 import {
@@ -14,13 +14,15 @@ import {
   Button,
   OptimizedImage,
   CustomSelect,
+  useToast,
 } from "@/shared/ui";
+import { CategoryService } from "@/features/categories";
 import { ProductService } from "../services/product.service";
-import { CategoryService } from "../services/category.service";
 
 import { Virtuoso } from "react-virtuoso";
 
 export default function AdminProducts() {
+  const toast = useToast();
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -52,32 +54,31 @@ export default function AdminProducts() {
 
   const handleDelete = async (id) => {
     setDeleting(id);
-    await fetch(`/api/products/${id}`, {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("admin_token")}`,
-        "Content-Type": "application/json",
-      },
-    });
-    load();
-    setDeleting(null);
-    setConfirmDelete(null);
+    try {
+      await ProductService.deleteProduct(id);
+      toast.success("Product deleted successfully");
+      load();
+    } catch (err) {
+      toast.error(err?.message || "Failed to delete product.");
+    } finally {
+      setDeleting(null);
+      setConfirmDelete(null);
+    }
   };
 
   const handleTogglePublish = async (product, newChecked) => {
     const id = product.id;
     setTogglingId(id);
-    const token = localStorage.getItem("admin_token");
     const nextPublished = newChecked ? 1 : 0;
     try {
-      await ProductService.updateProduct(id, { published: nextPublished }, token);
+      await ProductService.updateProduct(id, { published: nextPublished });
       setProducts((prev) =>
         prev.map((p) => (p.id === id ? { ...p, published: nextPublished } : p))
       );
       setModifiedId(id);
       setTimeout(() => setModifiedId((prev) => (prev === id ? null : prev)), 2000);
-    } catch {
-      // Revert / refresh on failure
+    } catch (err) {
+      toast.error(err?.message || "Failed to update publish status.");
       load();
     } finally {
       setTogglingId(null);

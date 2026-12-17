@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Icon } from "@iconify/react";
-import styles from "../styles/AdminTable.module.css";
+import styles from "@/shared/styles/AdminTable.module.css";
 import { Input, Button, Alert, Card, useToast } from "@/shared/ui";
+import { AuthService } from "@/features/auth";
 
 export default function AdminSettings() {
   const [form, setForm] = useState({ current: "", next: "", confirm: "" });
@@ -28,28 +29,15 @@ export default function AdminSettings() {
 
     setStatus("saving");
     try {
-      const res = await fetch("/api/auth/password", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("admin_token")}` },
-        body: JSON.stringify({ currentPassword: form.current, newPassword: form.next }),
-      });
-      if (res.ok) { 
-        setStatus("success"); 
-        setForm({ current: "", next: "", confirm: "" });
-        toast.success("Password updated successfully");
-      } 
-      else { 
-        const data = await res.json(); 
-        const err = data.error || "Failed to update password. Please check your current password.";
-        setErrorMsg(err); 
-        setStatus("error"); 
-        toast.error(err);
-      }
-    } catch { 
-      const err = "A network error occurred. Please try again.";
-      setErrorMsg(err); 
+      await AuthService.changePassword(form.current, form.next);
+      setStatus("success"); 
+      setForm({ current: "", next: "", confirm: "" });
+      toast.success("Password updated successfully");
+    } catch (err) { 
+      const msg = err?.message || "Failed to update password. Please check your current password.";
+      setErrorMsg(msg); 
       setStatus("error"); 
-      toast.error(err);
+      toast.error(msg);
     }
   };
 

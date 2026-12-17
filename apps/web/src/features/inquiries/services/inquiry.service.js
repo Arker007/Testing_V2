@@ -1,42 +1,30 @@
-import api from "../../../shared/utils/api";
+import { api, API_ENDPOINTS } from "@/shared/api";
 
 export const InquiryService = {
-  async getAll(token) {
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    return api.get("/inquiries", { headers });
+  async getAll(params = {}) {
+    return api.get(API_ENDPOINTS.INQUIRIES, { params });
   },
 
-  async getById(id, token) {
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    return api.get(`/inquiries/${id}`, { headers });
+  async getById(id) {
+    return api.get(`${API_ENDPOINTS.INQUIRIES}/${encodeURIComponent(id)}`);
   },
 
   async submit(payload) {
-    return api.post("/inquiries", payload);
+    return api.post(API_ENDPOINTS.INQUIRIES, payload);
   },
 
-  async updateStatus(id, status, token) {
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    return api.put(`/inquiries/${id}/status`, { status }, { headers });
+  async updateStatus(id, status) {
+    return api.put(`${API_ENDPOINTS.INQUIRIES}/${encodeURIComponent(id)}/status`, { status });
   },
 
-  async delete(id, sourceOrToken, maybeToken) {
-    let source = null;
-    let token = null;
-    if (typeof sourceOrToken === "string" && (sourceOrToken === "contact_form" || sourceOrToken === "product_inquiry")) {
-      source = sourceOrToken;
-      token = maybeToken;
-    } else if (typeof sourceOrToken === "object" && sourceOrToken?.source) {
-      source = sourceOrToken.source;
-      token = maybeToken;
-    } else {
-      token = sourceOrToken;
+  async delete(id, source) {
+    const resolvedSource =
+      typeof source === "object" && source?.source ? source.source : source;
+    if (resolvedSource !== "contact_form" && resolvedSource !== "product_inquiry") {
+      throw new Error("Inquiry source is required to delete an inquiry");
     }
-
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    const url = source ? `/inquiries/${source}/${id}` : `/inquiries/${id}`;
-    return api.delete(url, { headers });
-  }
+    return api.delete(`${API_ENDPOINTS.INQUIRIES}/${resolvedSource}/${encodeURIComponent(id)}`);
+  },
 };
 
 export default InquiryService;

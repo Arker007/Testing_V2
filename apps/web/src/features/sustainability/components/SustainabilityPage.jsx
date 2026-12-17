@@ -68,9 +68,7 @@ export default function SustainabilityPage() {
               </div>
               <div className="feature-card-top">
                 <div className="feature-icon-wrapper">
-                  <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 2L4.5 12.5H7.5L3.5 17.5H8V22H16V17.5H20.5L16.5 12.5H19.5L12 2Z" />
-                  </svg>
+                  <Icon icon="hugeicons:plant-01" className="w-6 h-6" />
                 </div>
                 <span className="feature-tag">1.5 Trees / Ton</span>
               </div>

@@ -1,32 +1,8 @@
-import { CategoryService } from "../../services/category.service";
-
-const _productCache = new Map();
+import { CategoryService } from "@/features/categories";
+import { ProductService } from "../../services/product.service";
 
 export async function fetchProductById(id, { useCache = true } = {}) {
-  if (!id) throw new Error("Product ID is required");
-  const cacheKey = String(id);
-
-  if (useCache && _productCache.has(cacheKey)) {
-    return _productCache.get(cacheKey);
-  }
-
-  const promise = fetch(`/api/products/${encodeURIComponent(id)}`)
-    .then((res) => {
-      if (!res.ok) {
-        throw new Error(`Failed to fetch product ${id}: ${res.statusText}`);
-      }
-      return res.json();
-    })
-    .catch((err) => {
-      _productCache.delete(cacheKey);
-      throw err;
-    });
-
-  if (useCache) {
-    _productCache.set(cacheKey, promise);
-  }
-
-  return promise;
+  return ProductService.getProductById(id, { useCache });
 }
 
 export async function fetchProductCategories() {
@@ -40,9 +16,7 @@ export async function fetchProductCategories() {
 
 export async function fetchRelatedProducts(currentProductId, categoryId, limit = 4) {
   try {
-    const res = await fetch("/api/products");
-    if (!res.ok) return [];
-    const data = await res.json();
+    const data = await ProductService.getProducts();
     const all = Array.isArray(data?.products) ? data.products : [];
 
     const others = all.filter((p) => String(p.id) !== String(currentProductId));
@@ -56,9 +30,5 @@ export async function fetchRelatedProducts(currentProductId, categoryId, limit =
 }
 
 export function clearProductDetailCache(id) {
-  if (id) {
-    _productCache.delete(String(id));
-  } else {
-    _productCache.clear();
-  }
+  ProductService.clearCache(id);
 }

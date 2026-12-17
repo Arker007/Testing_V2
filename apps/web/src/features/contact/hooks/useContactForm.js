@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { ContactService } from "../services/contact.service";
 
 export function useContactForm() {
   const [form, setForm] = useState({
@@ -41,32 +42,18 @@ export function useContactForm() {
         `\nMessage / Details:\n${form.message}`,
       ].filter(Boolean).join("\n").trim();
 
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.fullName,
-          email: form.email,
-          phone: `${form.phonePrefix || "+91"} ${form.phone || ""}`.trim(),
-          company: form.company || form.productService || "Inquiry",
-          message: composedMessage,
-        }),
+      const data = await ContactService.submit({
+        name: form.fullName,
+        email: form.email,
+        phone: `${form.phonePrefix || "+91"} ${form.phone || ""}`.trim(),
+        company: form.company || form.productService || "Inquiry",
+        message: composedMessage,
       });
 
-      if (res.ok) {
-        let generatedRef = "";
-        try {
-          const data = await res.json();
-          const rawId = data?.id ?? Math.floor(10000 + Math.random() * 90000);
-          generatedRef = `RFQ-VE-${String(rawId).padStart(5, "0")}`;
-        } catch {
-          generatedRef = `RFQ-VE-${Math.floor(10000 + Math.random() * 90000)}`;
-        }
-        setReferenceId(generatedRef);
-        setStatus("sent");
-      } else {
-        setStatus("error");
-      }
+      const rawId = data?.id ?? Math.floor(10000 + Math.random() * 90000);
+      const generatedRef = `RFQ-VE-${String(rawId).padStart(5, "0")}`;
+      setReferenceId(generatedRef);
+      setStatus("sent");
     } catch {
       setStatus("error");
     }

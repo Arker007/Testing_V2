@@ -1,10 +1,35 @@
 /* eslint-disable no-unused-vars */
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback, useDeferredValue } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { motion, AnimatePresence } from "motion/react";
 import { Badge, OptimizedImage } from "@/shared/ui";
+import {
+  prefetchProductDetail,
+  prefetchProductsCatalogRoute,
+} from "@/features/products";
 import styles from "../styles/navbar.module.css";
+
+function HighlightMatch({ text, query }) {
+  if (!text || !query) return text;
+  const trimmed = query.trim();
+  if (!trimmed) return text;
+  const lower = String(text).toLowerCase();
+  const idx = lower.indexOf(trimmed.toLowerCase());
+  if (idx === -1) return text;
+  const before = text.slice(0, idx);
+  const match = text.slice(idx, idx + trimmed.length);
+  const after = text.slice(idx + trimmed.length);
+  return (
+    <>
+      {before}
+      <mark className="bg-[var(--brand-soft)] text-[var(--text-brand)] rounded-[2px] px-0.5 font-extrabold">
+        {match}
+      </mark>
+      {after}
+    </>
+  );
+}
 
 export default function NavbarSearch({
   products = [],
@@ -13,7 +38,9 @@ export default function NavbarSearch({
   onExpandChange,
 }) {
   const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
   const [isFocused, setIsFocused] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const [internalExpanded, setInternalExpanded] = useState(false);
   const isExpanded =
     controlledExpanded !== undefined ? controlledExpanded : internalExpanded;
@@ -35,6 +62,7 @@ export default function NavbarSearch({
     const handleClickOutside = (e) => {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
         setIsFocused(false);
+        setActiveIndex(-1);
         if (!query.trim()) {
           setExpandedState(false);
         }
@@ -44,11 +72,12 @@ export default function NavbarSearch({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [query, setExpandedState]);
 
-  // Collapse on Escape key if empty
+  // Collapse on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
         setIsFocused(false);
+        setActiveIndex(-1);
         if (!query.trim()) {
           setExpandedState(false);
         }
@@ -68,9 +97,9 @@ export default function NavbarSearch({
     }));
   }, [products]);
 
-  // Fast filter matching products with early exit at 5 results
+  // Fast deferred filter matching products with early exit at 5 results
   const matchingProducts = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     if (!q) return [];
     const results = [];
     for (let i = 0; i < indexedProducts.length && results.length < 5; i++) {
@@ -79,43 +108,92 @@ export default function NavbarSearch({
       }
     }
     return results;
-  }, [indexedProducts, query]);
+  }, [indexedProducts, deferredQuery]);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (query.trim()) {
-      navigate(`/products?search=${encodeURIComponent(query.trim())}`);
-      setIsFocused(false);
-      setExpandedState(false);
-      if (onSearchSubmit) onSearchSubmit();
-    }
-  };
+  // Reset keyboard cursor when query changes
+  useEffect(() => {
+    setActiveIndex(-1);
+  }, [deferredQuery]);
+
+  const handleSubmit = useCallback(
+    (e) => {
+      e?.preventDefault?.();
+      if (query.trim()) {
+        navigate(`/products?search=${encodeURIComponent(query.trim())}`);
+        setIsFocused(false);
+        setActiveIndex(-1);
+        setExpandedState(false);
+        if (onSearchSubmit) onSearchSubmit();
+      }
+    },
+    [query, navigate, setExpandedState, onSearchSubmit]
+  );
 
   const handleIconClick = (e) => {
     if (!isExpanded) {
       e.preventDefault();
       setExpandedState(true);
+      prefetchProductsCatalogRoute();
       setTimeout(() => {
         inputRef.current?.focus();
       }, 50);
     }
   };
 
-  const handleSelectProduct = (id) => {
-    navigate(`/product/${id}`);
-    setIsFocused(false);
-    setQuery("");
-    setExpandedState(false);
-    if (onSearchSubmit) onSearchSubmit();
-  };
+  const handleSelectProduct = useCallback(
+    (id) => {
+      navigate(`/products/${id}`);
+      setIsFocused(false);
+      setActiveIndex(-1);
+      setQuery("");
+      setExpandedState(false);
+      if (onSearchSubmit) onSearchSubmit();
+    },
+    [navigate, setExpandedState, onSearchSubmit]
+  );
 
   const clearSearch = () => {
     setQuery("");
+    setActiveIndex(-1);
     setExpandedState(false);
     setIsFocused(false);
   };
 
   const showDropdown = isFocused && query.trim().length > 0;
+  const totalSelectable = matchingProducts.length > 0 ? matchingProducts.length + 1 : 0;
+
+  const handleInputKeyDown = (e) => {
+    if (!showDropdown || totalSelectable === 0) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      const next = (activeIndex + 1) % totalSelectable;
+      setActiveIndex(next);
+      const targetProd = matchingProducts[next];
+      if (targetProd) {
+        const imgUrl = targetProd.images?.[0] || targetProd.image || targetProd.primary_image;
+        prefetchProductDetail(targetProd.id, imgUrl);
+      } else {
+        prefetchProductsCatalogRoute();
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      const prev = activeIndex <= 0 ? totalSelectable - 1 : activeIndex - 1;
+      setActiveIndex(prev);
+      const targetProd = matchingProducts[prev];
+      if (targetProd) {
+        const imgUrl = targetProd.images?.[0] || targetProd.image || targetProd.primary_image;
+        prefetchProductDetail(targetProd.id, imgUrl);
+      }
+    } else if (e.key === "Enter" && activeIndex >= 0) {
+      e.preventDefault();
+      if (activeIndex < matchingProducts.length) {
+        handleSelectProduct(matchingProducts[activeIndex].id);
+      } else {
+        handleSubmit(e);
+      }
+    }
+  };
 
   return (
     <div
@@ -153,12 +231,20 @@ export default function NavbarSearch({
           id="navbar-search-input"
           ref={inputRef}
           type="text"
+          role="combobox"
+          aria-expanded={showDropdown}
+          aria-controls="navbar-search-listbox"
+          aria-activedescendant={
+            activeIndex >= 0 ? `navbar-search-option-${activeIndex}` : undefined
+          }
           placeholder="Search..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={handleInputKeyDown}
           onFocus={() => {
             setIsFocused(true);
             setExpandedState(true);
+            prefetchProductsCatalogRoute();
           }}
           aria-label="Search products"
           autoComplete="off"
@@ -185,10 +271,12 @@ export default function NavbarSearch({
         )}
       </motion.form>
 
-      {/* Professional Live Suggestions Dropdown */}
+      {/* Instant Live Suggestions Dropdown */}
       <AnimatePresence>
         {showDropdown && (
           <motion.div
+            id="navbar-search-listbox"
+            role="listbox"
             className={styles.suggestions}
             initial={{ opacity: 0, y: -10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -218,24 +306,35 @@ export default function NavbarSearch({
                     visible: {
                       opacity: 1,
                       transition: {
-                        staggerChildren: 0.05,
+                        staggerChildren: 0.04,
                       },
                     },
                   }}
                 >
-                  {matchingProducts.map((p) => {
+                  {matchingProducts.map((p, idx) => {
                     const imgUrl =
                       p.images?.[0] ||
                       p.image ||
                       p.primary_image ||
                       "/uploads/products/pallets/pallets-1770374237161-67758.webp";
                     const catName = p.category_name || p.category || "";
+                    const isSelected = activeIndex === idx;
 
                     return (
                       <motion.button
                         key={p.id}
+                        id={`navbar-search-option-${idx}`}
+                        role="option"
+                        aria-selected={isSelected}
                         type="button"
-                        className={styles.suggestionItem}
+                        className={`${styles.suggestionItem} ${
+                          isSelected ? "bg-[var(--brand-soft)] ring-1 ring-[var(--border-brand)]" : ""
+                        }`.trim()}
+                        onMouseEnter={() => {
+                          setActiveIndex(idx);
+                          prefetchProductDetail(p.id, imgUrl);
+                        }}
+                        onFocus={() => prefetchProductDetail(p.id, imgUrl)}
                         onClick={() => handleSelectProduct(p.id)}
                         variants={{
                           hidden: { opacity: 0, y: 10 },
@@ -252,7 +351,7 @@ export default function NavbarSearch({
                         </div>
                         <div className={styles.suggestionMeta}>
                           <span className={styles.suggestionName}>
-                            {p.name || p.title}
+                            <HighlightMatch text={p.name || p.title} query={deferredQuery} />
                           </span>
                           <div className={styles.suggestionSubRow}>
                             {catName && (
@@ -277,12 +376,21 @@ export default function NavbarSearch({
                 </motion.div>
 
                 <motion.button
+                  id={`navbar-search-option-${matchingProducts.length}`}
+                  role="option"
+                  aria-selected={activeIndex === matchingProducts.length}
                   type="button"
-                  className={styles.suggestionAllBtn}
+                  className={`${styles.suggestionAllBtn} ${
+                    activeIndex === matchingProducts.length ? "bg-[var(--brand-soft)]" : ""
+                  }`.trim()}
+                  onMouseEnter={() => {
+                    setActiveIndex(matchingProducts.length);
+                    prefetchProductsCatalogRoute();
+                  }}
                   onClick={handleSubmit}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: 0.2 }}
+                  transition={{ delay: 0.15 }}
                 >
                   <div className={styles.suggestionAllLeft}>
                     <Icon icon="hugeicons:search-01" className={styles.suggestionAllIcon} />

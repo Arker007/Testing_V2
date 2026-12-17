@@ -1,34 +1,14 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { motion as Motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { useSite } from "../../../../shared/context/SiteContext";
 import { OptimizedImage } from "@/shared/ui";
+import {
+  HERO_ICON_MAP as iconMap,
+  getOptimizedHeroImage as getOptimizedMobileHeroImage,
+  useHeroCarousel,
+} from "../../hooks/useHeroCarousel";
 import styles from "./Hero.module.css";
-
-import recycledPlasticProfiles from "../../../../assets/images/marketing/recycled_plastic_profiles_1785866736886.webp";
-import highLoadCapacity from "../../../../assets/images/backgrounds/high_load_capacity_1785866759510.webp";
-import weatherResistantBg from "../../../../assets/images/backgrounds/weather_resistant_bg_1785866780021.webp";
-
-const iconMap = {
-  ShieldCheck: "hugeicons:security-check",
-  Link2: "hugeicons:award-01",
-  Droplets: "hugeicons:droplet",
-  Wrench: "hugeicons:flash",
-  Leaf: "hugeicons:recycle-01",
-  Check: "hugeicons:checkmark-circle-02",
-  Eye: "hugeicons:star",
-  Plane: "hugeicons:package",
-  Waves: "hugeicons:droplet"
-};
-
-const getOptimizedMobileHeroImage = (imgSrc) => {
-  if (!imgSrc) return "";
-  if (imgSrc.includes(".webp") && !imgSrc.includes("_medium.webp") && !imgSrc.includes("_thumb.webp")) {
-    return imgSrc.replace(".webp", "_medium.webp");
-  }
-  return imgSrc;
-};
 
 // Motion variants for mobile viewport
 const mobileTextContainerVariants = {
@@ -95,95 +75,25 @@ const mobileHexagonImageVariants = {
 };
 
 export default function HomeHeroMobile() {
-  const { c, co, openInquiryModal } = useSite();
-  const [isFirstRender, setIsFirstRender] = useState(true);
   const shouldReduceMotion = useReducedMotion();
+  const {
+    c,
+    openInquiryModal,
+    isFirstRender,
+    slides,
+    current,
+    setCurrent,
+    activeSlide,
+    cleanedPhone,
+    handlePrev,
+    handleNext,
+    backdropImage,
+  } = useHeroCarousel({ intervalMs: 7000, defaultBadge: "MANUFACTURER & SUPPLIER" });
 
-  useEffect(() => {
-    setIsFirstRender(false);
-  }, []);
-
-  const slides = useMemo(() => [
-    {
-      category: c("home_slide1_category", "Recycled Plastic Lumber"),
-      badge: c("home_slide1_badge", "MANUFACTURER & SUPPLIER"),
-      titleLime: c("home_slide1_title_accent", "RECYCLED"),
-      titleWhite: c("home_slide1_title_main", "PLASTIC LUMBER"),
-      desc: c(
-        "home_slide1_desc",
-        "Premium grade recycled polymer profiles engineered to replace wood and metal. Zero rot, zero splinter, and maintenance-free durability built for fifty-plus years of structural performance."
-      ),
-      image: "/uploads/products/categories/plastic-lumber-1770446410430-0.webp",
-      fallbackSrc: recycledPlasticProfiles,
-      features: [
-        { icon: "ShieldCheck", title: c("home_slide1_f1_title", "DURABLE"), text: c("home_slide1_f1_desc", "Built for long lasting structural performance") },
-        { icon: "Droplets", title: c("home_slide1_f2_title", "WEATHERPROOF"), text: c("home_slide1_f2_desc", "Zero rot, zero splinter, moisture resistant") },
-        { icon: "Wrench", title: c("home_slide1_f3_title", "HIGH STRENGTH"), text: c("home_slide1_f3_desc", "High load capacity for demanding builds") },
-        { icon: "Leaf", title: c("home_slide1_f4_title", "ECO FRIENDLY"), text: c("home_slide1_f4_desc", "100% recycled polymer profile material") }
-      ]
-    },
-    {
-      category: c("home_slide2_category", "Industrial Plastic Pallets"),
-      badge: c("home_slide2_badge", "MANUFACTURER & SUPPLIER"),
-      titleLime: c("home_slide2_title_accent", "HEAVY-DUTY"),
-      titleWhite: c("home_slide2_title_main", "PLASTIC PALLETS"),
-      desc: c(
-        "home_slide2_desc",
-        "High-capacity, injection-molded and extruded plastic pallets designed for efficient warehousing, industrial logistics, and reliable international sea freight shipping."
-      ),
-      image: "/uploads/products/pallets/pallets-1770374237161-67758.webp",
-      fallbackSrc: highLoadCapacity,
-      features: [
-        { icon: "ShieldCheck", title: c("home_slide2_f1_title", "HEAVY DUTY"), text: c("home_slide2_f1_desc", "Withstands heavy static & dynamic loads") },
-        { icon: "Droplets", title: c("home_slide2_f2_title", "CHEMICAL RESIST"), text: c("home_slide2_f2_desc", "Resistant to acids, alkalis, and oils") },
-        { icon: "Plane", title: c("home_slide2_f3_title", "EXPORT READY"), text: c("home_slide2_f3_desc", "Naturally phytosanitary exempt (ISPM-15)") },
-        { icon: "Leaf", title: c("home_slide2_f4_title", "SUSTAINABLE"), text: c("home_slide2_f4_desc", "Fully recyclable at end of lifecycle") }
-      ]
-    },
-    {
-      category: c("home_slide3_category", "Outdoor Benches & Tables"),
-      badge: c("home_slide3_badge", "MANUFACTURER & SUPPLIER"),
-      titleLime: c("home_slide3_title_accent", "WEATHERPROOF"),
-      titleWhite: c("home_slide3_title_main", "GARDEN BENCHES"),
-      desc: c(
-        "home_slide3_desc",
-        "Durable, heavy-duty outdoor seating systems perfect for garden, commercial, and public spaces. Built to withstand all weather conditions and last for years."
-      ),
-      image: "/uploads/products/categories/garden-bench-1770446422580-0.webp",
-      fallbackSrc: weatherResistantBg,
-      features: [
-        { icon: "ShieldCheck", title: c("home_slide3_f1_title", "WEATHERPROOF"), text: c("home_slide3_f1_desc", "Engineered to perform in all weather conditions") },
-        { icon: "Link2", title: c("home_slide3_f2_title", "RUSTPROOF"), text: c("home_slide3_f2_desc", "Corrosion-resistant for enhanced durability") },
-        { icon: "Eye", title: c("home_slide3_f3_title", "MODERN DESIGN"), text: c("home_slide3_f3_desc", "Aesthetic and functional for all environments") },
-        { icon: "Leaf", title: c("home_slide3_f4_title", "ECO FRIENDLY"), text: c("home_slide3_f4_desc", "Non-toxic, eco-friendly & safe for all use") }
-      ]
-    }
-  ], [c]);
-
-  const [current, setCurrent] = useState(2);
   const heroRef = useRef(null);
   const hexagonCardRef = useRef(null);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % slides.length);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, [current, slides.length]);
-
   if (c("show_hero", "1") === "0") return null;
-
-  const handlePrev = () => {
-    setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
-  };
-
-  const handleNext = () => {
-    setCurrent((prev) => (prev + 1) % slides.length);
-  };
-
-  const activeSlide = slides[current];
-  const heroPhone = c("hero_assistance_phone", co("phone", "+91 98986 86379"));
-  const cleanedPhone = heroPhone.replace(/\s+/g, "");
 
   return (
     <section
@@ -195,7 +105,7 @@ export default function HomeHeroMobile() {
       {/* Thematic Industrial Background Image */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none" aria-hidden="true">
         <img
-          src={recycledPlasticProfiles}
+          src={backdropImage}
           alt=""
           width="1600"
           height="900"
@@ -223,9 +133,7 @@ export default function HomeHeroMobile() {
             {/* Badge */}
             <div className="inline-flex items-center gap-[0.75rem] bg-[var(--neutral-950)] border border-white/12 py-2 pl-3 pr-5 mb-5 w-fit shadow-[var(--shadow-md)] backdrop-blur-md rounded-[8px]">
               <div className="flex items-center justify-center bg-transparent text-[var(--brand)] pr-3 border-r border-white/12 rounded-none">
-                <svg className="w-6 h-6" viewBox="0 0 32 32" fill="currentColor">
-                  <path d="M28 26V10a2 2 0 00-2-2h-4V4a2 2 0 00-2-2h-8a2 2 0 00-2 2v4H4a2 2 0 00-2 2v16a2 2 0 002 2h24a2 2 0 002-2zM12 4h8v4h-8zm-8 6h16v16H4zm22 16h-4V10h4z" />
-                </svg>
+                <Icon icon="hugeicons:factory" className="w-6 h-6" />
               </div>
               <span className="text-[0.8rem] font-extrabold tracking-[0.05em] text-white uppercase">{activeSlide.badge}</span>
             </div>
@@ -278,9 +186,7 @@ export default function HomeHeroMobile() {
                         transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
                         className="inline-flex items-center"
                       >
-                        <svg className="exploreBtnArrowGlobal" viewBox="0 0 32 32" fill="currentColor">
-                          <path d="M18 15.5l6.5-6.5-6.5-6.5-1.4 1.4 4.1 4.1H4v2h16.7l-4.1 4.1z" />
-                        </svg>
+                        <Icon icon="hugeicons:arrow-right-02" className="exploreBtnArrowGlobal" />
                       </Motion.span>
                     </Link>
                   </Motion.div>
@@ -315,9 +221,7 @@ export default function HomeHeroMobile() {
                       className={`${styles.chevronBtn} ${styles.chevronBtnLeft} ${styles.hexagonSideBtn}`}
                       aria-label="Previous Slide"
                     >
-                      <svg className="w-5 h-5 text-white" viewBox="0 0 32 32" fill="currentColor">
-                        <path d="M20 24l-8-8 8-8 1.4 1.4L14.8 16l6.6 6.6z" />
-                      </svg>
+                      <Icon icon="hugeicons:arrow-left-01" className="w-5 h-5 text-white" />
                     </button>
                     <button
                       id="mobile-hero-chevron-next"
@@ -326,9 +230,7 @@ export default function HomeHeroMobile() {
                       className={`${styles.chevronBtn} ${styles.chevronBtnRight} ${styles.hexagonSideBtn}`}
                       aria-label="Next Slide"
                     >
-                      <svg className="w-5 h-5 text-white" viewBox="0 0 32 32" fill="currentColor">
-                        <path d="M12 8l8 8-8 8-1.4-1.4 6.6-6.6-6.6-6.6z" />
-                      </svg>
+                      <Icon icon="hugeicons:arrow-right-01" className="w-5 h-5 text-white" />
                     </button>
 
                     <Motion.svg
@@ -416,6 +318,8 @@ export default function HomeHeroMobile() {
                                   alt={activeSlide.titleWhite}
                                   loading="eager"
                                   fetchPriority="high"
+                                  instant={isFirstRender}
+                                  showSkeleton={false}
                                   width="500"
                                   height="520"
                                   style={{
@@ -508,9 +412,7 @@ export default function HomeHeroMobile() {
                     transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
                     className="inline-flex items-center"
                   >
-                    <svg className="exploreBtnArrowGlobal" viewBox="0 0 32 32" fill="currentColor">
-                      <path d="M18 15.5l6.5-6.5-6.5-6.5-1.4 1.4 4.1 4.1H4v2h16.7l-4.1 4.1z" />
-                    </svg>
+                    <Icon icon="hugeicons:arrow-right-02" className="exploreBtnArrowGlobal" />
                   </Motion.span>
                 </Link>
               </Motion.div>
@@ -531,7 +433,7 @@ export default function HomeHeroMobile() {
         </AnimatePresence>
 
         {/* Features Grid */}
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <Motion.div
             key={current}
             variants={mobileFeaturesVariants}
@@ -575,9 +477,7 @@ export default function HomeHeroMobile() {
         >
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center w-[38px] h-[38px] rounded-[8px] bg-[var(--brand)] shrink-0">
-              <svg className="w-[20px] h-[20px] text-white" viewBox="0 0 32 32" fill="currentColor">
-                <path d="M16 2a11 11 0 00-11 11v8h2v-8a9 9 0 0118 0v8h2v-8A11 11 0 0016 2zm13 22a1 1 0 01-1 1h-3a1 1 0 01-1-1v-4a1 1 0 011-1h3a1 1 0 011 1zm-22 0a1 1 0 01-1 1H4a1 1 0 01-1-1v-4a1 1 0 011-1h3a1 1 0 011 1z" />
-              </svg>
+              <Icon icon="hugeicons:customer-service" className="w-[20px] h-[20px] text-white" />
             </div>
             
             <div className="flex flex-col gap-0.5">
@@ -594,9 +494,7 @@ export default function HomeHeroMobile() {
             transition={{ type: "spring", stiffness: 450, damping: 25 }}
             className="flex items-center justify-center gap-1.5 bg-[var(--brand-navy)] border border-[var(--brand-navy)] !text-white py-2 px-3 rounded-[8px] text-[10px] font-bold uppercase transition hover:bg-[var(--brand)] hover:border-[var(--brand)] hover:!text-[var(--brand-navy)] shrink-0"
           >
-            <svg className="w-3.5 h-3.5 !text-white" viewBox="0 0 32 32" fill="currentColor">
-              <path d="M26 29h-1a22.09 22.09 0 01-22-22V6a3 3 0 013-3h5a1 1 0 011 .72l1.63 6.13a1 1 0 01-.34 1l-3.32 2.5A16.07 16.07 0 0015.65 19l2.5-3.32a1 1 0 011-.34l6.13 1.63a1 1 0 01.72 1.09v5a3 3 0 01-3 3z" />
-            </svg>
+            <Icon icon="hugeicons:call" className="w-3.5 h-3.5 !text-white" />
             <span className="!text-white">{c("hero_assistance_btn", "Contact us")}</span>
           </Motion.a>
         </Motion.div>

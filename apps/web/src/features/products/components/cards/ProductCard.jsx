@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import React from "react";
+import React, { useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { Icon } from "@iconify/react";
@@ -13,6 +13,7 @@ import {
   getStaticLoadKg,
   getDynamicLoadKg,
 } from "../../utils/product.utils";
+import { prefetchProductDetail } from "../../utils/prefetchProduct";
 
 /**
  * Format category name cleanly
@@ -72,9 +73,32 @@ function ProductCard({
   index = 0,
   className = "",
 }) {
+  const cardRef = useRef(null);
+  const imageSrc = resolveProductImage(product, propImg);
+  const triggerPrefetch = useCallback(() => {
+    if (product?.id) {
+      prefetchProductDetail(product.id, imageSrc);
+    }
+  }, [product?.id, imageSrc]);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || !product?.id || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          triggerPrefetch();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "160px 0px", threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [product?.id, triggerPrefetch]);
+
   if (!product) return null;
 
-  const imageSrc = resolveProductImage(product, propImg);
   const title = product.name || product.title || "Industrial Product";
   const rawCat = product.category_name || product.category || product.category_title || "";
   const categoryName = formatCategory(rawCat);
@@ -155,7 +179,10 @@ function ProductCard({
 
     return (
       <Link
+        ref={cardRef}
         to={`/products/${product.id}`}
+        onMouseEnter={triggerPrefetch}
+        onFocus={triggerPrefetch}
         className={`group flex flex-col bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[12px] p-3 shadow-[var(--shadow-3-down)] hover:border-[var(--brand-primary)] hover:shadow-[var(--shadow-3-down)] transition-all duration-300 no-underline ${className}`.trim()}
       >
         <div className="relative aspect-4/3 w-full bg-[var(--bg-surface-secondary)] dark:bg-slate-900/60 rounded-[8px] overflow-hidden border border-[var(--border-subtle)] flex items-center justify-center">
@@ -224,6 +251,9 @@ function ProductCard({
 
   return (
     <motion.article
+      ref={cardRef}
+      onMouseEnter={triggerPrefetch}
+      onFocus={triggerPrefetch}
       className={`${styles.gridCard || "flex flex-col bg-[var(--bg-surface)] rounded-card border border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-3-down)] hover:border-[var(--brand-primary)]/50 transition-all duration-300"} ${className}`.trim()}
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}

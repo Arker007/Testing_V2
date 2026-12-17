@@ -1,10 +1,16 @@
 /**
  * Company Validator
+ * Delegates to canonical strict @vishal/contracts companyUpdateSchema.
  */
-const { z } = require("zod");
+const path = require("path");
 
-const companyUpdateSchema = z.object({}).passthrough();
+let contracts;
+try {
+  contracts = require("@vishal/contracts");
+} catch {
+  contracts = require(path.resolve(__dirname, "../../../../../packages/contracts"));
+}
 
 module.exports = {
-  validateCompanyUpdate: companyUpdateSchema,
+  validateCompanyUpdate: contracts.companyUpdateSchema,
 };

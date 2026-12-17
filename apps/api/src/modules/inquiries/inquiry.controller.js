@@ -16,59 +16,59 @@ class InquiryController {
   /**
    * POST /api/contact
    */
-  async submitContactForm(req, res) {
+  async submitContactForm(req, res, next) {
     try {
-      const result = await inquiryService.submitContactForm(req.body);
+      const result = await inquiryService.submitContactForm(req.validated ?? req.body);
       res.json(result);
-    } catch {
-      res.status(500).json({ error: "Failed to submit contact form" });
+    } catch (err) {
+      next(err);
     }
   }
 
   /**
    * GET /api/contact
    */
-  async getAllContactMessages(req, res) {
+  async getAllContactMessages(req, res, next) {
     try {
       const { limit, offset } = parseBoundedPagination(req.query);
       const result = await inquiryService.getAllContactMessages(limit, offset);
       res.setHeader("Cache-Control", "no-store");
       res.json(result);
-    } catch {
-      res.status(500).json({ error: "Failed to load contact messages" });
+    } catch (err) {
+      next(err);
     }
   }
 
   /**
    * POST /api/inquiries
    */
-  async submitProductInquiry(req, res) {
+  async submitProductInquiry(req, res, next) {
     try {
-      const result = await inquiryService.submitProductInquiry(req.body);
+      const result = await inquiryService.submitProductInquiry(req.validated ?? req.body);
       res.json(result);
-    } catch {
-      res.status(500).json({ error: "Failed to submit inquiry" });
+    } catch (err) {
+      next(err);
     }
   }
 
   /**
    * GET /api/inquiries
    */
-  async getAllInquiries(req, res) {
+  async getAllInquiries(req, res, next) {
     try {
       const { limit, offset } = parseBoundedPagination(req.query);
       const result = await inquiryService.getAllInquiries(limit, offset);
       res.setHeader("Cache-Control", "no-store");
       res.json(result);
-    } catch {
-      res.status(500).json({ error: "Failed to load inquiries" });
+    } catch (err) {
+      next(err);
     }
   }
 
   /**
    * DELETE /api/inquiries/:type/:id or DELETE /api/inquiries/:id
    */
-  async deleteInquiry(req, res) {
+  async deleteInquiry(req, res, next) {
     try {
       let { type, id } = req.params;
       if (!id && type) {
@@ -76,32 +76,22 @@ class InquiryController {
         type = req.query.type || req.query.source || req.body?.source || req.body?.type;
       }
       const result = await inquiryService.deleteInquiry(type, id);
-
-      if (result.error) {
-        return res.status(result.status || 400).json({ error: result.error });
-      }
-
       res.json(result);
-    } catch {
-      res.status(500).json({ error: "Failed to delete inquiry" });
+    } catch (err) {
+      next(err);
     }
   }
 
   /**
    * DELETE /api/contact/:id
    */
-  async deleteContactMessage(req, res) {
+  async deleteContactMessage(req, res, next) {
     try {
       const { id } = req.params;
       const result = await inquiryService.deleteInquiry("contact_form", id);
-
-      if (result.error) {
-        return res.status(result.status || 400).json({ error: result.error });
-      }
-
       res.json(result);
-    } catch {
-      res.status(500).json({ error: "Failed to delete contact message" });
+    } catch (err) {
+      next(err);
     }
   }
 }

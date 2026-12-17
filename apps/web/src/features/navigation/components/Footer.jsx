@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { useSite } from "../../../shared/context/SiteContext";
 import { Input, Button, OptimizedImage, GstIcon } from "@/shared/ui";
+import { InquiryService } from "@/features/inquiries";
 import styles from "../styles/footer.module.css";
 
 const QUICK_LINKS = [
@@ -57,14 +58,10 @@ export default function Footer() {
     e.preventDefault();
     if (!email.trim()) return;
 
-    fetch("/api/inquiries", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: "Newsletter Subscriber",
-        email: email.trim(),
-        message: "Newsletter signup from footer."
-      })
+    InquiryService.submit({
+      name: "Newsletter Subscriber",
+      email: email.trim(),
+      message: "Newsletter signup from footer.",
     })
       .then(() => {
         setSubscribed(true);

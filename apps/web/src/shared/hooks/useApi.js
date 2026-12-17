@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import api from '../utils/api';
+import { api } from '../api';
 
 export default function useApi() {
   const [loading, setLoading] = useState(false);

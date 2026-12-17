@@ -132,9 +132,9 @@ class ProductRepository {
    */
   async delete(id) {
     return new Promise((resolve, reject) => {
-      db.run("DELETE FROM products WHERE id = ?", [id], (err) => {
+      db.run("DELETE FROM products WHERE id = ?", [id], function (err) {
         if (err) return reject(err);
-        resolve(true);
+        resolve({ changes: this.changes });
       });
     });
   }

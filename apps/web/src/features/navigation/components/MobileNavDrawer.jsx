@@ -3,7 +3,7 @@ import React from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { motion, AnimatePresence } from "motion/react";
-import { Button, QuoteButton } from "@/shared/ui";
+import { Button, QuoteButton, PWAInstallButton } from "@/shared/ui";
 import { useSite } from "../../../shared/context/SiteContext";
 import styles from "../styles/navbar.module.css";
 
@@ -279,8 +279,9 @@ export default function MobileNavDrawer({
           )}
         </motion.div>
 
-        {/* Full-width CTA Button at Bottom */}
-        <div className="pt-4 mt-auto">
+        {/* Full-width CTA & PWA Install Actions at Bottom */}
+        <div className="pt-4 mt-auto flex flex-col gap-2.5">
+          <PWAInstallButton className="w-full" />
           <QuoteButton
             to="/contact?quote=1"
             onClick={() => setOpen(false)}

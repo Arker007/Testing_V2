@@ -1,6 +1,6 @@
 /**
  * Rate Limiting Middleware
- * Protects auth and inquiry endpoints from brute force and spam attacks.
+ * Protects general API, auth, and inquiry endpoints using express-rate-limit's built-in IPv6-safe req.ip key generator.
  */
 const rateLimit = require("express-rate-limit");
 const { env } = require("../config/env");
@@ -8,16 +8,30 @@ const { env } = require("../config/env");
 const isTest = env.IS_TEST;
 
 /**
- * Rate limiter for authentication endpoints (login, password change)
+ * General API rate limiter across all endpoints
  */
-const authLimiter = rateLimit({
+const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: isTest ? 5 : 20, // 20 requests per 15 min (5 in test)
+  max: isTest ? 1000 : 200,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
     success: false,
-    error: "Too many authentication requests, please try again later.",
+    error: "Too many requests. Please try again later.",
+  },
+});
+
+/**
+ * Rate limiter for authentication endpoints (login, password change)
+ */
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: isTest ? 5 : 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: "Too many login attempts. Please try again in 15 minutes.",
   },
 });
 
@@ -26,7 +40,7 @@ const authLimiter = rateLimit({
  */
 const inquiryLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  max: isTest ? 10 : 30, // 30 requests per hour (10 in test)
+  max: isTest ? 10 : 10,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -36,6 +50,7 @@ const inquiryLimiter = rateLimit({
 });
 
 module.exports = {
+  generalLimiter,
   authLimiter,
   inquiryLimiter,
 };

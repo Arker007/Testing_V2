@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { getProductImage } from "../utils/catalog.utils";
 import { buildSpreads } from "../components/catalogSpreads";
-import { ProductService } from "../../products/services/product.service";
-import { CategoryService } from "../../categories";
+import { ProductService } from "@/features/products";
+import { CategoryService } from "@/features/categories";
+import { ContentService } from "@/features/content-management";
 
 import MediaConfig from "../../../config/media.config";
 
@@ -22,17 +23,11 @@ export function useAdminCatalog() {
   const [activeSpreadIdx, setActiveSpreadIdx] = useState(0);
 
   useEffect(() => {
-    const token = localStorage.getItem("admin_token");
-    const h = {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    };
-
     Promise.all([
       ProductService.getProducts().catch(() => ({ products: [] })),
       CategoryService.getAll().catch(() => ({ categories: [] })),
-      fetch("/api/company", { headers: h }).then((r) => r.json()).catch(() => ({})),
-      fetch("/api/content", { headers: h }).then((r) => r.json()).catch(() => ({})),
+      ContentService.getCompany().catch(() => ({})),
+      ContentService.getAll().catch(() => ({})),
     ])
       .then(([p, _c, co, cm]) => {
         const prodList = p.products || [];
@@ -42,7 +37,7 @@ export function useAdminCatalog() {
 
         const flat = {};
         Object.entries(cm || {}).forEach(([k, v]) => {
-          flat[k] = typeof v === "object" ? v.value : v;
+          flat[k] = typeof v === "object" && v !== null ? v.value : v;
         });
         setCms(flat);
       })

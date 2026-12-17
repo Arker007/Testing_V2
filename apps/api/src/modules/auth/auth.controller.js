@@ -3,14 +3,26 @@
  * HTTP request/response handling for auth endpoints.
  */
 const authService = require("./auth.service");
+const { AUTH_COOKIE_NAME, TOKEN_TTL_MS } = require("../../infrastructure/security");
+const { env } = require("../../config/env");
+
+function getSessionCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: Boolean(env.IS_PROD),
+    path: "/api",
+    maxAge: TOKEN_TTL_MS,
+  };
+}
 
 class AuthController {
   /**
    * POST /api/auth/login
    */
-  async login(req, res) {
+  async login(req, res, next) {
     try {
-      const { username, password } = req.body;
+      const { username, password } = req.validated ?? req.body;
       const result = await authService.login(username, password);
 
       if (!result.success) {
@@ -19,22 +31,36 @@ class AuthController {
           .json({ success: false, message: result.message });
       }
 
+      res.cookie(AUTH_COOKIE_NAME, result.token, getSessionCookieOptions());
       res.json(result);
-    } catch {
-      res.status(500).json({ error: "Authentication failed" });
+    } catch (err) {
+      next(err);
     }
+  }
+
+  /**
+   * POST /api/auth/logout
+   */
+  async logout(req, res) {
+    const opts = getSessionCookieOptions();
+    res.clearCookie(AUTH_COOKIE_NAME, {
+      httpOnly: opts.httpOnly,
+      sameSite: opts.sameSite,
+      secure: opts.secure,
+      path: opts.path,
+    });
+    res.json({ success: true });
   }
 
   /**
    * PUT /api/auth/password
    */
-  async changePassword(req, res) {
+  async changePassword(req, res, next) {
     try {
-      const authHeader = req.headers.authorization;
-      const { currentPassword, newPassword } = req.body;
+      const { currentPassword, newPassword } = req.validated ?? req.body;
 
       const result = await authService.changePassword(
-        authHeader,
+        req.user?.username,
         currentPassword,
         newPassword
       );
@@ -43,27 +69,30 @@ class AuthController {
         return res.status(result.status || 401).json({ error: result.error });
       }
 
+      if (result.token) {
+        res.cookie(AUTH_COOKIE_NAME, result.token, getSessionCookieOptions());
+      }
+
       res.json(result);
-    } catch {
-      res.status(500).json({ error: "Failed to update password" });
+    } catch (err) {
+      next(err);
     }
   }
 
   /**
    * GET /api/auth/me
    */
-  async getMe(req, res) {
+  async getMe(req, res, next) {
     try {
-      const authHeader = req.headers.authorization;
-      const result = await authService.getMe(authHeader);
+      const result = await authService.getMe(req.user);
 
       if (result.error) {
         return res.status(result.status || 401).json({ error: result.error });
       }
 
       res.json(result.data);
-    } catch {
-      res.status(500).json({ error: "Failed to verify session" });
+    } catch (err) {
+      next(err);
     }
   }
 }

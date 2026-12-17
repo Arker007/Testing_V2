@@ -1,5 +1,5 @@
 import { MotionConfig } from "motion/react";
-import { ErrorBoundary, ToastProvider, CookieConsent } from "@/shared/ui";
+import { ErrorBoundary, ToastProvider, CookieConsent, OfflineIndicator } from "@/shared/ui";
 import { SiteProvider } from "./providers/SiteProvider";
 import AppRouter from "./router/AppRouter";
 import "../index.css";
@@ -11,6 +11,7 @@ export default function App() {
         <SiteProvider>
           <ToastProvider>
             <AppRouter />
+            <OfflineIndicator />
             <CookieConsent />
           </ToastProvider>
         </SiteProvider>

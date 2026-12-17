@@ -1,7 +1,7 @@
 import React from "react";
 import { Icon } from "@iconify/react";
 import { Input, Textarea } from "@/shared/ui";
-import styles from "../../../admin/styles/AdminTable.module.css";
+import styles from "@/shared/styles/AdminTable.module.css";
 
 export default function FaqsTab({ form, setForm }) {
   return (

@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import React from "react";
+import React, { useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { Icon } from "@iconify/react";
@@ -13,6 +13,7 @@ import {
   getMobileLoadSpec,
   getMobileDimSpec,
 } from "../../utils/product.utils";
+import { prefetchProductDetail } from "../../utils/prefetchProduct";
 import styles from "../../products.module.css";
 
 function ProductListItemCard({
@@ -60,9 +61,34 @@ function ProductListItemCard({
   }
 
   const staggerDelay = Math.min((index % 6) * 0.04, 0.2);
+  const cardRef = useRef(null);
+  const triggerPrefetch = useCallback(() => {
+    if (product?.id) {
+      prefetchProductDetail(product.id, img);
+    }
+  }, [product?.id, img]);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || !product?.id || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          triggerPrefetch();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "160px 0px", threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [product?.id, triggerPrefetch]);
 
   return (
     <motion.article
+      ref={cardRef}
+      onMouseEnter={triggerPrefetch}
+      onFocus={triggerPrefetch}
       className={styles.listCard}
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
