@@ -1,20 +1,29 @@
 import React from "react";
-import { motion } from "motion/react";
 import { Icon } from "@iconify/react";
 
 function createMotionIcon(iconName) {
   const IconWrapper = React.forwardRef((props, ref) => {
     const {
-      _variants,
-      _initial,
-      _animate,
-      _whileHover,
-      _whileTap,
-      _whileFocus,
-      _whileDrag,
-      _whileInView,
-      _transition,
-      _custom,
+      variants: _variants,
+      _variants: _unusedVariants,
+      initial: _initial,
+      _initial: _unusedInitial,
+      animate: _animate,
+      _animate: _unusedAnimate,
+      whileHover: _whileHover,
+      _whileHover: _unusedWhileHover,
+      whileTap: _whileTap,
+      _whileTap: _unusedWhileTap,
+      whileFocus: _whileFocus,
+      _whileFocus: _unusedWhileFocus,
+      whileDrag: _whileDrag,
+      _whileDrag: _unusedWhileDrag,
+      whileInView: _whileInView,
+      _whileInView: _unusedWhileInView,
+      transition: _transition,
+      _transition: _unusedTransition,
+      custom: _custom,
+      _custom: _unusedCustom,
       className,
       style,
       ...iconProps
@@ -37,7 +46,7 @@ function createMotionIcon(iconName) {
     );
   });
   IconWrapper.displayName = `MotionIcon(${iconName})`;
-  return motion.create(IconWrapper);
+  return IconWrapper;
 }
 
 export const MotionHardHat = createMotionIcon("hugeicons:shield-check");

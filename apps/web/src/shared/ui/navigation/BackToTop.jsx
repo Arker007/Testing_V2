@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { motion as Motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 
 /**
@@ -65,60 +64,52 @@ export default function BackToTop({
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (scrollProgress / 100) * circumference;
 
-  return (
-    <AnimatePresence>
-      {isVisible && (
-        <Motion.button
-          type="button"
-          id="back-to-top-button"
-          onClick={scrollToTop}
-          className={`fixed z-40 flex items-center justify-center rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 shadow-md hover:shadow-xl backdrop-blur-md transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] group cursor-pointer bottom-20 right-4 sm:bottom-8 sm:right-8 w-12 h-12 ${className}`}
-          initial={{ opacity: 0, scale: 0.8, y: 16 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.8, y: 16 }}
-          whileHover={{ scale: 1.08, y: -2 }}
-          whileTap={{ scale: 0.94 }}
-          transition={{ duration: 0.2 }}
-          aria-label="Back to top"
-          title="Back to top"
-        >
-          {showProgress && (
-            <svg
-              className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none p-0.5"
-              viewBox="0 0 48 48"
-              aria-hidden="true"
-            >
-              {/* Background circle */}
-              <circle
-                cx="24"
-                cy="24"
-                r={radius}
-                className="stroke-slate-200/50 dark:stroke-slate-700/50 fill-transparent"
-                strokeWidth="2.5"
-              />
-              {/* Animated Progress circle */}
-              <circle
-                cx="24"
-                cy="24"
-                r={radius}
-                className="stroke-[var(--brand)] fill-transparent transition-all duration-100 ease-out"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                style={{
-                  strokeDasharray: circumference,
-                  strokeDashoffset,
-                }}
-              />
-            </svg>
-          )}
+  if (!isVisible) return null;
 
-          <Icon
-            icon="hugeicons:arrow-up-01"
-            className="w-5 h-5 text-slate-700 dark:text-slate-200 group-hover:text-[var(--brand)] dark:group-hover:text-[var(--brand)] transition-colors duration-200 relative z-10"
-            aria-hidden="true"
+  return (
+    <button
+      type="button"
+      id="back-to-top-button"
+      onClick={scrollToTop}
+      className={`fixed z-40 flex items-center justify-center rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 shadow-md hover:shadow-xl hover:scale-105 hover:-translate-y-0.5 active:scale-95 backdrop-blur-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] group cursor-pointer bottom-20 right-4 sm:bottom-8 sm:right-8 w-12 h-12 ${className}`}
+      aria-label="Back to top"
+      title="Back to top"
+    >
+      {showProgress && (
+        <svg
+          className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none p-0.5"
+          viewBox="0 0 48 48"
+          aria-hidden="true"
+        >
+          {/* Background circle */}
+          <circle
+            cx="24"
+            cy="24"
+            r={radius}
+            className="stroke-slate-200/50 dark:stroke-slate-700/50 fill-transparent"
+            strokeWidth="2.5"
           />
-        </Motion.button>
+          {/* Animated Progress circle */}
+          <circle
+            cx="24"
+            cy="24"
+            r={radius}
+            className="stroke-[var(--brand)] fill-transparent transition-all duration-100 ease-out"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            style={{
+              strokeDasharray: circumference,
+              strokeDashoffset,
+            }}
+          />
+        </svg>
       )}
-    </AnimatePresence>
+
+      <Icon
+        icon="hugeicons:arrow-up-01"
+        className="w-5 h-5 text-slate-700 dark:text-slate-200 group-hover:text-[var(--brand)] dark:group-hover:text-[var(--brand)] transition-colors duration-200 relative z-10"
+        aria-hidden="true"
+      />
+    </button>
   );
 }

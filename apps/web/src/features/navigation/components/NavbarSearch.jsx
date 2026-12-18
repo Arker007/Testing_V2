@@ -1,8 +1,6 @@
-/* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef, useMemo, useCallback, useDeferredValue } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { motion, AnimatePresence } from "motion/react";
 import { Badge, OptimizedImage } from "@/shared/ui";
 import {
   prefetchProductDetail,
@@ -202,30 +200,22 @@ export default function NavbarSearch({
       }`}
       ref={containerRef}
     >
-      <motion.form
+      <form
         onSubmit={handleSubmit}
         className={`${styles.search} ${
-          isExpanded ? styles.searchExpanded : styles.searchCollapsed
+          isExpanded ? styles.searchExpanded : `${styles.searchCollapsed} transition-transform duration-150 hover:scale-110 active:scale-90`
         }`}
-        whileHover={!isExpanded ? { scale: 1.1 } : undefined}
-        whileTap={!isExpanded ? { scale: 0.9 } : undefined}
-        transition={{ duration: 0.12, ease: "easeOut" }}
       >
-        <motion.button
+        <button
           type={isExpanded ? "submit" : "button"}
           onClick={handleIconClick}
-          className={styles.searchSubmitBtn}
-          whileHover={{ scale: isExpanded ? 1.15 : 1 }}
-          whileTap={{ scale: 0.9 }}
+          className={`${styles.searchSubmitBtn} transition-transform duration-150 active:scale-90`}
           aria-label={isExpanded ? "Submit search" : "Open search bar"}
         >
-          <motion.div
-            whileHover={{ rotate: 12, scale: 1.1 }}
-            transition={{ duration: 0.12, ease: "easeOut" }}
-          >
+          <div className="transition-transform duration-150 hover:rotate-12 hover:scale-110">
             <Icon icon="hugeicons:search-01" className="w-5 h-5 shrink-0" />
-          </motion.div>
-        </motion.button>
+          </div>
+        </button>
 
         <input
           id="navbar-search-input"
@@ -269,152 +259,117 @@ export default function NavbarSearch({
             <Icon icon="hugeicons:cancel-circle" className="w-4 h-4" />
           </button>
         )}
-      </motion.form>
+      </form>
 
       {/* Instant Live Suggestions Dropdown */}
-      <AnimatePresence>
-        {showDropdown && (
-          <motion.div
-            id="navbar-search-listbox"
-            role="listbox"
-            className={styles.suggestions}
-            initial={{ opacity: 0, y: -10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -5, scale: 0.98 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
-          >
-            {matchingProducts.length > 0 ? (
-              <>
-                <motion.div
-                  className={styles.suggestionsHeader}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.05 }}
-                >
-                  <span className={styles.suggestionsHeaderTitle}>Products</span>
-                  <span className={styles.suggestionsHeaderCount}>
-                    {matchingProducts.length} {matchingProducts.length === 1 ? "match" : "matches"}
-                  </span>
-                </motion.div>
+      {showDropdown && (
+        <div
+          id="navbar-search-listbox"
+          role="listbox"
+          className={`${styles.suggestions} transition-all duration-150`}
+        >
+          {matchingProducts.length > 0 ? (
+            <>
+              <div className={styles.suggestionsHeader}>
+                <span className={styles.suggestionsHeaderTitle}>Products</span>
+                <span className={styles.suggestionsHeaderCount}>
+                  {matchingProducts.length} {matchingProducts.length === 1 ? "match" : "matches"}
+                </span>
+              </div>
 
-                <motion.div
-                  className={styles.suggestionsList}
-                  initial="hidden"
-                  animate="visible"
-                  variants={{
-                    hidden: { opacity: 0 },
-                    visible: {
-                      opacity: 1,
-                      transition: {
-                        staggerChildren: 0.04,
-                      },
-                    },
-                  }}
-                >
-                  {matchingProducts.map((p, idx) => {
-                    const imgUrl =
-                      p.images?.[0] ||
-                      p.image ||
-                      p.primary_image ||
-                      "/uploads/products/pallets/pallets-1770374237161-67758.webp";
-                    const catName = p.category_name || p.category || "";
-                    const isSelected = activeIndex === idx;
+              <div className={styles.suggestionsList}>
+                {matchingProducts.map((p, idx) => {
+                  const imgUrl =
+                    p.images?.[0] ||
+                    p.image ||
+                    p.primary_image ||
+                    "/uploads/products/pallets/pallets-1770374237161-67758.webp";
+                  const catName = p.category_name || p.category || "";
+                  const isSelected = activeIndex === idx;
 
-                    return (
-                      <motion.button
-                        key={p.id}
-                        id={`navbar-search-option-${idx}`}
-                        role="option"
-                        aria-selected={isSelected}
-                        type="button"
-                        className={`${styles.suggestionItem} ${
-                          isSelected ? "bg-[var(--brand-soft)] ring-1 ring-[var(--border-brand)]" : ""
-                        }`.trim()}
-                        onMouseEnter={() => {
-                          setActiveIndex(idx);
-                          prefetchProductDetail(p.id, imgUrl);
-                        }}
-                        onFocus={() => prefetchProductDetail(p.id, imgUrl)}
-                        onClick={() => handleSelectProduct(p.id)}
-                        variants={{
-                          hidden: { opacity: 0, y: 10 },
-                          visible: { opacity: 1, y: 0 },
-                        }}
-                      >
-                        <div className={styles.suggestionThumbWrap}>
-                          <OptimizedImage
-                            src={imgUrl}
-                            alt={p.name}
-                            fallbackSrc="/uploads/products/pallets/pallets-1770374237161-67758.webp"
-                            className={styles.suggestionThumbImg}
-                          />
-                        </div>
-                        <div className={styles.suggestionMeta}>
-                          <span className={styles.suggestionName}>
-                            <HighlightMatch text={p.name || p.title} query={deferredQuery} />
-                          </span>
-                          <div className={styles.suggestionSubRow}>
-                            {catName && (
-                              <Badge variant="brand" size="xs">
-                                {catName}
-                              </Badge>
-                            )}
-                            {p.sku && (
-                              <span className={styles.suggestionSku}>
-                                SKU: {p.sku}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <Icon
-                          icon="hugeicons:arrow-right-01"
-                          className={styles.suggestionItemArrow}
+                  return (
+                    <button
+                      key={p.id}
+                      id={`navbar-search-option-${idx}`}
+                      role="option"
+                      aria-selected={isSelected}
+                      type="button"
+                      className={`${styles.suggestionItem} ${
+                        isSelected ? "bg-[var(--brand-soft)] ring-1 ring-[var(--border-brand)]" : ""
+                      }`.trim()}
+                      onMouseEnter={() => {
+                        setActiveIndex(idx);
+                        prefetchProductDetail(p.id, imgUrl);
+                      }}
+                      onFocus={() => prefetchProductDetail(p.id, imgUrl)}
+                      onClick={() => handleSelectProduct(p.id)}
+                    >
+                      <div className={styles.suggestionThumbWrap}>
+                        <OptimizedImage
+                          src={imgUrl}
+                          alt={p.name}
+                          fallbackSrc="/uploads/products/pallets/pallets-1770374237161-67758.webp"
+                          className={styles.suggestionThumbImg}
                         />
-                      </motion.button>
-                    );
-                  })}
-                </motion.div>
+                      </div>
+                      <div className={styles.suggestionMeta}>
+                        <span className={styles.suggestionName}>
+                          <HighlightMatch text={p.name || p.title} query={deferredQuery} />
+                        </span>
+                        <div className={styles.suggestionSubRow}>
+                          {catName && (
+                            <Badge variant="brand" size="xs">
+                              {catName}
+                            </Badge>
+                          )}
+                          {p.sku && (
+                            <span className={styles.suggestionSku}>
+                              SKU: {p.sku}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <Icon
+                        icon="hugeicons:arrow-right-01"
+                        className={styles.suggestionItemArrow}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
 
-                <motion.button
-                  id={`navbar-search-option-${matchingProducts.length}`}
-                  role="option"
-                  aria-selected={activeIndex === matchingProducts.length}
-                  type="button"
-                  className={`${styles.suggestionAllBtn} ${
-                    activeIndex === matchingProducts.length ? "bg-[var(--brand-soft)]" : ""
-                  }`.trim()}
-                  onMouseEnter={() => {
-                    setActiveIndex(matchingProducts.length);
-                    prefetchProductsCatalogRoute();
-                  }}
-                  onClick={handleSubmit}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.15 }}
-                >
-                  <div className={styles.suggestionAllLeft}>
-                    <Icon icon="hugeicons:search-01" className={styles.suggestionAllIcon} />
-                    <span>View all results for <strong>&ldquo;{query.trim()}&rdquo;</strong></span>
-                  </div>
-                  <Icon icon="hugeicons:arrow-right-01" className={styles.suggestionAllArrow} />
-                </motion.button>
-              </>
-            ) : (
-              <motion.div
-                className={styles.noSuggestion}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+              <button
+                id={`navbar-search-option-${matchingProducts.length}`}
+                role="option"
+                aria-selected={activeIndex === matchingProducts.length}
+                type="button"
+                className={`${styles.suggestionAllBtn} ${
+                  activeIndex === matchingProducts.length ? "bg-[var(--brand-soft)]" : ""
+                }`.trim()}
+                onMouseEnter={() => {
+                  setActiveIndex(matchingProducts.length);
+                  prefetchProductsCatalogRoute();
+                }}
+                onClick={handleSubmit}
               >
-                <Icon icon="hugeicons:search-01" className={styles.noSuggestionIcon} />
-                <p className={styles.noSuggestionText}>
-                  No products found for <strong>&ldquo;{query.trim()}&rdquo;</strong>
-                </p>
-                <span className={styles.noSuggestionTip}>Try searching for pallets, lumber, benches, or dustbins</span>
-              </motion.div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+                <div className={styles.suggestionAllLeft}>
+                  <Icon icon="hugeicons:search-01" className={styles.suggestionAllIcon} />
+                  <span>View all results for <strong>&ldquo;{query.trim()}&rdquo;</strong></span>
+                </div>
+                <Icon icon="hugeicons:arrow-right-01" className={styles.suggestionAllArrow} />
+              </button>
+            </>
+          ) : (
+            <div className={styles.noSuggestion}>
+              <Icon icon="hugeicons:search-01" className={styles.noSuggestionIcon} />
+              <p className={styles.noSuggestionText}>
+                No products found for <strong>&ldquo;{query.trim()}&rdquo;</strong>
+              </p>
+              <span className={styles.noSuggestionTip}>Try searching for pallets, lumber, benches, or dustbins</span>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

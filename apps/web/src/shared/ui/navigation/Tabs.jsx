@@ -1,6 +1,4 @@
 import React from "react";
-import { motion as Motion } from "motion/react";
-import { transitionBase } from "../../constants/motion.constants";
 
 /**
  * Reusable Tabs navigation component with smooth layout transitions.
@@ -54,41 +52,34 @@ export default function Tabs({
         const isActive = activeTab === key;
 
         return (
-          <Motion.button
+          <button
             key={key}
             type="button"
             onClick={() => onChange(key)}
-            whileTap={{ scale: 0.97 }}
-            className={`relative inline-flex items-center justify-center gap-2 rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+            className={`relative inline-flex items-center justify-center gap-2 rounded-lg transition-all duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
               sizeClasses[size] || sizeClasses.md
             } ${isActive ? activeClasses[variant] : inactiveClasses[variant]}`}
           >
             {isActive && variant === "pills" && (
-              <Motion.div
-                layoutId="activeTabBadge"
-                transition={transitionBase}
-                className="absolute inset-0 bg-[var(--brand-primary)] rounded-lg shadow-sm border border-[var(--brand-primary)] z-0"
+              <div
+                className="absolute inset-0 bg-[var(--brand-primary)] rounded-lg shadow-sm border border-[var(--brand-primary)] z-0 transition-all duration-200"
               />
             )}
             {isActive && variant === "underline" && (
-              <Motion.div
-                layoutId="activeTabUnderline"
-                transition={transitionBase}
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--brand-primary)] z-0"
+              <div
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--brand-primary)] z-0 transition-all duration-200"
               />
             )}
             {isActive && variant === "solid" && (
-              <Motion.div
-                layoutId="activeTabSolid"
-                transition={transitionBase}
-                className="absolute inset-0 bg-[var(--text-primary)] rounded-lg shadow-xs z-0"
+              <div
+                className="absolute inset-0 bg-[var(--text-primary)] rounded-lg shadow-xs z-0 transition-all duration-200"
               />
             )}
             <span className="relative z-10 flex items-center gap-2">
               {icon}
               <span>{label}</span>
             </span>
-          </Motion.button>
+          </button>
         );
       })}
     </div>

@@ -1,7 +1,5 @@
-/* eslint-disable no-unused-vars */
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 import OptimizedImage from "../media/OptimizedImage";
 
@@ -96,20 +94,16 @@ export default function MediaLightboxModal({
 
   if (typeof document === "undefined") return null;
 
+  if (!isOpen) return null;
+
   return createPortal(
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-[99999] flex flex-col bg-slate-950/95 backdrop-blur-md p-4 sm:p-6 select-none"
-          onClick={onClose}
-          role="dialog"
-          aria-modal="true"
-          aria-label={title || badge || "Image preview"}
-        >
+    <div
+      className="fixed inset-0 z-[99999] flex flex-col bg-slate-950/95 backdrop-blur-md p-4 sm:p-6 select-none transition-opacity duration-150"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title || badge || "Image preview"}
+    >
           {/* Top Header Bar */}
           <div
             className="flex items-center justify-between pb-3 text-white border-b border-white/10 shrink-0 z-20"
@@ -260,9 +254,7 @@ export default function MediaLightboxModal({
               ))}
             </div>
           )}
-        </motion.div>
-      )}
-    </AnimatePresence>,
+    </div>,
     document.body
   );
 }

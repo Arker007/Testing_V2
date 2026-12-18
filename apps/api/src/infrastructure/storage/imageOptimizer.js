@@ -4,12 +4,16 @@
  */
 const fs = require("fs");
 
-let sharp = null;
-try {
-  sharp = require("sharp");
-  console.log("✅ Sharp image optimization enabled");
-} catch (err) {
-  console.error("⚠️  Sharp module failed to load:", err.message);
+let sharpModule = undefined;
+function getSharp() {
+  if (sharpModule !== undefined) return sharpModule;
+  try {
+    sharpModule = require("sharp");
+  } catch (err) {
+    console.error("⚠️  Sharp module failed to load:", err.message);
+    sharpModule = null;
+  }
+  return sharpModule;
 }
 
 /**
@@ -72,6 +76,7 @@ class ImageOptimizer {
    * Optimize image file to WebP and generate thumbnail/medium sizes.
    */
   async optimizeImage(finalPath) {
+    const sharp = getSharp();
     if (!sharp) {
       return { finalPath, optimized: false };
     }
@@ -142,6 +147,7 @@ class ImageOptimizer {
       return { valid: false, error: "File magic bytes do not match an allowed image format" };
     }
 
+    const sharp = getSharp();
     if (!sharp) {
       return { valid: true, metadata: { format: detectedFormat } };
     }
@@ -162,7 +168,7 @@ class ImageOptimizer {
   }
 
   isAvailable() {
-    return Boolean(sharp);
+    return Boolean(getSharp());
   }
 }
 

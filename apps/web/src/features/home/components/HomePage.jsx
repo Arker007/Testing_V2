@@ -4,11 +4,11 @@ import useMediaQuery from "../../../shared/hooks/useMediaQuery";
 import { useSite } from "../../../shared/context/SiteContext";
 import styles from "../home.module.css";
 import HomeHero from "./Hero/HomeHero";
+import HomeHeroMobile from "./Hero/HomeHeroMobile";
 import TrustedBySection from "./TrustedBy/TrustedBySection";
 import ProductsShowcase from "./ProductsShowcase";
 import { SectionHeader } from "@/shared/ui";
 
-const HomeHeroMobile = lazy(() => import("./Hero/HomeHeroMobile"));
 const PlasticVsWoodComparison = lazy(() => import("./Comparison/PlasticVsWoodComparison"));
 const FeaturesSection = lazy(() => import("./Features/FeaturesSection"));
 const IndustriesGrid = lazy(() => import("./Industries/IndustriesGrid"));
@@ -28,13 +28,7 @@ export default function HomePage() {
 
   return (
     <div className={styles.main}>
-      {isMobile ? (
-        <Suspense fallback={<div className="min-h-[520px] bg-[var(--neutral-950)]" />}>
-          <HomeHeroMobile />
-        </Suspense>
-      ) : (
-        <HomeHero />
-      )}
+      {isMobile ? <HomeHeroMobile /> : <HomeHero />}
       <TrustedBySection />
 
       {/* Product Categories Grid */}

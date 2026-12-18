@@ -1,9 +1,21 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useSite } from "@/shared/context/SiteContext";
+import { isConstrainedConnection } from "@/shared/utils/prefetch";
 
-import recycledPlasticProfiles from "../../../assets/images/marketing/recycled_plastic_profiles_1785866736886.webp";
-import highLoadCapacity from "../../../assets/images/backgrounds/high_load_capacity_1785866759510.webp";
-import weatherResistantBg from "../../../assets/images/backgrounds/weather_resistant_bg_1785866780021.webp";
+const HERO_FALLBACK_LOADERS = [
+  () =>
+    import("../../../assets/images/marketing/recycled_plastic_profiles_1785866736886.webp").then(
+      (m) => m.default
+    ),
+  () =>
+    import("../../../assets/images/backgrounds/high_load_capacity_1785866759510.webp").then(
+      (m) => m.default
+    ),
+  () =>
+    import("../../../assets/images/backgrounds/weather_resistant_bg_1785866780021.webp").then(
+      (m) => m.default
+    ),
+];
 
 export const HERO_ICON_MAP = {
   ShieldCheck: "hugeicons:security-check",
@@ -27,11 +39,53 @@ export function getOptimizedHeroImage(imgSrc) {
 
 export function useHeroCarousel({ intervalMs = 8000, defaultBadge = "100% Rot-Proof & Termite-Free" } = {}) {
   const { c, co, openInquiryModal } = useSite();
-  const [isFirstRender, setIsFirstRender] = useState(true);
+  const [hasNavigated, setHasNavigated] = useState(false);
   const [current, setCurrent] = useState(2);
+  const [backdropImage, setBackdropImage] = useState(null);
+  const [slideFallbacks, setSlideFallbacks] = useState({});
 
+  // Defer decorative hero backdrop behind CSS gradient + initial LCP paint
   useEffect(() => {
-    setIsFirstRender(false);
+    if (isConstrainedConnection()) return;
+    let cancelled = false;
+    let idleHandle = null;
+    let timerHandle = null;
+
+    const loadBackdrop = () => {
+      HERO_FALLBACK_LOADERS[0]()
+        .then((url) => {
+          if (!cancelled && url) setBackdropImage(url);
+        })
+        .catch(() => {});
+    };
+
+    if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+      idleHandle = window.requestIdleCallback(loadBackdrop, { timeout: 1500 });
+    } else {
+      timerHandle = setTimeout(loadBackdrop, 600);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleHandle !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleHandle);
+      }
+      if (timerHandle !== null) {
+        clearTimeout(timerHandle);
+      }
+    };
+  }, []);
+
+  const loadSlideFallback = useCallback((index) => {
+    const loader = HERO_FALLBACK_LOADERS[index];
+    if (!loader) return;
+    loader()
+      .then((url) => {
+        if (url) {
+          setSlideFallbacks((prev) => (prev[index] === url ? prev : { ...prev, [index]: url }));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const slides = useMemo(() => [
@@ -45,7 +99,7 @@ export function useHeroCarousel({ intervalMs = 8000, defaultBadge = "100% Rot-Pr
         "Heavy-duty recycled plastic planks and posts built to replace wood. Never rots, never splinters, and requires zero painting or maintenance for 50+ years of outdoor use."
       ),
       image: "/uploads/products/categories/plastic-lumber-1770446410430-0.webp",
-      fallbackSrc: recycledPlasticProfiles,
+      fallbackSrc: slideFallbacks[0],
       features: [
         { icon: "ShieldCheck", title: c("home_slide1_f1_title", "Built to Last"), text: c("home_slide1_f1_desc", "50+ years of outdoor strength without decaying") },
         { icon: "Droplets", title: c("home_slide1_f2_title", "100% Weatherproof"), text: c("home_slide1_f2_desc", "Never rots, swells, or cracks in rain or sun") },
@@ -63,7 +117,7 @@ export function useHeroCarousel({ intervalMs = 8000, defaultBadge = "100% Rot-Pr
         "High-strength plastic pallets built for warehouses, cold storage, and export shipping. Zero fumigation delays, splinter-free, and easy to wash clean."
       ),
       image: "/uploads/products/pallets/pallets-1770374237161-67758.webp",
-      fallbackSrc: highLoadCapacity,
+      fallbackSrc: slideFallbacks[1],
       features: [
         { icon: "ShieldCheck", title: c("home_slide2_f1_title", "Heavy Duty"), text: c("home_slide2_f1_desc", "Handles up to 4,000 kg static warehouse loads") },
         { icon: "Droplets", title: c("home_slide2_f2_title", "Hose Cleanable"), text: c("home_slide2_f2_desc", "Impermeable to water, oils, and chemical spills") },
@@ -81,7 +135,7 @@ export function useHeroCarousel({ intervalMs = 8000, defaultBadge = "100% Rot-Pr
         "Heavy-duty outdoor benches and picnic tables built for gardens, parks, schools, and commercial properties. Zero splinters, comfortable, and withstands all seasons."
       ),
       image: "/uploads/products/categories/garden-bench-1770446422580-0.webp",
-      fallbackSrc: weatherResistantBg,
+      fallbackSrc: slideFallbacks[2],
       features: [
         { icon: "ShieldCheck", title: c("home_slide3_f1_title", "All-Weather"), text: c("home_slide3_f1_desc", "Handles scorching sun, heavy rain, and winter cold") },
         { icon: "Link2", title: c("home_slide3_f2_title", "Zero Maintenance"), text: c("home_slide3_f2_desc", "Never needs painting, varnishing, or termite spray") },
@@ -89,20 +143,28 @@ export function useHeroCarousel({ intervalMs = 8000, defaultBadge = "100% Rot-Pr
         { icon: "Leaf", title: c("home_slide3_f4_title", "Eco-Friendly"), text: c("home_slide3_f4_desc", "Made from clean recycled plastic to protect nature") },
       ],
     },
-  ], [c, defaultBadge]);
+  ], [c, defaultBadge, slideFallbacks]);
 
   useEffect(() => {
     const timer = setInterval(() => {
+      setHasNavigated(true);
       setCurrent((prev) => (prev + 1) % slides.length);
     }, intervalMs);
     return () => clearInterval(timer);
   }, [current, slides.length, intervalMs]);
 
+  const selectSlide = useCallback((index) => {
+    setHasNavigated(true);
+    setCurrent(index);
+  }, []);
+
   const handlePrev = useCallback(() => {
+    setHasNavigated(true);
     setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
   }, [slides.length]);
 
   const handleNext = useCallback(() => {
+    setHasNavigated(true);
     setCurrent((prev) => (prev + 1) % slides.length);
   }, [slides.length]);
 
@@ -114,14 +176,15 @@ export function useHeroCarousel({ intervalMs = 8000, defaultBadge = "100% Rot-Pr
     c,
     co,
     openInquiryModal,
-    isFirstRender,
+    isFirstRender: !hasNavigated,
     slides,
     current,
-    setCurrent,
+    setCurrent: selectSlide,
     activeSlide,
     cleanedPhone,
     handlePrev,
     handleNext,
-    backdropImage: recycledPlasticProfiles,
+    backdropImage,
+    loadSlideFallback,
   };
 }

@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 import { QuoteButton, CtaCard, EmptyState, Button, Divider } from "@/shared/ui";
-import { InquiryModal } from "@/features/inquiries";
+import InquiryModal from "@/features/inquiries/components/InquiryModal";
 import { useSite } from "@/shared/context/SiteContext";
 import {
   ProductGallery,

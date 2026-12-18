@@ -1,7 +1,5 @@
 import React, { useState } from "react";
 import { Icon } from "@iconify/react";
-// eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from "motion/react";
 import { CtaCard, QuoteButton } from "@/shared/ui";
 import { useSite } from "../../../../shared/context/SiteContext";
 
@@ -68,14 +66,10 @@ export default function HomeCtaSection() {
               {/* Testimonial Card (Left on lg) */}
               <div className="lg:col-span-6 order-2 lg:order-1">
                 <div className="bg-[var(--bg-surface)] rounded-[var(--radius-card,16px)] border border-[var(--border-subtle)] p-6 sm:p-8 md:p-9 shadow-[var(--shadow-sm)] transition-all duration-300">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={currentIndex}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.25 }}
-                    >
+                  <div
+                    key={currentIndex}
+                    className="transition-opacity duration-200"
+                  >
                       {/* Quote Content */}
                       <div className="flex items-start gap-3.5 sm:gap-4">
                         {/* Quotation mark icon */}
@@ -126,8 +120,7 @@ export default function HomeCtaSection() {
                           <Icon icon="hugeicons:arrow-right-01" className="w-5 h-5" />
                         </button>
                       </div>
-                    </motion.div>
-                  </AnimatePresence>
+                  </div>
                 </div>
               </div>
 

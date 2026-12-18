@@ -5,11 +5,10 @@ const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
 const { createClient } = require("@libsql/client");
-const bcrypt = require("bcryptjs");
 const { makeShim } = require("./dbShim");
 const { getTableSchemas, syncCategoryFields } = require("../schema");
 const { seedDatabase } = require("../seeds");
-const { runMigrations } = require("../migrations");
+const { runMigrations, EXPECTED_MIGRATION_NAMES } = require("../migrations");
 const { env } = require("../../config/env");
 
 function resolveInitialAdminPassword() {
@@ -89,6 +88,16 @@ async function runSetup(c) {
     // Ignore PRAGMA limitations in non-local environments
   }
 
+  // Fast-path: check whether schema & migrations are already up to date
+  let isAlreadyMigrated = false;
+  try {
+    const migRes = await c.execute("SELECT name FROM _migrations");
+    const appliedSet = new Set(migRes.rows.map((r) => r[0] || r.name));
+    isAlreadyMigrated = EXPECTED_MIGRATION_NAMES.every((name) => appliedSet.has(name));
+  } catch {
+    isAlreadyMigrated = false;
+  }
+
   let hashedPassword = null;
   let adminExists = false;
   try {
@@ -103,6 +112,7 @@ async function runSetup(c) {
       );
       if (dbPass && !dbPass.startsWith("$2a$") && !dbPass.startsWith("$2b$")) {
         console.log("🔒 Migrating legacy admin plaintext password to secure hashed format...");
+        const bcrypt = require("bcryptjs");
         const salt = await bcrypt.genSalt(10);
         hashedPassword = await bcrypt.hash(resolveInitialAdminPassword(), salt);
         await c.execute({
@@ -115,22 +125,32 @@ async function runSetup(c) {
     // Table may not exist on initial cold start before schemas are created
   }
 
-  // Only run computationally heavy bcrypt hashing if admin user does not already exist
-  if (!adminExists) {
-    const salt = await bcrypt.genSalt(10);
-    hashedPassword = await bcrypt.hash(resolveInitialAdminPassword(), salt);
-  } else {
-    // Dummy placeholder — INSERT OR IGNORE will skip anyway since username='admin' exists
-    hashedPassword = "$2a$10$e8lVdummyHashIgnoredForExistingAdmin00000000000000000";
+  let needsSync = false;
+
+  if (!isAlreadyMigrated || !adminExists) {
+    if (!adminExists) {
+      const bcrypt = require("bcryptjs");
+      const salt = await bcrypt.genSalt(10);
+      hashedPassword = await bcrypt.hash(resolveInitialAdminPassword(), salt);
+    } else {
+      // Dummy placeholder — INSERT OR IGNORE will skip anyway since username='admin' exists
+      hashedPassword = "$2a$10$e8lVdummyHashIgnoredForExistingAdmin00000000000000000";
+    }
+
+    await c.batch(getTableSchemas(hashedPassword), "write");
+    const { newlyApplied } = await runMigrations(c);
+    if (newlyApplied > 0 || !adminExists) {
+      needsSync = true;
+    }
   }
 
-  await c.batch(getTableSchemas(hashedPassword), "write");
+  // Conditional seeding for empty tables (single-query check)
+  const { seededAny } = await seedDatabase(c);
+  if (seededAny) {
+    needsSync = true;
+  }
 
-  // Seed default entities
-  await seedDatabase(c);
-
-  // Run schema migrations
-  await runMigrations(c);
+  return { needsSync };
 }
 
 async function initDatabase() {
@@ -150,10 +170,11 @@ async function initDatabase() {
   const baseDelay = 150;
   let attempt = 0;
 
+  let setupResult = { needsSync: false };
   while (true) {
     try {
       client = createLibSqlClient(tursoUrl, tursoToken, fileUrl);
-      await runSetup(client);
+      setupResult = (await runSetup(client)) || { needsSync: false };
       break;
     } catch (err) {
       attempt++;
@@ -190,7 +211,7 @@ async function initDatabase() {
         }
 
         client = createLibSqlClient(tursoUrl, tursoToken, fileUrl);
-        await runSetup(client);
+        setupResult = (await runSetup(client)) || { needsSync: false };
         break;
       }
 
@@ -207,10 +228,12 @@ async function initDatabase() {
 
   liveShim = makeShim(client);
 
-  // Run in background so it doesn't block server startup
-  syncCategoryFields(db)
-    .then(() => console.log("📊 Category spec templates auto-synchronized with product specs."))
-    .catch((syncErr) => console.error("⚠️ Failed to auto-sync category fields:", syncErr.message));
+  // Only sync category spec templates when schema/migrations/seeds actually changed
+  if (setupResult.needsSync) {
+    syncCategoryFields(db)
+      .then(() => console.log("📊 Category spec templates auto-synchronized with product specs."))
+      .catch((syncErr) => console.error("⚠️ Failed to auto-sync category fields:", syncErr.message));
+  }
 
   console.log("✅ Database initialized successfully");
   return client;

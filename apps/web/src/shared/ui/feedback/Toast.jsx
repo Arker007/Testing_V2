@@ -1,8 +1,6 @@
 import React, { useState, useCallback } from "react";
-import { motion as Motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 import { ToastContext } from "./useToast";
-import { transitionFast, transitionBase } from "@/shared/constants/motion.constants";
 
 /**
  * Toast Provider wrapping application or layout to manage notification toasts.
@@ -37,11 +35,9 @@ export function ToastProvider({ children }) {
       {children}
       {/* Toast Container */}
       <div className="fixed bottom-5 right-5 z-[var(--z-toast,1400)] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0">
-        <AnimatePresence>
-          {toasts.map((t) => (
-            <ToastItem key={t.id} toast={t} onClose={() => removeToast(t.id)} />
-          ))}
-        </AnimatePresence>
+        {toasts.map((t) => (
+          <ToastItem key={t.id} toast={t} onClose={() => removeToast(t.id)} />
+        ))}
       </div>
     </ToastContext.Provider>
   );
@@ -70,12 +66,8 @@ export function ToastItem({ toast, onClose }) {
   };
 
   return (
-    <Motion.div
-      initial={{ opacity: 0, y: 12, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1, transition: transitionBase }}
-      exit={{ opacity: 0, y: 8, scale: 0.95, transition: transitionFast }}
-      layout
-      className={`pointer-events-auto flex items-center justify-between p-3.5 rounded-xl border shadow-[var(--shadow-toast)] backdrop-blur-md ${stylesMap[toast.type] || stylesMap.info}`}
+    <div
+      className={`pointer-events-auto flex items-center justify-between p-3.5 rounded-xl border shadow-[var(--shadow-toast)] backdrop-blur-md transition-all duration-200 ${stylesMap[toast.type] || stylesMap.info}`}
     >
       <div className="flex items-center gap-2.5 min-w-0">
         <Icon
@@ -94,7 +86,7 @@ export function ToastItem({ toast, onClose }) {
       >
         <Icon icon="hugeicons:cancel-01" className="w-4 h-4" />
       </button>
-    </Motion.div>
+    </div>
   );
 }
 

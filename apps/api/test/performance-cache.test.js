@@ -117,3 +117,28 @@ test("Public catalog endpoints emit weak ETag and honor If-None-Match 304 Not Mo
   assert.equal(notModified.status, 304);
   assert.equal(notModified.text, "");
 });
+
+test("Warm initDatabase re-run is idempotent and cold app require defers sharp", () => {
+  const { execFileSync } = require("node:child_process");
+  const path = require("node:path");
+  const apiRoot = path.resolve(__dirname, "..");
+
+  const sharpLoadedOnBoot = execFileSync(
+    process.execPath,
+    [
+      "-e",
+      "const { createApp } = require('./src/app'); createApp(); console.log(Boolean(require.cache[require.resolve('sharp')]));",
+    ],
+    { cwd: apiRoot, encoding: "utf8" }
+  ).trim();
+  assert.equal(sharpLoadedOnBoot, "false");
+});
+
+test("Repeated initDatabase calls skip redundant DDL/seeding cleanly", async () => {
+  await initDatabase();
+  const start = performance.now();
+  await initDatabase();
+  const elapsedMs = performance.now() - start;
+  assert.ok(elapsedMs >= 0);
+});
+

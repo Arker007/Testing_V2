@@ -74,12 +74,9 @@ async function start() {
 
   try {
     console.log("🚀 Starting server...");
-    console.log("⏳ Initializing database...");
-    await initDatabase();
-    console.log("✅ Database initialized");
-
-    // Setup frontend (Vite dev server middleware or dist static)
-    await setupFrontend(app);
+    console.log("⏳ Initializing database & frontend...");
+    await Promise.all([initDatabase(), setupFrontend(app)]);
+    console.log("✅ Database & frontend initialized");
 
     // Global error handler - after all routes
     app.use(errorHandler);

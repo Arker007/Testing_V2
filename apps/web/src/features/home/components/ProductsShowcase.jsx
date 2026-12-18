@@ -1,10 +1,8 @@
 import React, { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion as Motion } from "motion/react";
 import { Icon } from "@iconify/react";
 import { OptimizedImage } from "@/shared/ui";
 import { useProducts, getImg, simplifyFeature, prefetchProductsCatalogRoute } from "@/features/products";
-import recycledPlasticProfiles from "@assets/images/marketing/recycled_plastic_profiles_1785866736886.webp";
 
 const DEFAULT_SPECIFICATIONS = [
   { title: "Waterproof", icon: "hugeicons:droplet" },
@@ -72,53 +70,6 @@ const getCardFeatures = (prod) => {
   return DEFAULT_SPECIFICATIONS;
 };
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.04,
-    },
-  },
-};
-
-const cardVariant = {
-  hidden: { 
-    opacity: 0, 
-    y: 20,
-    borderColor: "var(--border-card)"
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    borderColor: "var(--border-card)",
-    transition: {
-      duration: 0.4,
-      ease: [0.25, 1, 0.5, 1],
-    },
-  },
-  hover: {
-    y: -6,
-    scale: 1.015,
-    borderColor: "rgba(107, 191, 84, 0.45)",
-    boxShadow: "0 20px 40px -10px rgba(0, 0, 0, 0.65), 0 0 20px -5px rgba(107, 191, 84, 0.25)",
-    transition: {
-      type: "tween",
-      duration: 0.12,
-      delay: 0,
-      ease: [0.16, 1, 0.3, 1],
-    },
-  },
-};
-
-const badgeHoverVariant = {
-  hover: {
-    scale: 1.05,
-    transition: { duration: 0.2 },
-  },
-};
-
 export default function ProductsShowcase() {
   const navigate = useNavigate();
   const { products: fetchedProducts } = useProducts();
@@ -152,28 +103,19 @@ export default function ProductsShowcase() {
   return (
     <div className="w-full pt-4 pb-16 sm:pb-24">
       {/* Bento Grid matching full card container layout */}
-      <Motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-60px" }}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6 items-stretch"
-      >
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6 items-stretch">
         {/* CARD 01: Featured Large Card (Spans 2 columns, 2 rows height) */}
-        <Motion.div
+        <div
           key={featuredProduct.id || "featured-01"}
-          variants={cardVariant}
-          whileHover="hover"
           onMouseEnter={() => prefetchProductsCatalogRoute()}
           onFocus={() => prefetchProductsCatalogRoute()}
           onClick={() => handleCardClick(featuredProduct)}
-          className="group relative lg:col-span-2 lg:row-span-2 min-h-[460px] lg:min-h-[520px] w-full rounded-lg overflow-hidden border border-[var(--border-card)] flex flex-col justify-between p-5 sm:p-7 cursor-pointer shadow-lg bg-slate-950"
+          className="group relative lg:col-span-2 lg:row-span-2 min-h-[460px] lg:min-h-[520px] w-full rounded-lg overflow-hidden border border-[var(--border-card)] hover:border-[rgba(107,191,84,0.45)] flex flex-col justify-between p-5 sm:p-7 cursor-pointer shadow-lg bg-slate-950 transition-all duration-150 hover:-translate-y-1.5 hover:scale-[1.01]"
         >
           {/* Full Container Background Image */}
           <div className="absolute inset-0 z-0 bg-slate-950 pointer-events-none overflow-hidden">
             <OptimizedImage
               src={getImgUrl(featuredProduct)}
-              fallbackSrc={recycledPlasticProfiles}
               alt={featuredProduct.name}
               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
             />
@@ -183,14 +125,13 @@ export default function ProductsShowcase() {
 
           {/* TOP BAR: Badge '01 / 06' + Top Right Action Arrow with Dark Backdrops */}
           <div className="relative z-20 flex items-center justify-between w-full">
-            <Motion.div
-              variants={badgeHoverVariant}
+            <div
               style={{
                 backgroundColor: "var(--brand-primary)",
                 borderColor: "var(--brand-primary)",
                 color: "var(--brand-btn-text)",
               }}
-              className="inline-flex items-center gap-2 !bg-[var(--brand-primary)] !text-[var(--brand-btn-text)] border !border-[var(--brand-primary)] px-3.5 py-1.5 rounded-[var(--radius-btn,6px)] shadow-md font-extrabold"
+              className="inline-flex items-center gap-2 !bg-[var(--brand-primary)] !text-[var(--brand-btn-text)] border !border-[var(--brand-primary)] px-3.5 py-1.5 rounded-[var(--radius-btn,6px)] shadow-md font-extrabold transition-transform duration-200 group-hover:scale-105"
             >
               <span className="!text-[var(--brand-btn-text)] font-black text-xs tracking-wide">
                 01
@@ -198,12 +139,10 @@ export default function ProductsShowcase() {
               <span className="!text-[var(--brand-btn-text)]/70 font-semibold text-xs tracking-wider">
                 / 06
               </span>
-            </Motion.div>
+            </div>
 
-            <Motion.button
+            <button
               type="button"
-              whileHover={{ scale: 1.1, rotate: 4 }}
-              whileTap={{ scale: 0.92 }}
               onClick={(e) => {
                 e.stopPropagation();
                 handleCardClick(featuredProduct);
@@ -214,10 +153,10 @@ export default function ProductsShowcase() {
                 color: "var(--brand-btn-text)",
               }}
               aria-label="View collection"
-              className="relative z-30 w-11 h-11 rounded-[var(--radius-btn,6px)] !bg-[var(--brand-primary)] hover:opacity-90 active:scale-95 !text-[var(--brand-btn-text)] flex items-center justify-center cursor-pointer border !border-[var(--brand-primary)] shrink-0 shadow-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              className="relative z-30 w-11 h-11 rounded-[var(--radius-btn,6px)] !bg-[var(--brand-primary)] hover:opacity-90 hover:scale-110 hover:rotate-3 active:scale-95 !text-[var(--brand-btn-text)] flex items-center justify-center cursor-pointer border !border-[var(--brand-primary)] shrink-0 shadow-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               <Icon icon="hugeicons:arrow-up-right-01" className="w-5 h-5 !text-[var(--brand-btn-text)]" />
-            </Motion.button>
+            </button>
           </div>
 
           {/* BOTTOM CONTENT AREA (Full-bleed direct overlay with high-contrast text) */}
@@ -239,23 +178,19 @@ export default function ProductsShowcase() {
                 {featuredFeatures.map((feat, idx) => {
                   const iconName = typeof feat.icon === "string" ? feat.icon : "hugeicons:droplet";
                   return (
-                    <Motion.div
+                    <div
                       key={idx}
-                      whileHover={{ scale: 1.05, y: -2 }}
-                      transition={{ duration: 0.2 }}
-                      className="flex items-center gap-1.5 bg-black/55 backdrop-blur-md px-3 py-1.5 rounded-[var(--radius-btn,6px)] border border-white/20 shadow-xs text-[var(--brand-primary)]"
+                      className="flex items-center gap-1.5 bg-black/55 backdrop-blur-md px-3 py-1.5 rounded-[var(--radius-btn,6px)] border border-white/20 shadow-xs text-[var(--brand-primary)] transition-transform duration-200 hover:scale-105 hover:-translate-y-0.5"
                     >
                       {renderFeatureIcon(iconName, feat.title)}
                       <span className="!text-[var(--neutral-100)] text-[11px] sm:text-xs font-semibold">{feat.title}</span>
-                    </Motion.div>
+                    </div>
                   );
                 })}
               </div>
 
-              <Motion.button
+              <button
                 type="button"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleCardClick(featuredProduct);
@@ -265,14 +200,14 @@ export default function ProductsShowcase() {
                   borderColor: "var(--brand-primary)",
                   color: "var(--brand-btn-text)",
                 }}
-                className="relative z-30 min-h-[var(--btn-h-md,42px)] !bg-[var(--brand-primary)] hover:opacity-90 active:scale-95 !text-[var(--brand-btn-text)] font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-[var(--radius-btn,6px)] flex items-center gap-2 cursor-pointer border !border-[var(--brand-primary)] shrink-0 shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                className="relative z-30 min-h-[var(--btn-h-md,42px)] !bg-[var(--brand-primary)] hover:opacity-90 hover:scale-105 active:scale-95 !text-[var(--brand-btn-text)] font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-[var(--radius-btn,6px)] flex items-center gap-2 cursor-pointer border !border-[var(--brand-primary)] shrink-0 shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
                 <span className="!text-[var(--brand-btn-text)] font-bold">Explore collection</span>
                 <Icon icon="hugeicons:arrow-right-01" className="w-4 h-4 !text-[var(--brand-btn-text)]" />
-              </Motion.button>
+              </button>
             </div>
           </div>
-        </Motion.div>
+        </div>
 
         {/* CARDS 02 AND 03: Top Right Stacked Cards */}
         {gridProducts.slice(0, 2).map((prod, idx) => {
@@ -282,20 +217,17 @@ export default function ProductsShowcase() {
           const img = getImgUrl(prod);
 
           return (
-            <Motion.div
+            <div
               key={prod.id || idx}
-              variants={cardVariant}
-              whileHover="hover"
               onMouseEnter={() => prefetchProductsCatalogRoute()}
               onFocus={() => prefetchProductsCatalogRoute()}
               onClick={() => handleCardClick(prod)}
-              className="group relative aspect-square w-full rounded-lg overflow-hidden border border-[var(--border-card)] flex flex-col justify-between p-4 sm:p-5 cursor-pointer shadow-md bg-slate-950"
+              className="group relative aspect-square w-full rounded-lg overflow-hidden border border-[var(--border-card)] hover:border-[rgba(107,191,84,0.45)] flex flex-col justify-between p-4 sm:p-5 cursor-pointer shadow-md bg-slate-950 transition-all duration-150 hover:-translate-y-1.5 hover:scale-[1.015]"
             >
               {/* Full Container Background Image */}
               <div className="absolute inset-0 z-0 bg-slate-950 pointer-events-none overflow-hidden">
                 <OptimizedImage
                   src={img}
-                  fallbackSrc={recycledPlasticProfiles}
                   alt={title}
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
                 />
@@ -305,22 +237,19 @@ export default function ProductsShowcase() {
 
               {/* TOP BAR */}
               <div className="relative z-20 flex items-center justify-between w-full">
-                <Motion.span
-                  variants={badgeHoverVariant}
+                <span
                   style={{
                     backgroundColor: "var(--brand-primary)",
                     borderColor: "var(--brand-primary)",
                     color: "var(--brand-btn-text)",
                   }}
-                  className="inline-flex items-center !bg-[var(--brand-primary)] !text-[var(--brand-btn-text)] font-black text-xs px-3 py-1 rounded-[var(--radius-btn,6px)] shadow-md border !border-[var(--brand-primary)]"
+                  className="inline-flex items-center !bg-[var(--brand-primary)] !text-[var(--brand-btn-text)] font-black text-xs px-3 py-1 rounded-[var(--radius-btn,6px)] shadow-md border !border-[var(--brand-primary)] transition-transform duration-200 group-hover:scale-105"
                 >
                   {cardNum}
-                </Motion.span>
+                </span>
 
-                <Motion.button
+                <button
                   type="button"
-                  whileHover={{ scale: 1.1, rotate: 4 }}
-                  whileTap={{ scale: 0.9 }}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleCardClick(prod);
@@ -331,10 +260,10 @@ export default function ProductsShowcase() {
                     color: "var(--brand-btn-text)",
                   }}
                   aria-label="View product"
-                  className="relative z-30 w-9 h-9 rounded-[var(--radius-btn,6px)] !bg-[var(--brand-primary)] hover:opacity-90 active:scale-95 !text-[var(--brand-btn-text)] flex items-center justify-center cursor-pointer border !border-[var(--brand-primary)] shrink-0 shadow-md transition-colors duration-200"
+                  className="relative z-30 w-9 h-9 rounded-[var(--radius-btn,6px)] !bg-[var(--brand-primary)] hover:opacity-90 hover:scale-110 hover:rotate-3 active:scale-90 !text-[var(--brand-btn-text)] flex items-center justify-center cursor-pointer border !border-[var(--brand-primary)] shrink-0 shadow-md transition-all duration-200"
                 >
                   <Icon icon="hugeicons:arrow-up-right-01" className="w-4 h-4 !text-[var(--brand-btn-text)]" />
-                </Motion.button>
+                </button>
               </div>
 
               {/* BOTTOM DIRECT OVERLAY TEXT */}
@@ -346,7 +275,7 @@ export default function ProductsShowcase() {
                   {desc}
                 </p>
               </div>
-            </Motion.div>
+            </div>
           );
         })}
 
@@ -358,20 +287,17 @@ export default function ProductsShowcase() {
           const img = getImgUrl(prod);
 
           return (
-            <Motion.div
+            <div
               key={prod.id || idx + 3}
-              variants={cardVariant}
-              whileHover="hover"
               onMouseEnter={() => prefetchProductsCatalogRoute()}
               onFocus={() => prefetchProductsCatalogRoute()}
               onClick={() => handleCardClick(prod)}
-              className="group relative aspect-square w-full rounded-lg overflow-hidden border border-[var(--border-card)] flex flex-col justify-between p-4 sm:p-5 cursor-pointer shadow-md bg-slate-950"
+              className="group relative aspect-square w-full rounded-lg overflow-hidden border border-[var(--border-card)] hover:border-[rgba(107,191,84,0.45)] flex flex-col justify-between p-4 sm:p-5 cursor-pointer shadow-md bg-slate-950 transition-all duration-150 hover:-translate-y-1.5 hover:scale-[1.015]"
             >
               {/* Full Container Background Image */}
               <div className="absolute inset-0 z-0 bg-slate-950 pointer-events-none overflow-hidden">
                 <OptimizedImage
                   src={img}
-                  fallbackSrc={recycledPlasticProfiles}
                   alt={title}
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
                 />
@@ -381,22 +307,19 @@ export default function ProductsShowcase() {
 
               {/* TOP BAR */}
               <div className="relative z-20 flex items-center justify-between w-full">
-                <Motion.span
-                  variants={badgeHoverVariant}
+                <span
                   style={{
                     backgroundColor: "var(--brand-primary)",
                     borderColor: "var(--brand-primary)",
                     color: "var(--brand-btn-text)",
                   }}
-                  className="inline-flex items-center !bg-[var(--brand-primary)] !text-[var(--brand-btn-text)] font-black text-xs px-3 py-1 rounded-[var(--radius-btn,6px)] shadow-md border !border-[var(--brand-primary)]"
+                  className="inline-flex items-center !bg-[var(--brand-primary)] !text-[var(--brand-btn-text)] font-black text-xs px-3 py-1 rounded-[var(--radius-btn,6px)] shadow-md border !border-[var(--brand-primary)] transition-transform duration-200 group-hover:scale-105"
                 >
                   {cardNum}
-                </Motion.span>
+                </span>
 
-                <Motion.button
+                <button
                   type="button"
-                  whileHover={{ scale: 1.1, rotate: 4 }}
-                  whileTap={{ scale: 0.9 }}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleCardClick(prod);
@@ -407,10 +330,10 @@ export default function ProductsShowcase() {
                     color: "var(--brand-btn-text)",
                   }}
                   aria-label="View product"
-                  className="relative z-30 w-9 h-9 rounded-[var(--radius-btn,6px)] !bg-[var(--brand-primary)] hover:opacity-90 active:scale-95 !text-[var(--brand-btn-text)] flex items-center justify-center cursor-pointer border !border-[var(--brand-primary)] shrink-0 shadow-md transition-colors duration-200"
+                  className="relative z-30 w-9 h-9 rounded-[var(--radius-btn,6px)] !bg-[var(--brand-primary)] hover:opacity-90 hover:scale-110 hover:rotate-3 active:scale-90 !text-[var(--brand-btn-text)] flex items-center justify-center cursor-pointer border !border-[var(--brand-primary)] shrink-0 shadow-md transition-all duration-200"
                 >
                   <Icon icon="hugeicons:arrow-up-right-01" className="w-4 h-4 !text-[var(--brand-btn-text)]" />
-                </Motion.button>
+                </button>
               </div>
 
               {/* BOTTOM DIRECT OVERLAY TEXT */}
@@ -422,10 +345,10 @@ export default function ProductsShowcase() {
                   {desc}
                 </p>
               </div>
-            </Motion.div>
+            </div>
           );
         })}
-      </Motion.div>
+      </div>
     </div>
   );
 }

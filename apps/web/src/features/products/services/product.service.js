@@ -19,8 +19,23 @@ export const ProductService = {
       return productsCache.promise;
     }
 
-    const requestPromise = api
-      .get(API_ENDPOINTS.PRODUCTS, { params })
+    const prefetchPromise =
+      !hasParams && typeof window !== "undefined" ? window.__prefetch?.products : null;
+    if (prefetchPromise) {
+      delete window.__prefetch.products;
+    }
+
+    const fetchPromise = prefetchPromise
+      ? Promise.resolve(prefetchPromise)
+          .then((res) =>
+            res && Array.isArray(res.products)
+              ? res
+              : api.get(API_ENDPOINTS.PRODUCTS, { params })
+          )
+          .catch(() => api.get(API_ENDPOINTS.PRODUCTS, { params }))
+      : api.get(API_ENDPOINTS.PRODUCTS, { params });
+
+    const requestPromise = fetchPromise
       .then((res) => {
         if (!hasParams) {
           productsCache = { data: res, timestamp: Date.now(), promise: null };

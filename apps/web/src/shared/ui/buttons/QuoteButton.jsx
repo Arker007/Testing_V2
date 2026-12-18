@@ -1,7 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { motion as Motion } from "motion/react";
 
 export default function QuoteButton({
   to = "/contact?quote=1",
@@ -14,9 +13,12 @@ export default function QuoteButton({
   disabled = false,
 }) {
   const isInteractive = !disabled;
+  const interactiveMotionClass = isInteractive
+    ? "transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
+    : "";
   const combinedClasses = `swipe-btn magic-shimmer-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] ${
     !isInteractive ? "opacity-50 cursor-not-allowed pointer-events-none" : ""
-  } ${className}`.trim();
+  } ${interactiveMotionClass} ${className}`.trim();
 
   const content = (
     <>
@@ -29,45 +31,39 @@ export default function QuoteButton({
 
   if (type === "button") {
     return (
-      <Motion.button
+      <button
         type="button"
         disabled={disabled}
         aria-disabled={disabled}
         onClick={isInteractive ? onClick : undefined}
         className={combinedClasses}
         style={style}
-        whileHover={isInteractive ? { scale: 1.03 } : undefined}
-        whileTap={isInteractive ? { scale: 0.97 } : undefined}
       >
         {content}
-      </Motion.button>
+      </button>
     );
   }
 
   if (type === "a" || href) {
     return (
-      <Motion.a
+      <a
         href={isInteractive ? href || to : "#"}
         onClick={isInteractive ? onClick : (e) => e.preventDefault()}
         aria-disabled={disabled}
         tabIndex={disabled ? -1 : undefined}
         className={combinedClasses}
         style={style}
-        whileHover={isInteractive ? { scale: 1.03 } : undefined}
-        whileTap={isInteractive ? { scale: 0.97 } : undefined}
       >
         {content}
-      </Motion.a>
+      </a>
     );
   }
 
   const isFullWidth = className.includes("w-full");
 
   return (
-    <Motion.div
-      whileHover={isInteractive ? { scale: 1.02 } : undefined}
-      whileTap={isInteractive ? { scale: 0.98 } : undefined}
-      className={isFullWidth ? "w-full block" : "inline-block"}
+    <div
+      className={`${isFullWidth ? "w-full block" : "inline-block"} ${interactiveMotionClass}`.trim()}
     >
       <Link
         to={isInteractive ? to : "#"}
@@ -79,6 +75,6 @@ export default function QuoteButton({
       >
         {content}
       </Link>
-    </Motion.div>
+    </div>
   );
 }

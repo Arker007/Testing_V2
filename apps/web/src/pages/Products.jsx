@@ -1,4 +1,4 @@
-import { ProductsPage } from "../features/products";
+import ProductsPage from "../features/products/components/ProductsPage";
 
 export default function Products() {
   return <ProductsPage />;

@@ -45,9 +45,24 @@ export function SiteProvider({ children }) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
     useEffect(() => {
-        const pf = window.__prefetch || {}
-        const companyPromise = pf.company || api.get(API_ENDPOINTS.COMPANY).catch(() => ({}))
-        const contentPromise = pf.content || api.get(API_ENDPOINTS.CONTENT).catch(() => ({}))
+        const pf = typeof window !== 'undefined' ? window.__prefetch : null
+        const pfCompany = pf?.company
+        const pfContent = pf?.content
+        if (pf?.company) delete pf.company
+        if (pf?.content) delete pf.content
+
+        const companyPromise = pfCompany
+            ? Promise.resolve(pfCompany)
+                .then((res) => (res && typeof res === 'object' ? res : api.get(API_ENDPOINTS.COMPANY)))
+                .catch(() => api.get(API_ENDPOINTS.COMPANY).catch(() => ({})))
+            : api.get(API_ENDPOINTS.COMPANY).catch(() => ({}))
+
+        const contentPromise = pfContent
+            ? Promise.resolve(pfContent)
+                .then((res) => (res && typeof res === 'object' ? res : api.get(API_ENDPOINTS.CONTENT)))
+                .catch(() => api.get(API_ENDPOINTS.CONTENT).catch(() => ({})))
+            : api.get(API_ENDPOINTS.CONTENT).catch(() => ({}))
+
         Promise.all([companyPromise, contentPromise]).then(([co, cm]) => {
             const resolvedCompany = co || {}
             setCompany(resolvedCompany)

@@ -150,9 +150,10 @@
   <!-- Kick off API fetches immediately, before React bundle even loads -->
   <script>
     window.__prefetch = {
-      categories: fetch('/api/categories').then(r => r.json()).catch(() => null),
-      company: fetch('/api/company').then(r => r.json()).catch(() => null),
-      content: fetch('/api/content').then(r => r.json()).catch(() => null),
+      categories: fetch('/api/categories').then(r => r.ok ? r.json() : null).catch(() => null),
+      products: fetch('/api/products').then(r => r.ok ? r.json() : null).catch(() => null),
+      company: fetch('/api/company').then(r => r.ok ? r.json() : null).catch(() => null),
+      content: fetch('/api/content').then(r => r.ok ? r.json() : null).catch(() => null),
     };
   </script>
   <script type="module" src="/src/main.jsx"></script>

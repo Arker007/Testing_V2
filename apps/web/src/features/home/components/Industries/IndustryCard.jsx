@@ -1,6 +1,4 @@
 import React from "react";
-// eslint-disable-next-line no-unused-vars
-import { motion } from "motion/react";
 import { OptimizedImage } from "@/shared/ui";
 import styles from "./Industries.module.css";
 
@@ -9,7 +7,6 @@ export const IndustryCard = React.memo(function IndustryCard({ item }) {
     title,
     desc,
     image,
-    delay,
     cardType,
     spanClass,
     badgeText,
@@ -20,17 +17,8 @@ export const IndustryCard = React.memo(function IndustryCard({ item }) {
   // Featured Large Card Layout
   if (cardType === "featured") {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-50px" }}
-        transition={{ delay, duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
-        whileHover={{
-          y: -6,
-          scale: 1.015,
-          transition: { duration: 0.12, delay: 0, ease: [0.16, 1, 0.3, 1] }
-        }}
-        className={`group ${styles.industryCard} ${styles.cardLargeDark} !p-5 sm:!p-6 flex flex-col justify-between relative overflow-hidden rounded-[var(--radius-card,8px)] border border-[var(--border-card)] bg-slate-950`}
+      <div
+        className={`group ${styles.industryCard} ${styles.cardLargeDark} !p-5 sm:!p-6 flex flex-col justify-between relative overflow-hidden rounded-[var(--radius-card,8px)] border border-[var(--border-card)] bg-slate-950 transition-transform duration-150 hover:-translate-y-1.5 hover:scale-[1.015]`}
       >
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden bg-slate-950">
           <OptimizedImage
@@ -63,24 +51,15 @@ export const IndustryCard = React.memo(function IndustryCard({ item }) {
           <h3 className="!text-white text-lg sm:text-xl font-black mb-1.5 drop-shadow-sm">{title}</h3>
           <p className="!text-[var(--dark-text-secondary)] text-xs sm:text-sm font-medium leading-relaxed drop-shadow-xs">{desc}</p>
         </div>
-      </motion.div>
+      </div>
     );
   }
 
   // Wide Card Row Layout (e.g. Residential, Commercial)
   if (cardType === "wideRow" || cardType === "wideRowHeader") {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-50px" }}
-        transition={{ delay, duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
-        whileHover={{
-          y: -6,
-          scale: 1.015,
-          transition: { duration: 0.12, delay: 0, ease: [0.16, 1, 0.3, 1] }
-        }}
-        className={`group ${styles.industryCard} ${spanClass ? styles[spanClass] : ""} !p-4 sm:!p-5 flex flex-col justify-between relative overflow-hidden rounded-[var(--radius-card,8px)] border border-[var(--border-card)] bg-slate-950`}
+      <div
+        className={`group ${styles.industryCard} ${spanClass ? styles[spanClass] : ""} !p-4 sm:!p-5 flex flex-col justify-between relative overflow-hidden rounded-[var(--radius-card,8px)] border border-[var(--border-card)] bg-slate-950 transition-transform duration-150 hover:-translate-y-1.5 hover:scale-[1.015]`}
       >
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden bg-slate-950">
           <OptimizedImage
@@ -113,24 +92,15 @@ export const IndustryCard = React.memo(function IndustryCard({ item }) {
           <h3 className="!text-white text-base sm:text-lg font-black mb-1 drop-shadow-sm">{title}</h3>
           <p className="!text-[var(--dark-text-secondary)] text-xs sm:text-sm font-medium leading-relaxed drop-shadow-xs">{desc}</p>
         </div>
-      </motion.div>
+      </div>
     );
   }
 
   // Wide Column Layout (Education, Warehousing, Agriculture)
   if (cardType === "wide" || cardType === "wideHeader") {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-50px" }}
-        transition={{ delay, duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
-        whileHover={{
-          y: -6,
-          scale: 1.015,
-          transition: { duration: 0.12, delay: 0, ease: [0.16, 1, 0.3, 1] }
-        }}
-        className={`group ${styles.industryCard} ${spanClass ? styles[spanClass] : ""} !p-4 sm:!p-5 flex flex-col justify-between relative overflow-hidden rounded-[var(--radius-card,8px)] border border-[var(--border-card)] bg-slate-950`}
+      <div
+        className={`group ${styles.industryCard} ${spanClass ? styles[spanClass] : ""} !p-4 sm:!p-5 flex flex-col justify-between relative overflow-hidden rounded-[var(--radius-card,8px)] border border-[var(--border-card)] bg-slate-950 transition-transform duration-150 hover:-translate-y-1.5 hover:scale-[1.015]`}
       >
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden bg-slate-950">
           <OptimizedImage
@@ -163,23 +133,14 @@ export const IndustryCard = React.memo(function IndustryCard({ item }) {
           <h3 className="!text-white text-base sm:text-lg font-black mb-1 drop-shadow-sm">{title}</h3>
           <p className="!text-[var(--dark-text-secondary)] text-xs sm:text-sm font-medium leading-relaxed drop-shadow-xs">{desc}</p>
         </div>
-      </motion.div>
+      </div>
     );
   }
 
   // Standard 1x1 Card
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ delay, duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
-      whileHover={{
-        y: -6,
-        scale: 1.015,
-        transition: { duration: 0.12, delay: 0, ease: [0.16, 1, 0.3, 1] }
-      }}
-      className={`group ${styles.industryCard} !p-4 sm:!p-5 flex flex-col justify-between relative overflow-hidden rounded-[var(--radius-card,8px)] border border-[var(--border-card)] bg-slate-950`}
+    <div
+      className={`group ${styles.industryCard} !p-4 sm:!p-5 flex flex-col justify-between relative overflow-hidden rounded-[var(--radius-card,8px)] border border-[var(--border-card)] bg-slate-950 transition-transform duration-150 hover:-translate-y-1.5 hover:scale-[1.015]`}
     >
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden bg-slate-950">
         <OptimizedImage
@@ -207,7 +168,7 @@ export const IndustryCard = React.memo(function IndustryCard({ item }) {
         <h3 className="!text-white text-base sm:text-lg font-black mb-1 drop-shadow-sm">{title}</h3>
         <p className="!text-[var(--dark-text-secondary)] text-xs sm:text-sm font-medium leading-relaxed drop-shadow-xs">{desc}</p>
       </div>
-    </motion.div>
+    </div>
   );
 });
 

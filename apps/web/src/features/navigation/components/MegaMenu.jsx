@@ -1,8 +1,6 @@
-/* eslint-disable no-unused-vars */
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { motion, AnimatePresence } from "motion/react";
 import styles from "../styles/navbar.module.css";
 import { ProductService } from "../../products/services/product.service";
 import { CategoryService } from "../../categories";
@@ -501,29 +499,16 @@ export default function MegaMenu({
         />
       </button>
 
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            <motion.div
-              key="megamenu-backdrop"
-              className={styles.megaMenuBackdrop}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.12 } }}
-              onClick={handleMouseLeave}
-            />
-            <motion.div
-              key="megamenu-panel"
-              className={styles.dropdownMenu}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4, transition: { duration: 0.1, ease: "easeOut" } }}
-              transition={{
-                duration: 0.18,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              style={{ display: "flex" }}
-            >
+      {isOpen && (
+        <>
+          <div
+            className={styles.megaMenuBackdrop}
+            onClick={handleMouseLeave}
+          />
+          <div
+            className={`${styles.dropdownMenu} transition-all duration-150`}
+            style={{ display: "flex" }}
+          >
             <div className={styles.dropdownMenuPanel}>
               {categoryList.length === 0 ? (
                 <div className="py-12 flex flex-col items-center justify-center text-center text-sm text-[var(--text-secondary)]">
@@ -620,16 +605,11 @@ export default function MegaMenu({
                     onMouseEnter={handleContentMouseEnter}
                     onKeyDown={handlePanelKeyDown}
                   >
-                    <AnimatePresence mode="wait" initial={false}>
-                      {activeCategoryData && (
-                        <motion.div
-                          key={activeCategorySlug}
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -3 }}
-                          transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                          className="flex flex-col justify-between h-full"
-                        >
+                    {activeCategoryData && (
+                      <div
+                        key={activeCategorySlug}
+                        className="flex flex-col justify-between h-full transition-opacity duration-150"
+                      >
                           <div className="flex flex-col flex-1 min-h-0">
                             {/* Header */}
                             <div className="mb-4 shrink-0">
@@ -721,9 +701,8 @@ export default function MegaMenu({
                               />
                             </Link>
                           </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                      </div>
+                    )}
                   </div>
 
                   {/* 3. Right Column: Bespoke Manufacturing Spotlight & RFQ Card */}
@@ -798,10 +777,9 @@ export default function MegaMenu({
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
         </>
       )}
-    </AnimatePresence>
     </div>
   );
 }

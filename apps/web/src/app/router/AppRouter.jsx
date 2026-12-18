@@ -22,8 +22,9 @@ const lazyRetry = (componentImport) =>
     }
   });
 
-// Public pages — code-split, load only when the route is visited
-const Home = lazyRetry(() => import("../../pages/Home"));
+import Home from "../../pages/Home";
+
+// Secondary public pages — code-split, load only when the route is visited
 const About = lazyRetry(() => import("../../pages/About"));
 const Products = lazyRetry(() => import("../../pages/Products"));
 const ProductDetail = lazyRetry(() => import("../../pages/ProductDetail"));

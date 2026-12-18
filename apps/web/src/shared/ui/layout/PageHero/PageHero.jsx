@@ -1,6 +1,5 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { motion as Motion } from "motion/react";
 import { Icon } from "@iconify/react";
 import defaultHeroBg from "@assets/images/marketing/recycled_plastic_profiles_1785866736886.webp";
 import styles from "./PageHero.module.css";
@@ -42,12 +41,9 @@ export default function PageHero({
       <div className="container relative z-10">
         {/* Breadcrumb Navigation */}
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <Motion.nav
+          <nav
             className={styles.breadcrumb}
             aria-label="Breadcrumb"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
           >
             {breadcrumbs.map((item, idx) => {
               const isLast = idx === breadcrumbs.length - 1;
@@ -77,16 +73,11 @@ export default function PageHero({
                 </React.Fragment>
               );
             })}
-          </Motion.nav>
+          </nav>
         )}
 
         <div className="flex flex-col">
-          <Motion.div
-            className="flex flex-col"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.05 }}
-          >
+          <div className="flex flex-col">
             {/* Tag / Badge */}
             {tag && (
               <div className="mb-4">
@@ -115,7 +106,7 @@ export default function PageHero({
             )}
 
             {children}
-          </Motion.div>
+          </div>
         </div>
       </div>
     </header>

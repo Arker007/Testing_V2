@@ -17,8 +17,21 @@ export const CategoryService = {
       return categoriesCache.promise;
     }
 
-    const requestPromise = api
-      .get(API_ENDPOINTS.CATEGORIES)
+    const prefetchPromise =
+      !forceRefresh && typeof window !== "undefined" ? window.__prefetch?.categories : null;
+    if (prefetchPromise) {
+      delete window.__prefetch.categories;
+    }
+
+    const fetchPromise = prefetchPromise
+      ? Promise.resolve(prefetchPromise)
+          .then((res) =>
+            res && Array.isArray(res.categories) ? res : api.get(API_ENDPOINTS.CATEGORIES)
+          )
+          .catch(() => api.get(API_ENDPOINTS.CATEGORIES))
+      : api.get(API_ENDPOINTS.CATEGORIES);
+
+    const requestPromise = fetchPromise
       .then((res) => {
         categoriesCache = { data: res, timestamp: Date.now(), promise: null };
         return res;

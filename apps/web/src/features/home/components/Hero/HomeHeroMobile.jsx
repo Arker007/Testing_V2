@@ -1,7 +1,6 @@
 import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { motion as Motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { OptimizedImage } from "@/shared/ui";
 import {
   HERO_ICON_MAP as iconMap,
@@ -10,72 +9,7 @@ import {
 } from "../../hooks/useHeroCarousel";
 import styles from "./Hero.module.css";
 
-// Motion variants for mobile viewport
-const mobileTextContainerVariants = {
-  initial: { opacity: 0 },
-  animate: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0.03,
-    },
-  },
-  exit: {
-    opacity: 0,
-    y: -6,
-    transition: { duration: 0.2 },
-  },
-};
-
-const mobileTitleItemVariants = {
-  initial: { opacity: 0, y: 12 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
-  },
-};
-
-const mobileFeaturesVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.05,
-      delayChildren: 0.05,
-    },
-  },
-  exit: {
-    opacity: 0,
-    transition: { duration: 0.2 },
-  },
-};
-
-const mobileHexagonImageVariants = {
-  initial: { opacity: 0, scale: 0.92, y: 8 },
-  animate: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: {
-      duration: 0.38,
-      ease: [0.16, 1, 0.3, 1],
-      delay: 0.03, // Aligned with mobile text delayChildren
-    },
-  },
-  exit: {
-    opacity: 0,
-    scale: 1.04,
-    y: -6,
-    transition: {
-      duration: 0.2, // Aligned with mobileTextContainerVariants exit duration
-      ease: [0.32, 0, 0.67, 0],
-    },
-  },
-};
-
 export default function HomeHeroMobile() {
-  const shouldReduceMotion = useReducedMotion();
   const {
     c,
     openInquiryModal,
@@ -88,6 +22,7 @@ export default function HomeHeroMobile() {
     handlePrev,
     handleNext,
     backdropImage,
+    loadSlideFallback,
   } = useHeroCarousel({ intervalMs: 7000, defaultBadge: "MANUFACTURER & SUPPLIER" });
 
   const heroRef = useRef(null);
@@ -104,15 +39,18 @@ export default function HomeHeroMobile() {
     >
       {/* Thematic Industrial Background Image */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none" aria-hidden="true">
-        <img
-          src={backdropImage}
-          alt=""
-          width="1600"
-          height="900"
-          className="w-full h-full object-cover object-center opacity-60 brightness-85 contrast-105 mix-blend-luminosity scale-105 pointer-events-none"
-          loading="eager"
-          decoding="async"
-        />
+        {backdropImage && (
+          <img
+            src={backdropImage}
+            alt=""
+            width="1600"
+            height="900"
+            className="w-full h-full object-cover object-center opacity-60 brightness-85 contrast-105 mix-blend-luminosity scale-105 pointer-events-none"
+            loading="lazy"
+            fetchPriority="low"
+            decoding="async"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-b from-[var(--neutral-950)]/60 via-transparent to-[var(--neutral-950)]/60 pointer-events-none" />
       </div>
 
@@ -138,113 +76,78 @@ export default function HomeHeroMobile() {
               <span className="text-[0.8rem] font-extrabold tracking-[0.05em] text-white uppercase">{activeSlide.badge}</span>
             </div>
 
-            <AnimatePresence mode="wait" initial={false}>
-              <Motion.div
-                key={current}
-                variants={mobileTextContainerVariants}
-                initial={isFirstRender ? false : "initial"}
-                animate="animate"
-                exit="exit"
-                className="flex flex-col w-full"
-              >
-                {/* Title */}
-                <h1 className="text-[32px] sm:text-4xl font-black uppercase leading-[1.05] mb-4 tracking-tight">
-                  <Motion.span variants={mobileTitleItemVariants} className="text-[var(--brand)] block mb-1">
-                    {activeSlide.titleLime}
-                  </Motion.span>
-                  <Motion.span variants={mobileTitleItemVariants} className="text-white block">
-                    {activeSlide.titleWhite}
-                  </Motion.span>
-                </h1>
+            <div key={current} className="flex flex-col w-full">
+              {/* Title */}
+              <h1 className="text-[32px] sm:text-4xl font-black uppercase leading-[1.05] mb-4 tracking-tight">
+                <span className="text-[var(--brand)] block mb-1">
+                  {activeSlide.titleLime}
+                </span>
+                <span className="text-white block">
+                  {activeSlide.titleWhite}
+                </span>
+              </h1>
 
-                {/* Headline Underline Accent */}
-                <Motion.div variants={mobileTitleItemVariants} className="flex items-center gap-2 mt-1 mb-6">
-                  <span className="h-[3px] w-[90px] bg-[var(--brand)] rounded-sm" />
-                  <span className="h-[7px] w-[7px] bg-[var(--brand)] rounded-full" />
-                </Motion.div>
+              {/* Headline Underline Accent */}
+              <div className="flex items-center gap-2 mt-1 mb-6">
+                <span className="h-[3px] w-[90px] bg-[var(--brand)] rounded-sm" />
+                <span className="h-[7px] w-[7px] bg-[var(--brand)] rounded-full" />
+              </div>
 
-                {/* Description (visible on screens >= 615px) */}
-                <Motion.p
-                  variants={mobileTitleItemVariants}
-                  className={`text-[13px] text-slate-200 leading-relaxed mb-6 pr-2 font-medium ${styles.descDesktop}`}
-                >
-                  {activeSlide.desc}
-                </Motion.p>
+              {/* Description (visible on screens >= 615px) */}
+              <p className={`text-[13px] text-slate-200 leading-relaxed mb-6 pr-2 font-medium ${styles.descDesktop}`}>
+                {activeSlide.desc}
+              </p>
 
-                {/* Button (visible on screens >= 615px) */}
-                <div className={`justify-start w-full mt-2 ${styles.btnDesktop}`}>
-                  <Motion.div
-                    whileHover={shouldReduceMotion ? {} : { scale: 1.03 }}
-                    whileTap={shouldReduceMotion ? {} : { scale: 0.97 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 22 }}
-                    className="inline-block w-fit"
-                  >
-                    <Link to="/products" className="exploreBtnGlobal">
-                      <span>{c("hero_cta_primary", "Explore products")}</span>
-                      <Motion.span
-                        animate={shouldReduceMotion ? {} : { x: [0, 3, 0] }}
-                        transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-                        className="inline-flex items-center"
-                      >
-                        <Icon icon="hugeicons:arrow-right-02" className="exploreBtnArrowGlobal" />
-                      </Motion.span>
-                    </Link>
-                  </Motion.div>
+              {/* Button (visible on screens >= 615px) */}
+              <div className={`justify-start w-full mt-2 ${styles.btnDesktop}`}>
+                <div className="inline-block w-fit transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]">
+                  <Link to="/products" className="exploreBtnGlobal">
+                    <span>{c("hero_cta_primary", "Explore products")}</span>
+                    <span className="inline-flex items-center">
+                      <Icon icon="hugeicons:arrow-right-02" className="exploreBtnArrowGlobal" />
+                    </span>
+                  </Link>
                 </div>
-              </Motion.div>
-            </AnimatePresence>
+              </div>
+            </div>
           </div>
 
           {/* Right Column: Hexagon Card + Pagination Capsule */}
           <div className="flex flex-col items-center justify-center w-full">
-            <AnimatePresence mode="wait" initial={false}>
-              <Motion.div
-                key={current}
-                variants={mobileTextContainerVariants}
-                initial={isFirstRender ? false : "initial"}
-                animate="animate"
-                exit="exit"
-                className="flex flex-col w-full items-center justify-center"
-              >
-                {/* Centered Hexagon Product Card with Navigation Chevrons */}
-                <div className={`flex justify-center items-center my-6 h-[260px] w-full z-10 ${styles.hexagonContainer}`}>
-                  <div
-                    ref={hexagonCardRef}
-                    id="mobile-hero-product-hexagon-frame"
-                    className="relative mx-auto w-[250px] h-[260px] flex items-center justify-center"
+            <div key={current} className="flex flex-col w-full items-center justify-center">
+              {/* Centered Hexagon Product Card with Navigation Chevrons */}
+              <div className={`flex justify-center items-center my-6 h-[260px] w-full z-10 ${styles.hexagonContainer}`}>
+                <div
+                  ref={hexagonCardRef}
+                  id="mobile-hero-product-hexagon-frame"
+                  className="relative mx-auto w-[250px] h-[260px] flex items-center justify-center"
+                >
+                  {/* Navigation Chevron Buttons stuck directly to hexagon sides */}
+                  <button
+                    id="mobile-hero-chevron-prev"
+                    type="button"
+                    onClick={handlePrev}
+                    className={`${styles.chevronBtn} ${styles.chevronBtnLeft} ${styles.hexagonSideBtn}`}
+                    aria-label="Previous Slide"
                   >
-                    {/* Navigation Chevron Buttons stuck directly to hexagon sides */}
-                    <button
-                      id="mobile-hero-chevron-prev"
-                      type="button"
-                      onClick={handlePrev}
-                      className={`${styles.chevronBtn} ${styles.chevronBtnLeft} ${styles.hexagonSideBtn}`}
-                      aria-label="Previous Slide"
-                    >
-                      <Icon icon="hugeicons:arrow-left-01" className="w-5 h-5 text-white" />
-                    </button>
-                    <button
-                      id="mobile-hero-chevron-next"
-                      type="button"
-                      onClick={handleNext}
-                      className={`${styles.chevronBtn} ${styles.chevronBtnRight} ${styles.hexagonSideBtn}`}
-                      aria-label="Next Slide"
-                    >
-                      <Icon icon="hugeicons:arrow-right-01" className="w-5 h-5 text-white" />
-                    </button>
+                    <Icon icon="hugeicons:arrow-left-01" className="w-5 h-5 text-white" />
+                  </button>
+                  <button
+                    id="mobile-hero-chevron-next"
+                    type="button"
+                    onClick={handleNext}
+                    className={`${styles.chevronBtn} ${styles.chevronBtnRight} ${styles.hexagonSideBtn}`}
+                    aria-label="Next Slide"
+                  >
+                    <Icon icon="hugeicons:arrow-right-01" className="w-5 h-5 text-white" />
+                  </button>
 
-                    <Motion.svg
-                      className="w-full h-full drop-shadow-2xl pointer-events-none"
-                      viewBox="0 0 500 520"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                      animate={shouldReduceMotion ? {} : { y: [0, -5, 0] }}
-                      transition={{
-                        duration: 5,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      }}
-                    >
+                  <svg
+                    className="w-full h-full drop-shadow-2xl pointer-events-none"
+                    viewBox="0 0 500 520"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
                       <defs>
                         <radialGradient id="stageSpotlight" cx="50%" cy="52%" r="50%">
                           <stop offset="0%" stopColor="var(--brand-green)" stopOpacity="0.14" />
@@ -295,43 +198,38 @@ export default function HomeHeroMobile() {
                                 pointerEvents: "none",
                               }}
                             />
-                            <AnimatePresence mode="wait" initial={false}>
-                              <Motion.div
-                                key={current}
-                                variants={mobileHexagonImageVariants}
-                                initial={isFirstRender ? false : "initial"}
-                                animate="animate"
-                                exit="exit"
+                            <div
+                              key={current}
+                              style={{
+                                position: "absolute",
+                                inset: 0,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                padding: "20px",
+                                zIndex: 2,
+                              }}
+                            >
+                              <OptimizedImage
+                                src={getOptimizedMobileHeroImage(activeSlide.image)}
+                                fallbackSrc={activeSlide.fallbackSrc}
+                                onError={() => loadSlideFallback(current)}
+                                alt={activeSlide.titleWhite}
+                                loading="eager"
+                                fetchPriority="high"
+                                instant={isFirstRender}
+                                showSkeleton={false}
+                                width="500"
+                                height="520"
                                 style={{
-                                  position: "absolute",
-                                  inset: 0,
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  padding: "20px",
-                                  zIndex: 2,
+                                  width: "100%",
+                                  height: "100%",
+                                  objectFit: "contain",
+                                  display: "block",
+                                  filter: "none",
                                 }}
-                              >
-                                <OptimizedImage
-                                  src={getOptimizedMobileHeroImage(activeSlide.image)}
-                                  fallbackSrc={activeSlide.fallbackSrc}
-                                  alt={activeSlide.titleWhite}
-                                  loading="eager"
-                                  fetchPriority="high"
-                                  instant={isFirstRender}
-                                  showSkeleton={false}
-                                  width="500"
-                                  height="520"
-                                  style={{
-                                    width: "100%",
-                                    height: "100%",
-                                    objectFit: "contain",
-                                    display: "block",
-                                    filter: "none",
-                                  }}
-                                />
-                              </Motion.div>
-                            </AnimatePresence>
+                              />
+                            </div>
                           </div>
                         </foreignObject>
                       </g>
@@ -348,7 +246,7 @@ export default function HomeHeroMobile() {
                         stroke="var(--brand-primary)"
                         strokeWidth="2.5"
                       />
-                    </Motion.svg>
+                    </svg>
                   </div>
                 </div>
 
@@ -357,13 +255,11 @@ export default function HomeHeroMobile() {
                   <div className={styles.paginationDots}>
                     <div className={styles.paginationTrack}>
                       {slides.map((slide, idx) => (
-                        <Motion.button
+                        <button
+                          type="button"
                           key={idx}
                           onClick={() => setCurrent(idx)}
-                          whileHover={shouldReduceMotion ? {} : { scale: 1.25 }}
-                          whileTap={shouldReduceMotion ? {} : { scale: 0.85 }}
-                          transition={{ type: "spring", stiffness: 500, damping: 28 }}
-                          className={`${styles.paginationDot} ${
+                          className={`${styles.paginationDot} transition-transform duration-150 hover:scale-125 active:scale-90 ${
                             idx === current ? styles.paginationDotActive : ""
                           }`}
                           aria-label={`Go to slide ${idx + 1}: ${slide.titleWhite}`}
@@ -373,108 +269,72 @@ export default function HomeHeroMobile() {
                     </div>
                   </div>
                 </div>
-              </Motion.div>
-            </AnimatePresence>
-          </div>
+              </div>
+            </div>
 
         </div>
 
         {/* Description & Button (only visible on true portrait mobile < 615px, rendered below the hexagon to maintain stacking order) */}
-        <AnimatePresence mode="wait" initial={false}>
-          <Motion.div
-            key={current}
-            variants={mobileTextContainerVariants}
-            initial={isFirstRender ? false : "initial"}
-            animate="animate"
-            exit="exit"
-            className={`flex flex-col w-full mb-6 ${styles.descMobile}`}
-          >
-            {/* Description */}
-            <Motion.p
-              variants={mobileTitleItemVariants}
-              className="text-[13px] text-slate-200 leading-relaxed mb-6 pr-2 font-medium"
-            >
-              {activeSlide.desc}
-            </Motion.p>
+        <div key={`desc-${current}`} className={`flex flex-col w-full mb-6 ${styles.descMobile}`}>
+          {/* Description */}
+          <p className="text-[13px] text-slate-200 leading-relaxed mb-6 pr-2 font-medium">
+            {activeSlide.desc}
+          </p>
 
-            {/* Buttons */}
-            <div className="flex flex-wrap items-center justify-center gap-3 w-full mt-2">
-              <Motion.div
-                whileHover={shouldReduceMotion ? {} : { scale: 1.03 }}
-                whileTap={shouldReduceMotion ? {} : { scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 400, damping: 22 }}
-                className="inline-block w-fit"
-              >
-                <Link to="/products" className="exploreBtnGlobal">
-                  <span>{c("hero_cta_primary", "Explore products")}</span>
-                  <Motion.span
-                    animate={shouldReduceMotion ? {} : { x: [0, 3, 0] }}
-                    transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-                    className="inline-flex items-center"
-                  >
-                    <Icon icon="hugeicons:arrow-right-02" className="exploreBtnArrowGlobal" />
-                  </Motion.span>
-                </Link>
-              </Motion.div>
-              <button
-                type="button"
-                onClick={() =>
-                  openInquiryModal({
-                    source: "Home Hero Mobile Quick RFQ",
-                    productName: activeSlide.category,
-                  })
-                }
-                className="inline-flex items-center gap-2 px-4 py-2.5 border border-white/20 text-white text-xs font-bold uppercase tracking-wider rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>Quick RFQ</span>
-              </button>
+          {/* Buttons */}
+          <div className="flex flex-wrap items-center justify-center gap-3 w-full mt-2">
+            <div className="inline-block w-fit transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]">
+              <Link to="/products" className="exploreBtnGlobal">
+                <span>{c("hero_cta_primary", "Explore products")}</span>
+                <span className="inline-flex items-center">
+                  <Icon icon="hugeicons:arrow-right-02" className="exploreBtnArrowGlobal" />
+                </span>
+              </Link>
             </div>
-          </Motion.div>
-        </AnimatePresence>
+            <button
+              type="button"
+              onClick={() =>
+                openInquiryModal({
+                  source: "Home Hero Mobile Quick RFQ",
+                  productName: activeSlide.category,
+                })
+              }
+              className="inline-flex items-center gap-2 px-4 py-2.5 border border-white/20 text-white text-xs font-bold uppercase tracking-wider rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Quick RFQ</span>
+            </button>
+          </div>
+        </div>
 
         {/* Features Grid */}
-        <AnimatePresence mode="wait" initial={false}>
-          <Motion.div
-            key={current}
-            variants={mobileFeaturesVariants}
-            initial={isFirstRender ? false : "hidden"}
-            animate="visible"
-            exit="exit"
-            className="mb-10 w-full"
-          >
-            <div className="grid grid-cols-2 gap-0 border-t border-b border-white/5 py-1">
-              {activeSlide.features.slice(0, 4).map((feat, idx) => {
-                const iconName = iconMap[feat.icon] || "hugeicons:security-check";
-                return (
-                  <Motion.div
-                    key={idx}
-                    variants={mobileTitleItemVariants}
-                    className="p-4 sm:p-5 flex flex-col items-center text-center gap-2 bg-transparent"
-                    style={{
-                      borderBottom: (idx === 0 || idx === 1) ? "1px solid var(--border-on-dark, rgba(255, 255, 255, 0.12))" : "none",
-                      borderRight: (idx % 2 === 0) ? "1px solid var(--border-on-dark, rgba(255, 255, 255, 0.12))" : "none",
-                    }}
-                  >
-                    <div className="w-[34px] h-[34px] shrink-0 rounded-full border-2 border-[var(--brand-primary)] bg-transparent flex items-center justify-center text-[var(--brand-primary)] mb-1">
-                      <Icon icon={iconName} className="w-[16px] h-[16px]" style={{ color: "var(--brand-primary)" }} />
-                    </div>
-                    <div className="flex flex-col items-center justify-center w-full">
-                      <span className="text-white text-[11px] font-bold uppercase tracking-wider leading-tight text-center">{feat.title}</span>
-                      <span className="text-slate-300 text-[10px] font-medium leading-normal mt-1.5 max-w-[140px] text-center">{feat.text}</span>
-                    </div>
-                  </Motion.div>
-                );
-              })}
-            </div>
-          </Motion.div>
-        </AnimatePresence>
+        <div key={`feat-${current}`} className="mb-10 w-full">
+          <div className="grid grid-cols-2 gap-0 border-t border-b border-white/5 py-1">
+            {activeSlide.features.slice(0, 4).map((feat, idx) => {
+              const iconName = iconMap[feat.icon] || "hugeicons:security-check";
+              return (
+                <div
+                  key={idx}
+                  className="p-4 sm:p-5 flex flex-col items-center text-center gap-2 bg-transparent"
+                  style={{
+                    borderBottom: (idx === 0 || idx === 1) ? "1px solid var(--border-on-dark, rgba(255, 255, 255, 0.12))" : "none",
+                    borderRight: (idx % 2 === 0) ? "1px solid var(--border-on-dark, rgba(255, 255, 255, 0.12))" : "none",
+                  }}
+                >
+                  <div className="w-[34px] h-[34px] shrink-0 rounded-full border-2 border-[var(--brand-primary)] bg-transparent flex items-center justify-center text-[var(--brand-primary)] mb-1">
+                    <Icon icon={iconName} className="w-[16px] h-[16px]" style={{ color: "var(--brand-primary)" }} />
+                  </div>
+                  <div className="flex flex-col items-center justify-center w-full">
+                    <span className="text-white text-[11px] font-bold uppercase tracking-wider leading-tight text-center">{feat.title}</span>
+                    <span className="text-slate-300 text-[10px] font-medium leading-normal mt-1.5 max-w-[140px] text-center">{feat.text}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
         {/* Floating Assistance Card */}
-        <Motion.div
-          whileHover={shouldReduceMotion ? {} : { y: -2 }}
-          transition={{ duration: 0.2 }}
-          className="flex flex-row items-center justify-between gap-2 bg-white border border-[var(--color-split)] py-3 px-3.5 rounded-[8px] shadow-[0_10px_30px_rgba(0,0,0,0.08)] mb-8 w-full max-w-full"
-        >
+        <div className="flex flex-row items-center justify-between gap-2 bg-white border border-[var(--color-split)] py-3 px-3.5 rounded-[8px] shadow-[0_10px_30px_rgba(0,0,0,0.08)] mb-8 w-full max-w-full transition-transform duration-200 hover:-translate-y-0.5">
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center w-[38px] h-[38px] rounded-[8px] bg-[var(--brand)] shrink-0">
               <Icon icon="hugeicons:customer-service" className="w-[20px] h-[20px] text-white" />
@@ -488,16 +348,14 @@ export default function HomeHeroMobile() {
             </div>
           </div>
           
-          <Motion.a
+          <a
             href={`tel:${cleanedPhone}`}
-            whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 450, damping: 25 }}
-            className="flex items-center justify-center gap-1.5 bg-[var(--brand-navy)] border border-[var(--brand-navy)] !text-white py-2 px-3 rounded-[8px] text-[10px] font-bold uppercase transition hover:bg-[var(--brand)] hover:border-[var(--brand)] hover:!text-[var(--brand-navy)] shrink-0"
+            className="flex items-center justify-center gap-1.5 bg-[var(--brand-navy)] border border-[var(--brand-navy)] !text-white py-2 px-3 rounded-[8px] text-[10px] font-bold uppercase transition-all active:scale-95 hover:bg-[var(--brand)] hover:border-[var(--brand)] hover:!text-[var(--brand-navy)] shrink-0"
           >
             <Icon icon="hugeicons:call" className="w-3.5 h-3.5 !text-white" />
             <span className="!text-white">{c("hero_assistance_btn", "Contact us")}</span>
-          </Motion.a>
-        </Motion.div>
+          </a>
+        </div>
       </div>
     </section>
   );

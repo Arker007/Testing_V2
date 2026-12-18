@@ -1,9 +1,7 @@
-/* eslint-disable no-unused-vars */
 import React from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { motion, AnimatePresence } from "motion/react";
-import { Button, QuoteButton, PWAInstallButton } from "@/shared/ui";
+import { QuoteButton, PWAInstallButton } from "@/shared/ui";
 import { useSite } from "../../../shared/context/SiteContext";
 import styles from "../styles/navbar.module.css";
 
@@ -21,7 +19,6 @@ export default function MobileNavDrawer({
 }) {
   const { cms } = useSite();
   const isPageVisible = (key) => cms?.[key] !== "0";
-  const navigate = useNavigate();
 
   const previousFocusRef = React.useRef(null);
   const drawerRef = React.useRef(null);
@@ -48,36 +45,28 @@ export default function MobileNavDrawer({
     };
   }, [open, setOpen]);
 
+  if (!open) return null;
+
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div
-            className={styles.backdrop}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setOpen(false);
-            }}
-            aria-hidden="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            style={{ backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)" }}
-          />
-          <motion.div
-            ref={drawerRef}
-            id="mobile-drawer"
-            className={styles.mobileCardDrawer}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Mobile navigation menu"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          >
+    <>
+      <div
+        className={styles.backdrop}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpen(false);
+        }}
+        aria-hidden="true"
+        style={{ backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)" }}
+      />
+      <div
+        ref={drawerRef}
+        id="mobile-drawer"
+        className={styles.mobileCardDrawer}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation menu"
+      >
             {/* Optional Search Bar */}
             <form onSubmit={handleSearch} className={styles.dSearch}>
               <Icon icon="hugeicons:search-01" className="w-4 h-4 text-slate-400 shrink-0" />
@@ -101,23 +90,9 @@ export default function MobileNavDrawer({
             </form>
 
         {/* Navigation Items Stack */}
-        <motion.div
-          className={styles.mobileNavStack}
-          initial="hidden"
-          animate="visible"
-          variants={{
-            hidden: { opacity: 0 },
-            visible: {
-              opacity: 1,
-              transition: {
-                staggerChildren: 0.04,
-                delayChildren: 0.1,
-              },
-            },
-          }}
-        >
+        <div className={styles.mobileNavStack}>
           {isPageVisible("nav_show_home") && (
-            <motion.div variants={{ hidden: { opacity: 0, x: -12 }, visible: { opacity: 1, x: 0 } }}>
+            <div>
               <NavLink
                 to="/"
                 end
@@ -128,15 +103,12 @@ export default function MobileNavDrawer({
               >
                 Home
               </NavLink>
-            </motion.div>
+            </div>
           )}
 
           {/* Products Mobile Accordion */}
           {isPageVisible("nav_show_products") && (
-            <motion.div
-              className={styles.dAccordion}
-              variants={{ hidden: { opacity: 0, x: -12 }, visible: { opacity: 1, x: 0 } }}
-            >
+            <div className={styles.dAccordion}>
             <button
               type="button"
               aria-expanded={mobileProductsOpen}
@@ -154,16 +126,11 @@ export default function MobileNavDrawer({
                 }`}
               />
             </button>
-            <AnimatePresence>
-              {mobileProductsOpen && (
-                <motion.div
-                  className={styles.dAccordionContent}
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.25, ease: "easeInOut" }}
-                  style={{ overflow: "hidden" }}
-                >
+            {mobileProductsOpen && (
+              <div
+                className={styles.dAccordionContent}
+                style={{ overflow: "hidden" }}
+              >
                   {categories
                     .map((cat) => {
                       const catSlug = cat.slug || cat.id;
@@ -216,14 +183,13 @@ export default function MobileNavDrawer({
                         </div>
                       );
                     })}
-                </motion.div>
-              )}
-            </AnimatePresence>
-            </motion.div>
+              </div>
+            )}
+            </div>
           )}
 
           {isPageVisible("nav_show_manufacturing") && (
-            <motion.div variants={{ hidden: { opacity: 0, x: -12 }, visible: { opacity: 1, x: 0 } }}>
+            <div>
               <NavLink
                 to="/manufacturing"
                 className={({ isActive }) =>
@@ -233,11 +199,11 @@ export default function MobileNavDrawer({
               >
                 Manufacturing
               </NavLink>
-            </motion.div>
+            </div>
           )}
 
           {isPageVisible("nav_show_sustainability") && (
-            <motion.div variants={{ hidden: { opacity: 0, x: -12 }, visible: { opacity: 1, x: 0 } }}>
+            <div>
               <NavLink
                 to="/sustainability"
                 className={({ isActive }) =>
@@ -247,11 +213,11 @@ export default function MobileNavDrawer({
               >
                 Sustainability
               </NavLink>
-            </motion.div>
+            </div>
           )}
 
           {isPageVisible("nav_show_about") && (
-            <motion.div variants={{ hidden: { opacity: 0, x: -12 }, visible: { opacity: 1, x: 0 } }}>
+            <div>
               <NavLink
                 to="/about"
                 className={({ isActive }) =>
@@ -261,11 +227,11 @@ export default function MobileNavDrawer({
               >
                 About
               </NavLink>
-            </motion.div>
+            </div>
           )}
 
           {isPageVisible("nav_show_contact") && (
-            <motion.div variants={{ hidden: { opacity: 0, x: -12 }, visible: { opacity: 1, x: 0 } }}>
+            <div>
               <NavLink
                 to="/contact"
                 className={({ isActive }) =>
@@ -275,9 +241,9 @@ export default function MobileNavDrawer({
               >
                 Contact
               </NavLink>
-            </motion.div>
+            </div>
           )}
-        </motion.div>
+        </div>
 
         {/* Full-width CTA & PWA Install Actions at Bottom */}
         <div className="pt-4 mt-auto flex flex-col gap-2.5">
@@ -289,9 +255,7 @@ export default function MobileNavDrawer({
             className="w-full !justify-center !py-3"
           />
         </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+      </div>
+    </>
   );
 }

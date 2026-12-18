@@ -2,8 +2,12 @@
  * Auth Service
  * Business logic for user authentication and password updates.
  */
-const bcrypt = require("bcryptjs");
 const authRepository = require("./auth.repository");
+let bcryptLib = null;
+function getBcrypt() {
+  if (!bcryptLib) bcryptLib = require("bcryptjs");
+  return bcryptLib;
+}
 const authMapper = require("./auth.mapper");
 const { createAuthToken } = require("../../infrastructure/security");
 const { invalidate } = require("../../infrastructure/cache/cache");
@@ -19,7 +23,7 @@ class AuthService {
     }
 
     const isMatch = await new Promise((resolve, reject) => {
-      bcrypt.compare(password, user.password, (err, match) => {
+      getBcrypt().compare(password, user.password, (err, match) => {
         if (err) return reject(err);
         resolve(match);
       });
@@ -54,7 +58,7 @@ class AuthService {
     }
 
     const isMatch = await new Promise((resolve, reject) => {
-      bcrypt.compare(currentPassword, user.password, (err, match) => {
+      getBcrypt().compare(currentPassword, user.password, (err, match) => {
         if (err) return reject(err);
         resolve(match);
       });
@@ -65,7 +69,7 @@ class AuthService {
     }
 
     const hashedPassword = await new Promise((resolve, reject) => {
-      bcrypt.hash(newPassword, 10, (err, hash) => {
+      getBcrypt().hash(newPassword, 10, (err, hash) => {
         if (err) return reject(err);
         resolve(hash);
       });

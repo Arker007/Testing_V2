@@ -1,6 +1,5 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { motion as Motion } from "motion/react";
 import { Icon } from "@iconify/react";
 
 /**
@@ -122,12 +121,14 @@ export default function Button({
     !isInteractive ? "opacity-60 cursor-not-allowed pointer-events-none shadow-none" : ""
   } ${className}`.trim();
 
+  const interactiveTransformClass = isInteractive
+    ? "transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
+    : "";
+
   if (as === "link" || to) {
     return (
-      <Motion.div
-        whileHover={isInteractive ? { scale: 1.02 } : undefined}
-        whileTap={isInteractive ? { scale: 0.98 } : undefined}
-        className={isFullWidth ? "w-full block" : "inline-block"}
+      <div
+        className={`${isFullWidth ? "w-full block" : "inline-block"} ${interactiveTransformClass}`.trim()}
       >
         <Link
           to={isInteractive ? to || "/" : "#"}
@@ -141,16 +142,14 @@ export default function Button({
         >
           {content}
         </Link>
-      </Motion.div>
+      </div>
     );
   }
 
   if (as === "a" || href) {
     return (
-      <Motion.div
-        whileHover={isInteractive ? { scale: 1.02 } : undefined}
-        whileTap={isInteractive ? { scale: 0.98 } : undefined}
-        className={isFullWidth ? "w-full block" : "inline-block"}
+      <div
+        className={`${isFullWidth ? "w-full block" : "inline-block"} ${interactiveTransformClass}`.trim()}
       >
         <a
           href={isInteractive ? href || to : "#"}
@@ -164,24 +163,22 @@ export default function Button({
         >
           {content}
         </a>
-      </Motion.div>
+      </div>
     );
   }
 
   return (
-    <Motion.button
+    <button
       type={type}
       disabled={disabled || loading}
       aria-disabled={disabled || loading}
       aria-busy={loading}
       onClick={isInteractive ? onClick : undefined}
-      whileHover={isInteractive ? { scale: 1.02 } : undefined}
-      whileTap={isInteractive ? { scale: 0.98 } : undefined}
-      className={combinedClasses}
+      className={`${combinedClasses} ${interactiveTransformClass}`.trim()}
       style={style}
       {...props}
     >
       {content}
-    </Motion.button>
+    </button>
   );
 }

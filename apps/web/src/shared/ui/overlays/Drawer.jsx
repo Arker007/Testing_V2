@@ -1,8 +1,6 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { motion as Motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
-import { transitionFast, transitionBase } from "../../../shared/constants/motion.constants";
 
 /**
  * Unified Drawer / Sheet Slide-over Panel Component.
@@ -107,26 +105,18 @@ export default function Drawer({
   const currentSize = sizeClasses[placement]?.[size] || sizeClasses.right.md;
   const currentShadow = placementShadows[placement] || placementShadows.right;
 
-  const drawerContent = (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden flex" role="dialog" aria-modal="true">
-          {/* Backdrop */}
-          <Motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: transitionBase }}
-            exit={{ opacity: 0, transition: transitionFast }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
-            onClick={onClose}
-          />
+  const drawerContent = isOpen ? (
+    <div className="fixed inset-0 z-50 overflow-hidden flex" role="dialog" aria-modal="true">
+      {/* Backdrop */}
+      <div
+        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-200"
+        onClick={onClose}
+      />
 
-          {/* Drawer Body */}
-          <Motion.div
-            initial={currentPlacement.initial}
-            animate={{ ...currentPlacement.animate, transition: transitionBase }}
-            exit={{ ...currentPlacement.exit, transition: transitionFast }}
-            className={`relative z-10 flex flex-col bg-[var(--bg-surface)] ${currentShadow} ${currentPlacement.classes} ${currentSize} ${className}`.trim()}
-          >
+      {/* Drawer Body */}
+      <div
+        className={`relative z-10 flex flex-col bg-[var(--bg-surface)] transition-transform duration-200 ${currentShadow} ${currentPlacement.classes} ${currentSize} ${className}`.trim()}
+      >
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-subtle)] shrink-0">
               <div>
@@ -154,11 +144,9 @@ export default function Drawer({
                 {footer}
               </div>
             )}
-          </Motion.div>
-        </div>
-      )}
-    </AnimatePresence>
-  );
+      </div>
+    </div>
+  ) : null;
 
   return typeof document !== "undefined" ? createPortal(drawerContent, document.body) : drawerContent;
 }

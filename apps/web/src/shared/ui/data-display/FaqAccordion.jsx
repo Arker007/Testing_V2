@@ -1,6 +1,4 @@
-/* eslint-disable no-unused-vars */
 import React, { useState, useId } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 
 /**
@@ -72,37 +70,18 @@ export function FaqAccordionItem({
         </button>
       </h3>
 
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            id={panelId}
-            role="region"
-            aria-labelledby={headerId}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{
-              height: "auto",
-              opacity: 1,
-              transition: {
-                height: { duration: 0.25, ease: [0.04, 0.62, 0.23, 0.98] },
-                opacity: { duration: 0.2, delay: 0.05 },
-              },
-            }}
-            exit={{
-              height: 0,
-              opacity: 0,
-              transition: {
-                height: { duration: 0.2, ease: [0.04, 0.62, 0.23, 0.98] },
-                opacity: { duration: 0.15 },
-              },
-            }}
-            className="overflow-hidden"
-          >
-            <div className="px-5 pt-3.5 pb-5 sm:px-6 sm:pt-4 sm:pb-6 text-sm sm:text-[0.9375rem] text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-subtle)]">
-              {children}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {isOpen && (
+        <div
+          id={panelId}
+          role="region"
+          aria-labelledby={headerId}
+          className="overflow-hidden transition-opacity duration-200"
+        >
+          <div className="px-5 pt-3.5 pb-5 sm:px-6 sm:pt-4 sm:pb-6 text-sm sm:text-[0.9375rem] text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-subtle)]">
+            {children}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

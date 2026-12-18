@@ -17,7 +17,7 @@ import QuickViewModal from "../quick-view/QuickViewModal";
 import ProcurementAdvantage from "./ProcurementAdvantage";
 import ProcurementCtaBand from "./ProcurementCtaBand";
 import { BackToTop, Pagination, Button, Divider } from "../../../../shared/ui";
-import { InquiryModal } from "@/features/inquiries";
+import InquiryModal from "@/features/inquiries/components/InquiryModal";
 import { applicationOptions } from "../../constants";
 import {
   getImg,

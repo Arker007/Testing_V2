@@ -1,8 +1,6 @@
 import React, { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { motion as Motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
-import { modalScaleVariants, transitionFast, transitionBase } from "../../../shared/constants/motion.constants";
 
 /**
  * Reusable Modal / Dialog component for overlays and popups.
@@ -71,35 +69,26 @@ export default function Modal({
 
   const selectedSize = sizeClasses[size] || sizeClasses.md;
 
-  const modalContent = (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-[var(--z-modal,1300)] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-          {/* Backdrop */}
-          <Motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: transitionBase }}
-            exit={{ opacity: 0, transition: transitionFast }}
-            className="fixed inset-0 bg-[var(--scrim-overlay)] backdrop-blur-xs"
-            onClick={preventClose ? undefined : onClose}
-            aria-hidden="true"
-          />
+  const modalContent = isOpen ? (
+    <div className="fixed inset-0 z-[var(--z-modal,1300)] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      {/* Backdrop */}
+      <div
+        className="fixed inset-0 bg-[var(--scrim-overlay)] backdrop-blur-xs transition-opacity duration-200"
+        onClick={preventClose ? undefined : onClose}
+        aria-hidden="true"
+      />
 
-          {/* Dialog Container */}
-          <Motion.div
-            ref={dialogRef}
-            tabIndex={-1}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={title ? titleId : undefined}
-            aria-describedby={description ? descriptionId : undefined}
-            aria-label={!title ? "Dialog" : undefined}
-            variants={modalScaleVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className={`relative w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--radius-modal,16px)] shadow-[var(--shadow-modal)] overflow-hidden flex flex-col z-10 m-auto max-h-[min(92vh,90dvh,820px)] focus:outline-none ${selectedSize} ${className}`.trim()}
-          >
+      {/* Dialog Container */}
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        aria-describedby={description ? descriptionId : undefined}
+        aria-label={!title ? "Dialog" : undefined}
+        className={`relative w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--radius-modal,16px)] shadow-[var(--shadow-modal)] overflow-hidden flex flex-col z-10 m-auto max-h-[min(92vh,90dvh,820px)] focus:outline-none transition-all duration-200 ${selectedSize} ${className}`.trim()}
+      >
             {/* Modal Header */}
             {(title || description) && (
               <div className="flex items-start justify-between p-4 sm:p-6 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/50 shrink-0">
@@ -148,11 +137,9 @@ export default function Modal({
                 {footer}
               </div>
             )}
-          </Motion.div>
-        </div>
-      )}
-    </AnimatePresence>
-  );
+      </div>
+    </div>
+  ) : null;
 
   return typeof document !== "undefined" ? createPortal(modalContent, document.body) : modalContent;
 }

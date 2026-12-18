@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { motion as Motion, AnimatePresence } from "motion/react";
 import { useSite, useSiteUI } from "../../../shared/context/SiteContext";
 import { QuoteButton, ScrollProgressBar, PWAInstallButton } from "@/shared/ui";
 import MegaMenu from "./MegaMenu";
@@ -12,7 +11,6 @@ import { ProductService } from "@/features/products";
 import { CategoryService } from "@/features/categories";
 
 const ROUTE_PREFETCHERS = {
-  "/": () => import("../../../pages/Home"),
   "/products": () => import("../../../pages/Products"),
   "/manufacturing": () => import("../../../pages/Manufacturing"),
   "/sustainability": () => import("../../../pages/Sustainability"),
@@ -106,12 +104,12 @@ export default function Navbar() {
 
   useEffect(() => {
     let active = true;
-    const pf = window.__prefetch || {};
-    const categoriesPromise =
-      pf.categories || CategoryService.getAll();
+    const hasPrefetchedProducts = Boolean(
+      typeof window !== "undefined" && window.__prefetch?.products
+    );
 
-    // Load categories immediately to render main navigation
-    categoriesPromise
+    // Load categories immediately via cached service (adopts window.__prefetch.categories once)
+    CategoryService.getAll()
       .then((cd) => {
         if (active && cd?.categories && Array.isArray(cd.categories)) {
           setCategories(cd.categories);
@@ -122,8 +120,7 @@ export default function Navbar() {
     const loadProductsForNav = () => {
       if (productsLoadedRef.current) return;
       productsLoadedRef.current = true;
-      const productsPromise = pf.products || ProductService.getProducts();
-      productsPromise
+      ProductService.getProducts()
         .then((pd) => {
           if (active && pd?.products && Array.isArray(pd.products)) {
             setProducts(pd.products);
@@ -132,7 +129,7 @@ export default function Navbar() {
         .catch(() => {});
     };
 
-    if (pf.products) {
+    if (hasPrefetchedProducts) {
       loadProductsForNav();
       return () => {
         active = false;
@@ -161,8 +158,7 @@ export default function Navbar() {
   useEffect(() => {
     if ((isSearchExpanded || open) && !productsLoadedRef.current) {
       productsLoadedRef.current = true;
-      const pf = window.__prefetch || {};
-      (pf.products || ProductService.getProducts())
+      ProductService.getProducts()
         .then((pd) => {
           if (pd?.products && Array.isArray(pd.products)) {
             setProducts(pd.products);
@@ -346,31 +342,21 @@ export default function Navbar() {
 
               <PWAInstallButton compact className="hidden sm:inline-flex" />
 
-              <Motion.button
+              <button
                 type="button"
-                className={styles.themeToggle}
+                className={`${styles.themeToggle} transition-transform duration-150 hover:scale-110 active:scale-90`}
                 onClick={toggleTheme}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
                 aria-label="Toggle dark mode"
                 title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               >
-                <AnimatePresence mode="wait" initial={false}>
-                  <Motion.div
-                    key={theme}
-                    initial={{ y: -10, opacity: 0, rotate: -45 }}
-                    animate={{ y: 0, opacity: 1, rotate: 0 }}
-                    exit={{ y: 10, opacity: 0, rotate: 45 }}
-                    transition={{ duration: 0.12, ease: "easeOut" }}
-                  >
-                    {theme === "dark" ? (
-                      <Icon icon="hugeicons:sun-01" className="w-5 h-5" />
-                    ) : (
-                      <Icon icon="hugeicons:moon-02" className="w-5 h-5" />
-                    )}
-                  </Motion.div>
-                </AnimatePresence>
-              </Motion.button>
+                <span className="inline-flex items-center justify-center transition-transform duration-150">
+                  {theme === "dark" ? (
+                    <Icon icon="hugeicons:sun-01" className="w-5 h-5" />
+                  ) : (
+                    <Icon icon="hugeicons:moon-02" className="w-5 h-5" />
+                  )}
+                </span>
+              </button>
 
               <div className={styles.headerQuoteBtnWrap}>
                 <QuoteButton
@@ -379,32 +365,25 @@ export default function Navbar() {
                 />
               </div>
 
-              <Motion.button
+              <button
                 type="button"
-                className={styles.mobileMenuBtn}
+                className={`${styles.mobileMenuBtn} transition-transform duration-150 hover:scale-110 active:scale-90`}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
                   setOpen((prev) => !prev);
                 }}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
                 aria-label={open ? "Close navigation menu" : "Open navigation menu"}
                 aria-expanded={open}
               >
-                <Motion.div
-                  key={open ? "close" : "burger"}
-                  initial={{ rotate: open ? -90 : 90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  transition={{ duration: 0.2 }}
-                >
+                <span className="inline-flex items-center justify-center transition-transform duration-200">
                   {open ? (
                     <Icon icon="hugeicons:cancel-circle" className="w-6 h-6 pointer-events-none" />
                   ) : (
                     <Icon icon="hugeicons:menu-01" className="w-6 h-6 pointer-events-none" />
                   )}
-                </Motion.div>
-              </Motion.button>
+                </span>
+              </button>
             </div>
           </div>
         </div>

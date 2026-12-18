@@ -1,7 +1,6 @@
 import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { motion as Motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { OptimizedImage } from "@/shared/ui";
 import {
   HERO_ICON_MAP as iconMap,
@@ -10,119 +9,7 @@ import {
 } from "../../hooks/useHeroCarousel";
 import styles from "./Hero.module.css";
 
-// Curated cinematic animation variants
-const textContainerVariants = {
-  initial: { opacity: 0 },
-  animate: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.04,
-    },
-  },
-  exit: {
-    opacity: 0,
-    y: -8,
-    transition: {
-      duration: 0.22,
-      ease: [0.32, 0, 0.67, 0],
-    },
-  },
-};
-
-const badgeVariants = {
-  initial: { opacity: 0, y: -10, scale: 0.96 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
-  },
-};
-
-const titlePartVariants = {
-  initial: { opacity: 0, y: 12 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
-  },
-};
-
-const underlineVariants = {
-  initial: { opacity: 0, scaleX: 0, transformOrigin: "left" },
-  animate: {
-    opacity: 1,
-    scaleX: 1,
-    transformOrigin: "left",
-    transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.1 },
-  },
-};
-
-const descVariants = {
-  initial: { opacity: 0, y: 12 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1], delay: 0.15 },
-  },
-};
-
-const featurePanelVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.07,
-      delayChildren: 0.12,
-    },
-  },
-  exit: {
-    opacity: 0,
-    transition: { duration: 0.2 },
-  },
-};
-
-const featureItemVariants = {
-  hidden: { opacity: 0, y: 14, scale: 0.94 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: "spring",
-      stiffness: 320,
-      damping: 24,
-    },
-  },
-};
-
-// Hexagon product image variants synchronized with text container cadence
-const hexagonImageVariants = {
-  initial: { opacity: 0, scale: 0.92, y: 8 },
-  animate: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: {
-      duration: 0.38,
-      ease: [0.16, 1, 0.3, 1],
-      delay: 0.04, // Perfectly aligned with headline titlePartVariants entrance
-    },
-  },
-  exit: {
-    opacity: 0,
-    scale: 1.04,
-    y: -6,
-    transition: {
-      duration: 0.22, // Matches textContainerVariants exit duration precisely
-      ease: [0.32, 0, 0.67, 0],
-    },
-  },
-};
-
 export default function HomeHero() {
-  const shouldReduceMotion = useReducedMotion();
   const {
     c,
     openInquiryModal,
@@ -135,6 +22,7 @@ export default function HomeHero() {
     handlePrev,
     handleNext,
     backdropImage,
+    loadSlideFallback,
   } = useHeroCarousel({ intervalMs: 8000 });
 
   const heroRef = useRef(null);
@@ -158,15 +46,18 @@ export default function HomeHero() {
         style={{ clipPath: "polygon(0 0, 62% 0, 48% 100%, 0 100%)" }}
         aria-hidden="true"
       >
-        <img
-          src={backdropImage}
-          alt=""
-          width="1600"
-          height="900"
-          className="w-full h-full object-cover object-center opacity-60 brightness-85 contrast-105 mix-blend-luminosity scale-105 pointer-events-none"
-          loading="eager"
-          decoding="async"
-        />
+        {backdropImage && (
+          <img
+            src={backdropImage}
+            alt=""
+            width="1600"
+            height="900"
+            className="w-full h-full object-cover object-center opacity-60 brightness-85 contrast-105 mix-blend-luminosity scale-105 pointer-events-none"
+            loading="lazy"
+            fetchPriority="low"
+            decoding="async"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-r from-[var(--neutral-950)]/60 via-transparent to-[var(--neutral-950)]/50 pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-t from-[var(--neutral-950)]/70 via-transparent to-[var(--neutral-950)]/40 pointer-events-none" />
       </div>
@@ -180,99 +71,74 @@ export default function HomeHero() {
         <div className={styles.heroGrid}>
           {/* Left Content Column */}
           <div className={styles.heroLeft}>
-            <AnimatePresence mode="wait" initial={false}>
-              <Motion.div
-                key={current}
-                variants={textContainerVariants}
-                initial={isFirstRender ? false : "initial"}
-                animate="animate"
-                exit="exit"
-                className={styles.heroLeftTopGroup}
-              >
-                {/* Manufacturer Badge */}
-                <Motion.div variants={badgeVariants} className={styles.badge}>
-                  <div className={styles.badgeIconWrapper}>
-                    <Icon icon="hugeicons:factory" className={styles.badgeIcon} />
-                  </div>
-                  <span className={styles.badgeText}>{activeSlide.badge}</span>
-                </Motion.div>
+            <div
+              key={current}
+              className={styles.heroLeftTopGroup}
+            >
+              {/* Manufacturer Badge */}
+              <div className={styles.badge}>
+                <div className={styles.badgeIconWrapper}>
+                  <Icon icon="hugeicons:factory" className={styles.badgeIcon} />
+                </div>
+                <span className={styles.badgeText}>{activeSlide.badge}</span>
+              </div>
 
-                {/* Headline */}
-                <h1 className={styles.headline}>
-                  <Motion.span variants={titlePartVariants} className={styles.titleLime}>
-                    {activeSlide.titleLime}
-                  </Motion.span>
-                  <Motion.span variants={titlePartVariants} className={styles.titleWhite}>
-                    {activeSlide.titleWhite}
-                  </Motion.span>
-                </h1>
+              {/* Headline */}
+              <h1 className={styles.headline}>
+                <span className={styles.titleLime}>
+                  {activeSlide.titleLime}
+                </span>
+                <span className={styles.titleWhite}>
+                  {activeSlide.titleWhite}
+                </span>
+              </h1>
 
-                {/* Headline Underline Accent */}
-                <Motion.div variants={underlineVariants} className={styles.underlineAccent}>
-                  <span className={styles.underlineLine} />
-                  <span className={styles.underlineDot} />
-                </Motion.div>
+              {/* Headline Underline Accent */}
+              <div className={styles.underlineAccent}>
+                <span className={styles.underlineLine} />
+                <span className={styles.underlineDot} />
+              </div>
 
-                {/* Description */}
-                <Motion.p variants={descVariants} className={styles.description}>
-                  {activeSlide.desc}
-                </Motion.p>
-              </Motion.div>
-            </AnimatePresence>
+              {/* Description */}
+              <p className={styles.description}>
+                {activeSlide.desc}
+              </p>
+            </div>
 
             {/* Feature Panel */}
-            <AnimatePresence mode="wait" initial={false}>
-              <Motion.div
-                key={`features-${current}`}
-                variants={featurePanelVariants}
-                initial={isFirstRender ? false : "hidden"}
-                animate="visible"
-                exit="exit"
-                className={styles.featurePanel}
-              >
-                {activeSlide.features.map((feat, idx) => {
-                  const iconName = iconMap[feat.icon] || "hugeicons:security-check";
-                  return (
-                    <Motion.div
-                      key={idx}
-                      variants={featureItemVariants}
-                      whileHover={shouldReduceMotion ? {} : { y: -3, transition: { duration: 0.2 } }}
-                      className={styles.featureColumn}
+            <div
+              key={`features-${current}`}
+              className={styles.featurePanel}
+            >
+              {activeSlide.features.map((feat, idx) => {
+                const iconName = iconMap[feat.icon] || "hugeicons:security-check";
+                return (
+                  <div
+                    key={idx}
+                    className={`${styles.featureColumn} transition-transform duration-200 hover:-translate-y-0.5`}
+                  >
+                    <div
+                      className={`${styles.featureIconRing} transition-transform duration-200 hover:scale-110`}
                     >
-                      <Motion.div
-                        whileHover={shouldReduceMotion ? {} : { scale: 1.1 }}
-                        transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                        className={styles.featureIconRing}
-                      >
-                        <Icon icon={iconName} className={styles.featureIcon} />
-                      </Motion.div>
-                      <span className={styles.featureTitle}>{feat.title}</span>
-                      <p className={styles.featureDesc}>{feat.text}</p>
-                    </Motion.div>
-                  );
-                })}
-              </Motion.div>
-            </AnimatePresence>
+                      <Icon icon={iconName} className={styles.featureIcon} />
+                    </div>
+                    <span className={styles.featureTitle}>{feat.title}</span>
+                    <p className={styles.featureDesc}>{feat.text}</p>
+                  </div>
+                );
+              })}
+            </div>
 
             {/* CTA Row & Actions */}
             <div className={styles.ctaRow}>
-              <Motion.div
-                whileHover={shouldReduceMotion ? {} : { scale: 1.03 }}
-                whileTap={shouldReduceMotion ? {} : { scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 400, damping: 22 }}
-                className="inline-block"
-              >
+              <div className="inline-block transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]">
                 <Link to="/products" className="exploreBtnGlobal">
                   <span>{c("hero_cta_primary", "Explore products")}</span>
-                  <Motion.span
-                    animate={shouldReduceMotion ? {} : { x: [0, 4, 0] }}
-                    transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-                    className="inline-flex items-center"
-                  >
+                  <span className="inline-flex items-center transition-transform duration-200">
                     <Icon icon="hugeicons:arrow-right-01" className="exploreBtnArrowGlobal" />
-                  </Motion.span>
+                  </span>
                 </Link>
-              </Motion.div>
+              </div>
               <button
                 type="button"
                 onClick={() =>
@@ -323,17 +189,11 @@ export default function HomeHero() {
                 </button>
 
                 {/* Hexagonal Geometric SVG Frame with Full-Screen Clipped Image and 3D Pedestal Stage */}
-                <Motion.svg
+                <svg
                   className={styles.productFrameSvg}
                   viewBox="0 0 500 520"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
-                  animate={shouldReduceMotion ? {} : { y: [0, -6, 0] }}
-                  transition={{
-                    duration: 6,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
                 >
                   <defs>
                     {/* Radial Spotlight Gradient for Product Stage */}
@@ -399,43 +259,38 @@ export default function HomeHero() {
                           }}
                         />
 
-                        <AnimatePresence mode="wait" initial={false}>
-                          <Motion.div
-                            key={current}
-                            variants={hexagonImageVariants}
-                            initial={isFirstRender ? false : "initial"}
-                            animate="animate"
-                            exit="exit"
+                        <div
+                          key={current}
+                          style={{
+                            position: "absolute",
+                            inset: 0,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            padding: "20px",
+                            zIndex: 2,
+                          }}
+                        >
+                          <OptimizedImage
+                            src={getOptimizedHeroImage(activeSlide.image)}
+                            fallbackSrc={activeSlide.fallbackSrc}
+                            onError={() => loadSlideFallback(current)}
+                            alt={activeSlide.titleWhite}
+                            loading="eager"
+                            fetchPriority="high"
+                            instant={isFirstRender}
+                            showSkeleton={false}
+                            width="500"
+                            height="500"
                             style={{
-                              position: "absolute",
-                              inset: 0,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              padding: "20px",
-                              zIndex: 2,
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "contain",
+                              display: "block",
+                              filter: "none",
                             }}
-                          >
-                            <OptimizedImage
-                              src={getOptimizedHeroImage(activeSlide.image)}
-                              fallbackSrc={activeSlide.fallbackSrc}
-                              alt={activeSlide.titleWhite}
-                              loading="eager"
-                              fetchPriority="high"
-                              instant={isFirstRender}
-                              showSkeleton={false}
-                              width="500"
-                              height="500"
-                              style={{
-                                width: "100%",
-                                height: "100%",
-                                objectFit: "contain",
-                                display: "block",
-                                filter: "none",
-                              }}
-                            />
-                          </Motion.div>
-                        </AnimatePresence>
+                          />
+                        </div>
                       </div>
                     </foreignObject>
                   </g>
@@ -453,7 +308,7 @@ export default function HomeHero() {
                     stroke="var(--brand)"
                     strokeWidth="2.5"
                   />
-                </Motion.svg>
+                </svg>
               </div>
 
               {/* Bottom Controls Row: Pagination Dots + Assistance Card */}
@@ -462,13 +317,11 @@ export default function HomeHero() {
                 <div className={styles.paginationDots}>
                   <div className={styles.paginationTrack}>
                     {slides.map((slide, idx) => (
-                      <Motion.button
+                      <button
+                        type="button"
                         key={idx}
                         onClick={() => setCurrent(idx)}
-                        whileHover={shouldReduceMotion ? {} : { scale: 1.25 }}
-                        whileTap={shouldReduceMotion ? {} : { scale: 0.85 }}
-                        transition={{ type: "spring", stiffness: 500, damping: 28 }}
-                        className={`${styles.paginationDot} ${
+                        className={`${styles.paginationDot} transition-transform duration-150 hover:scale-125 active:scale-90 ${
                           idx === current ? styles.paginationDotActive : ""
                         }`}
                         aria-label={`Go to slide ${idx + 1}: ${slide.titleWhite}`}
@@ -479,35 +332,26 @@ export default function HomeHero() {
                 </div>
 
                 {/* Floating Assistance Card */}
-                <Motion.div
-                  className={styles.assistanceCard}
-                  whileHover={shouldReduceMotion ? {} : { y: -3, boxShadow: "var(--shadow-lg)" }}
-                  transition={{ type: "spring", stiffness: 350, damping: 20 }}
+                <div
+                  className={`${styles.assistanceCard} transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lg)]`}
                 >
-                  <Motion.div
-                    className={styles.assistanceIconCircle}
-                    whileHover={shouldReduceMotion ? {} : { rotate: [0, -8, 8, 0] }}
-                    transition={{ duration: 0.4 }}
-                  >
+                  <div className={styles.assistanceIconCircle}>
                     <Icon icon="hugeicons:customer-service" className="w-5 h-5 text-white" />
-                  </Motion.div>
+                  </div>
                   <div className={styles.assistanceTextGroup}>
                     <span className={styles.assistanceLabel}>{c("hero_assistance_title", "Need assistance?")}</span>
                     <span className={styles.assistanceSub}>
                       {c("hero_assistance_sub", "Our team is ready to help you find the right solution.")}
                     </span>
                   </div>
-                  <Motion.a
+                  <a
                     href={`tel:${cleanedPhone}`}
-                    className={styles.assistanceBtn}
-                    whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
-                    whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
-                    transition={{ type: "spring", stiffness: 450, damping: 25 }}
+                    className={`${styles.assistanceBtn} transition-transform duration-150 hover:scale-105 active:scale-95`}
                   >
                     <Icon icon="hugeicons:call" className="w-3.5 h-3.5 text-inherit" />
                     <span>{c("hero_assistance_btn", "Contact us")}</span>
-                  </Motion.a>
-                </Motion.div>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
