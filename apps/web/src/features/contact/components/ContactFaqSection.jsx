@@ -1,7 +1,5 @@
-/* eslint-disable no-unused-vars */
 import React from "react";
 import { Link } from "react-router-dom";
-import { motion } from "motion/react";
 import { Icon } from "@iconify/react";
 import { useSite } from "../../../shared/context/SiteContext";
 import { Badge, CtaCard, FaqAccordion } from "@/shared/ui";
@@ -31,13 +29,7 @@ export default function ContactFaqSection() {
       <section className="py-14 sm:py-20 bg-[var(--bg-canvas)] border-t border-[var(--border-subtle)]/60 transition-colors">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Heading */}
-          <motion.div
-            className="text-center mb-10 sm:mb-12"
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.4 }}
-          >
+          <div className="text-center mb-10 sm:mb-12">
             <div className="flex justify-center mb-3">
               <Badge variant="eyebrow" size="lg">
                 Got Questions?
@@ -49,7 +41,7 @@ export default function ContactFaqSection() {
             <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed">
               Clear answers regarding minimum orders, custom options, export compliance, and delivery.
             </p>
-          </motion.div>
+          </div>
 
           {/* Accordion FAQ List without icons and category badges */}
           <FaqAccordion items={accordionItems} defaultOpenIndex={0} allowMultiple={true} />
@@ -69,14 +61,14 @@ export default function ContactFaqSection() {
               href={waLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[var(--radius-btn,6px)] bg-[var(--color-whatsapp)] hover:bg-[var(--whatsapp-hover)] text-white font-bold text-sm shadow-sm transition-all whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[var(--radius-btn,6px)] bg-[var(--color-whatsapp)] hover:bg-[var(--whatsapp-hover)] text-white font-bold text-sm shadow-sm transition-[background-color,transform] whitespace-nowrap"
             >
               <WhatsAppIcon />
               <span>Chat on WhatsApp</span>
             </a>
             <Link
               to="/products"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[var(--radius-btn,6px)] border border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)] hover:bg-[var(--bg-surface-tertiary)] hover:border-[var(--border-default)] text-[var(--text-primary)] text-sm font-bold transition-all shadow-2xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[var(--radius-btn,6px)] border border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)] hover:bg-[var(--bg-surface-tertiary)] hover:border-[var(--border-default)] text-[var(--text-primary)] text-sm font-bold transition-[background-color,border-color,color] shadow-2xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
             >
               <CatalogIcon />
               <span>Explore Catalog</span>

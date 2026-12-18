@@ -1,19 +1,13 @@
 import React from "react";
-// eslint-disable-next-line no-unused-vars
-import { motion } from "motion/react";
 import { Icon } from "@iconify/react";
 import { Badge } from "@/shared/ui";
 import { ContactInfoItem } from "./ContactInfoItem";
 import styles from "../styles/contact-info-cards.module.css";
 
 const WhatsAppIcon = () => (
-  <motion.div
-    animate={{ scale: [1, 1.1, 1] }}
-    transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-    className="shrink-0"
-  >
+  <span className="shrink-0 transition-transform duration-200 group-hover:scale-110">
     <Icon icon="hugeicons:chat-01" className="w-5 h-5" />
-  </motion.div>
+  </span>
 );
 
 export default function ContactInfoColumn({
@@ -48,10 +42,6 @@ export default function ContactInfoColumn({
           copyKey="addr"
           copiedKey={copiedKey}
           handleCopy={handleCopy}
-          iconAnimation={{
-            whileHover: { y: -4, scale: 1.1 },
-            transition: { type: "spring", stiffness: 400, damping: 15 },
-          }}
         />
 
         <ContactInfoItem
@@ -61,10 +51,6 @@ export default function ContactInfoColumn({
           copyKey="phone"
           copiedKey={copiedKey}
           handleCopy={handleCopy}
-          iconAnimation={{
-            whileHover: { rotate: [0, -15, 15, -15, 15, 0] },
-            transition: { duration: 0.5, ease: "easeInOut" },
-          }}
         />
 
         <ContactInfoItem
@@ -74,20 +60,12 @@ export default function ContactInfoColumn({
           copyKey="email"
           copiedKey={copiedKey}
           handleCopy={handleCopy}
-          iconAnimation={{
-            whileHover: { scale: 1.15, y: -2 },
-            transition: { type: "spring", stiffness: 400, damping: 15 },
-          }}
         />
 
         <ContactInfoItem
           iconName="hugeicons:clock-01"
           label="Working Hours"
           value="Monday – Saturday: 9:00 AM – 6:00 PM"
-          iconAnimation={{
-            whileHover: { rotate: 180 },
-            transition: { duration: 0.6, ease: "easeInOut" },
-          }}
         />
       </div>
 
@@ -102,7 +80,7 @@ export default function ContactInfoColumn({
           href={waLink}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${styles.waButton} flex items-center justify-center gap-2`}
+          className={`${styles.waButton} group flex items-center justify-center gap-2`}
         >
           <WhatsAppIcon /> Chat on WhatsApp
         </a>

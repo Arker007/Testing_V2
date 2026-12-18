@@ -9,6 +9,7 @@ function getBcrypt() {
   return bcryptLib;
 }
 const authMapper = require("./auth.mapper");
+const { env } = require("../../config/env");
 const { createAuthToken } = require("../../infrastructure/security");
 const { invalidate } = require("../../infrastructure/cache/cache");
 
@@ -17,6 +18,14 @@ class AuthService {
    * Authenticate user login credentials.
    */
   async login(username, password) {
+    if (env.IS_PROD && !env.AUTH_SECRET_CONFIGURED) {
+      return {
+        success: false,
+        status: 503,
+        message: "Admin authentication is unavailable until AUTH_TOKEN_SECRET or JWT_SECRET is configured.",
+      };
+    }
+
     const user = await authRepository.findByUsername(username);
     if (!user) {
       return { success: false, status: 401, message: "Invalid credentials" };

@@ -1,16 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Icon } from "@iconify/react";
+
+const RADIUS = 20;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 /**
  * BackToTop Button Component
  *
  * Smoothly scrolls to the top of the page when clicked.
  * Automatically appears when the user scrolls beyond the specified threshold.
- *
- * @param {Object} props
- * @param {number} [props.threshold=350] - Scroll position in px to reveal the button
- * @param {string} [props.className=""] - Additional class names
- * @param {boolean} [props.showProgress=true] - Whether to render a radial progress indicator
  */
 export default function BackToTop({
   threshold = 350,
@@ -18,37 +16,63 @@ export default function BackToTop({
   showProgress = true,
 }) {
   const [isVisible, setIsVisible] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const circleRef = useRef(null);
+  const maxScrollRef = useRef(0);
 
   useEffect(() => {
-    let ticking = false;
+    const measureMaxScroll = () => {
+      maxScrollRef.current = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+    };
 
-    const handleScrollThrottled = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const currentScrollY = window.scrollY || document.documentElement.scrollTop;
-          const totalHeight =
-            document.documentElement.scrollHeight - window.innerHeight;
+    const syncScrollState = () => {
+      const currentScrollY = window.scrollY || document.documentElement.scrollTop;
+      const shouldShow = currentScrollY > threshold;
+      setIsVisible((prev) => (prev !== shouldShow ? shouldShow : prev));
 
-          setIsVisible(currentScrollY > threshold);
-
-          if (totalHeight > 0) {
-            const progress = Math.min(100, Math.max(0, (currentScrollY / totalHeight) * 100));
-            setScrollProgress(progress);
-          }
-          ticking = false;
-        });
-        ticking = true;
+      if (circleRef.current) {
+        const totalHeight = maxScrollRef.current;
+        const ratio = totalHeight > 0 ? Math.min(1, Math.max(0, currentScrollY / totalHeight)) : 0;
+        circleRef.current.style.strokeDashoffset = String(
+          CIRCUMFERENCE - ratio * CIRCUMFERENCE
+        );
       }
     };
 
+    measureMaxScroll();
+    syncScrollState();
+
+    let ticking = false;
+    const handleScrollThrottled = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          syncScrollState();
+          ticking = false;
+        });
+      }
+    };
+
+    const handleResize = () => {
+      measureMaxScroll();
+      syncScrollState();
+    };
+
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(handleResize);
+      resizeObserver.observe(document.documentElement);
+    }
+
     window.addEventListener("scroll", handleScrollThrottled, { passive: true });
-    // Initial call
-    const currentScrollY = window.scrollY || document.documentElement.scrollTop;
-    setIsVisible(currentScrollY > threshold);
+    window.addEventListener("resize", handleResize, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", handleScrollThrottled);
+      window.removeEventListener("resize", handleResize);
+      if (resizeObserver) resizeObserver.disconnect();
     };
   }, [threshold]);
 
@@ -59,11 +83,6 @@ export default function BackToTop({
     });
   };
 
-  // SVG circular progress calculation
-  const radius = 20;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (scrollProgress / 100) * circumference;
-
   if (!isVisible) return null;
 
   return (
@@ -71,7 +90,7 @@ export default function BackToTop({
       type="button"
       id="back-to-top-button"
       onClick={scrollToTop}
-      className={`fixed z-40 flex items-center justify-center rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 shadow-md hover:shadow-xl hover:scale-105 hover:-translate-y-0.5 active:scale-95 backdrop-blur-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] group cursor-pointer bottom-20 right-4 sm:bottom-8 sm:right-8 w-12 h-12 ${className}`}
+      className={`fixed z-40 flex items-center justify-center rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 shadow-md hover:shadow-xl hover:scale-105 hover:-translate-y-0.5 active:scale-95 backdrop-blur-md transition-[transform,box-shadow,background-color,border-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] group cursor-pointer bottom-20 right-4 sm:bottom-8 sm:right-8 w-12 h-12 ${className}`}
       aria-label="Back to top"
       title="Back to top"
     >
@@ -81,25 +100,24 @@ export default function BackToTop({
           viewBox="0 0 48 48"
           aria-hidden="true"
         >
-          {/* Background circle */}
           <circle
             cx="24"
             cy="24"
-            r={radius}
+            r={RADIUS}
             className="stroke-slate-200/50 dark:stroke-slate-700/50 fill-transparent"
             strokeWidth="2.5"
           />
-          {/* Animated Progress circle */}
           <circle
+            ref={circleRef}
             cx="24"
             cy="24"
-            r={radius}
-            className="stroke-[var(--brand)] fill-transparent transition-all duration-100 ease-out"
+            r={RADIUS}
+            className="stroke-[var(--brand)] fill-transparent"
             strokeWidth="2.5"
             strokeLinecap="round"
             style={{
-              strokeDasharray: circumference,
-              strokeDashoffset,
+              strokeDasharray: CIRCUMFERENCE,
+              strokeDashoffset: CIRCUMFERENCE,
             }}
           />
         </svg>
@@ -113,3 +131,4 @@ export default function BackToTop({
     </button>
   );
 }
+

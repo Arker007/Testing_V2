@@ -1,6 +1,4 @@
 import React, { useState } from "react";
-// eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 import { useSite } from "../../../shared/context/SiteContext";
 import { testimonials } from "../constants";
@@ -39,37 +37,31 @@ export default function TestimonialsSection() {
 
         <div className="max-w-3xl relative z-10">
           <div className="min-h-[160px] flex flex-col justify-between">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentSlide}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.3 }}
-                className="space-y-6"
-              >
-                <p className="text-lg sm:text-xl text-[var(--text-primary)] italic font-medium leading-relaxed">
-                  "{testimonials[currentSlide].quote}"
-                </p>
+            <div
+              key={currentSlide}
+              className="space-y-6"
+            >
+              <p className="text-lg sm:text-xl text-[var(--text-primary)] italic font-medium leading-relaxed">
+                "{testimonials[currentSlide].quote}"
+              </p>
 
-                <div className="flex items-center gap-4 pt-2">
-                  <img
-                    src={testimonials[currentSlide].avatar}
-                    alt={testimonials[currentSlide].author}
-                    className="w-12 h-12 rounded-avatar object-cover border-2 border-[var(--brand-primary)] shadow-sm"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div>
-                    <span className="block font-bold text-[var(--text-primary)] text-base">
-                      {testimonials[currentSlide].author}
-                    </span>
-                    <p className="text-xs text-[var(--text-secondary)] font-medium">
-                      {testimonials[currentSlide].role}
-                    </p>
-                  </div>
+              <div className="flex items-center gap-4 pt-2">
+                <img
+                  src={testimonials[currentSlide].avatar}
+                  alt={testimonials[currentSlide].author}
+                  className="w-12 h-12 rounded-avatar object-cover border-2 border-[var(--brand-primary)] shadow-sm"
+                  referrerPolicy="no-referrer"
+                />
+                <div>
+                  <span className="block font-bold text-[var(--text-primary)] text-base">
+                    {testimonials[currentSlide].author}
+                  </span>
+                  <p className="text-xs text-[var(--text-secondary)] font-medium">
+                    {testimonials[currentSlide].role}
+                  </p>
                 </div>
-              </motion.div>
-            </AnimatePresence>
+              </div>
+            </div>
           </div>
 
           {/* Controls */}
@@ -78,7 +70,7 @@ export default function TestimonialsSection() {
               type="button"
               onClick={prevSlide}
               aria-label="Previous testimonial"
-              className="w-10 h-10 rounded-[var(--radius-btn,6px)] border border-[var(--border-default)] hover:border-[var(--brand-primary)] bg-[var(--bg-surface)] hover:bg-[var(--brand-primary)] text-[var(--text-primary)] hover:text-[var(--action-primary-text)] flex items-center justify-center transition-all duration-200 shadow-xs active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+              className="w-10 h-10 rounded-[var(--radius-btn,6px)] border border-[var(--border-default)] hover:border-[var(--brand-primary)] bg-[var(--bg-surface)] hover:bg-[var(--brand-primary)] text-[var(--text-primary)] hover:text-[var(--action-primary-text)] flex items-center justify-center transition-[transform,background-color,border-color,color] duration-200 shadow-xs active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
             >
               <Icon icon="hugeicons:arrow-left-01" className="w-4 h-4" />
             </button>
@@ -89,7 +81,7 @@ export default function TestimonialsSection() {
               type="button"
               onClick={nextSlide}
               aria-label="Next testimonial"
-              className="w-10 h-10 rounded-[var(--radius-btn,6px)] border border-[var(--border-default)] hover:border-[var(--brand-primary)] bg-[var(--bg-surface)] hover:bg-[var(--brand-primary)] text-[var(--text-primary)] hover:text-[var(--action-primary-text)] flex items-center justify-center transition-all duration-200 shadow-xs active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+              className="w-10 h-10 rounded-[var(--radius-btn,6px)] border border-[var(--border-default)] hover:border-[var(--brand-primary)] bg-[var(--bg-surface)] hover:bg-[var(--brand-primary)] text-[var(--text-primary)] hover:text-[var(--action-primary-text)] flex items-center justify-center transition-[transform,background-color,border-color,color] duration-200 shadow-xs active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
             >
               <Icon icon="hugeicons:arrow-right-01" className="w-4 h-4" />
             </button>

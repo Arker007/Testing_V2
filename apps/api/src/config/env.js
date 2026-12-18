@@ -43,23 +43,33 @@ function parseEnv(rawEnv = process.env) {
     (data.AUTH_TOKEN_SECRET && data.AUTH_TOKEN_SECRET.trim()) ||
     (data.JWT_SECRET && data.JWT_SECRET.trim()) ||
     "";
+  const authSecretConfigured = Boolean(explicitSecret);
 
-  if (data.NODE_ENV === "production" && !explicitSecret) {
-    throw new Error("AUTH_TOKEN_SECRET or JWT_SECRET is required in production");
-  }
-
-  const resolvedSecret = explicitSecret || EPHEMERAL_SECRET;
+  // Never mint tokens with an ephemeral per-process secret in production;
+  // leave JWT_SECRET empty so public endpoints boot while admin auth fails closed.
+  const resolvedSecret = authSecretConfigured
+    ? explicitSecret
+    : data.NODE_ENV === "production"
+      ? ""
+      : EPHEMERAL_SECRET;
 
   return {
     ...data,
     IS_PROD: data.NODE_ENV === "production",
     IS_DEV: data.NODE_ENV === "development",
     IS_TEST: data.NODE_ENV === "test",
+    AUTH_SECRET_CONFIGURED: authSecretConfigured,
     JWT_SECRET: resolvedSecret,
   };
 }
 
 const env = parseEnv(process.env);
+
+if (env.IS_PROD && !env.AUTH_SECRET_CONFIGURED) {
+  console.warn(
+    "⚠️ AUTH_TOKEN_SECRET or JWT_SECRET is not set in production; public routes remain available while admin authentication is disabled."
+  );
+}
 
 module.exports = {
   env,

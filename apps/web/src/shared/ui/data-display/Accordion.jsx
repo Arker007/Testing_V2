@@ -31,7 +31,7 @@ export function AccordionItem({
 
   return (
     <div
-      className={`group rounded-[var(--radius-card,8px)] overflow-hidden border transition-all duration-200 bg-[var(--bg-surface)] ${
+      className={`group rounded-[var(--radius-card,8px)] overflow-hidden border transition-[border-color,box-shadow] duration-200 bg-[var(--bg-surface)] ${
         isOpen
           ? "border-[var(--border-default)] !border-l-4 !border-l-[var(--brand-primary)] shadow-xs bg-[var(--bg-surface)]"
           : "border-[var(--border-subtle)] hover:border-[var(--border-default)] hover:shadow-2xs"

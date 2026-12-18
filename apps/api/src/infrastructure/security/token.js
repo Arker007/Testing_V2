@@ -9,6 +9,17 @@ const TOKEN_SECRET = env.JWT_SECRET;
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 const AUTH_COOKIE_NAME = "ve_admin_session";
 
+function assertSigningSecret() {
+  if (!TOKEN_SECRET) {
+    const err = new Error("AUTH_TOKEN_SECRET or JWT_SECRET is required in production");
+    err.statusCode = 503;
+    err.isOperational = true;
+    err.code = "AUTH_NOT_CONFIGURED";
+    throw err;
+  }
+  return TOKEN_SECRET;
+}
+
 function base64UrlEncode(input) {
   return Buffer.from(input)
     .toString("base64")
@@ -46,6 +57,7 @@ function parseCookies(cookieHeader) {
 }
 
 function createAuthToken(username, role = "admin", tokenVersion = 0) {
+  const secret = assertSigningSecret();
   const payload = {
     u: username,
     r: role,
@@ -55,7 +67,7 @@ function createAuthToken(username, role = "admin", tokenVersion = 0) {
   };
   const encodedPayload = base64UrlEncode(JSON.stringify(payload));
   const signature = crypto
-    .createHmac("sha256", TOKEN_SECRET)
+    .createHmac("sha256", secret)
     .update(encodedPayload)
     .digest("hex");
 
@@ -63,6 +75,7 @@ function createAuthToken(username, role = "admin", tokenVersion = 0) {
 }
 
 function verifyAuthToken(token) {
+  const secret = assertSigningSecret();
   if (!token || typeof token !== "string") {
     throw new Error("Invalid token");
   }
@@ -79,7 +92,7 @@ function verifyAuthToken(token) {
   }
 
   const expectedSig = crypto
-    .createHmac("sha256", TOKEN_SECRET)
+    .createHmac("sha256", secret)
     .update(encodedPayload)
     .digest("hex");
 

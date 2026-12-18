@@ -1,7 +1,5 @@
-/* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Icon } from "@iconify/react";
-import { motion, AnimatePresence } from "motion/react";
 import {
   Input,
   Textarea,
@@ -190,30 +188,22 @@ export default function TimedInquiryModal() {
     }
   };
 
+  if (!isOpen) return null;
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          className={styles.overlay}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) handleClose();
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="timed-inquiry-title"
-        >
-          <motion.div
-            className={styles.modalDialog}
-            id="modal-enquiry-card"
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 16 }}
-            transition={{ type: "spring", damping: 28, stiffness: 360 }}
-          >
+    <div
+      className={styles.overlay}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="timed-inquiry-title"
+    >
+      <div
+        className={styles.modalDialog}
+        id="modal-enquiry-card"
+      >
             {/* Modal Header */}
             <div className={styles.modalHeader}>
               <div className="pr-4 min-w-0 flex-1">
@@ -360,7 +350,7 @@ export default function TimedInquiryModal() {
 
                       {/* Phone */}
                       <FormField label="Phone" htmlFor="modalPhone" required>
-                        <div className="flex items-center rounded-[var(--radius-input,6px)] border border-[var(--border-default)] bg-[var(--bg-surface)] focus-within:border-[var(--brand-primary)] focus-within:ring-2 focus-within:ring-[var(--brand-primary)]/20 transition-all overflow-hidden h-9 min-h-[36px]">
+                        <div className="flex items-center rounded-[var(--radius-input,6px)] border border-[var(--border-default)] bg-[var(--bg-surface)] focus-within:border-[var(--brand-primary)] focus-within:ring-2 focus-within:ring-[var(--brand-primary)]/20 transition-[border-color,box-shadow] overflow-hidden h-9 min-h-[36px]">
                           <div className="relative flex items-center h-full shrink-0 border-r border-[var(--border-default)] bg-[var(--bg-surface-secondary)]">
                             <select
                               id="modalPhonePrefix"
@@ -504,10 +494,8 @@ export default function TimedInquiryModal() {
                 </div>
               </form>
             )}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      </div>
+    </div>
   );
 }
 

@@ -56,23 +56,23 @@ export default function Tabs({
             key={key}
             type="button"
             onClick={() => onChange(key)}
-            className={`relative inline-flex items-center justify-center gap-2 rounded-lg transition-all duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+            className={`relative inline-flex items-center justify-center gap-2 rounded-lg transition-[transform,color] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
               sizeClasses[size] || sizeClasses.md
             } ${isActive ? activeClasses[variant] : inactiveClasses[variant]}`}
           >
             {isActive && variant === "pills" && (
               <div
-                className="absolute inset-0 bg-[var(--brand-primary)] rounded-lg shadow-sm border border-[var(--brand-primary)] z-0 transition-all duration-200"
+                className="absolute inset-0 bg-[var(--brand-primary)] rounded-lg shadow-sm border border-[var(--brand-primary)] z-0 transition-opacity duration-200"
               />
             )}
             {isActive && variant === "underline" && (
               <div
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--brand-primary)] z-0 transition-all duration-200"
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--brand-primary)] z-0 transition-opacity duration-200"
               />
             )}
             {isActive && variant === "solid" && (
               <div
-                className="absolute inset-0 bg-[var(--text-primary)] rounded-lg shadow-xs z-0 transition-all duration-200"
+                className="absolute inset-0 bg-[var(--text-primary)] rounded-lg shadow-xs z-0 transition-opacity duration-200"
               />
             )}
             <span className="relative z-10 flex items-center gap-2">

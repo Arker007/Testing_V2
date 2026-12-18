@@ -1,8 +1,6 @@
-/* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { motion, AnimatePresence } from "motion/react";
 import { useInquiry } from "../hooks/useInquiry";
 import { getSkuCode } from "@/features/products";
 import styles from "../styles/InquiryModal.module.css";
@@ -125,24 +123,16 @@ export default function InquiryModal({ product, onClose }) {
   );
 
   const modalContent = (
-    <motion.div
+    <div
       className={styles.modalOverlay}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.18 }}
       onClick={(e) => e.target === e.currentTarget && handleClose()}
       role="dialog"
       aria-modal="true"
       aria-labelledby="inquiry-modal-title"
     >
-      <motion.div
+      <div
         ref={modalRef}
         className={styles.modalCard}
-        initial={{ opacity: 0, scale: 0.96, y: 14 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.96, y: 14 }}
-        transition={{ type: "spring", damping: 30, stiffness: 380 }}
       >
         {/* Fixed Header */}
         <div className={styles.modalHeader}>
@@ -430,8 +420,8 @@ export default function InquiryModal({ product, onClose }) {
             </button>
           </div>
         )}
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 
   return typeof document !== "undefined"

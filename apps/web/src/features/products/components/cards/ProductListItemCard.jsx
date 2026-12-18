@@ -1,7 +1,5 @@
-/* eslint-disable no-unused-vars */
 import React, { useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "motion/react";
 import { Icon } from "@iconify/react";
 import { OptimizedImage, Badge } from "@/shared/ui";
 import {
@@ -60,7 +58,6 @@ function ProductListItemCard({
     cleanDimStr = "1800 × 650 × 820 mm";
   }
 
-  const staggerDelay = Math.min((index % 6) * 0.04, 0.2);
   const cardRef = useRef(null);
   const triggerPrefetch = useCallback(() => {
     if (product?.id) {
@@ -85,20 +82,11 @@ function ProductListItemCard({
   }, [product?.id, triggerPrefetch]);
 
   return (
-    <motion.article
+    <article
       ref={cardRef}
       onMouseEnter={triggerPrefetch}
       onFocus={triggerPrefetch}
       className={styles.listCard}
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "60px 0px" }}
-      exit={{ opacity: 0, scale: 0.98 }}
-      transition={{
-        duration: 0.28,
-        delay: staggerDelay,
-        ease: [0.16, 1, 0.3, 1],
-      }}
     >
       {/* Mobile Card Layout (<= 768px: matches requested compact horizontal card with badge, title, desc, specs & circular arrow) */}
       <div className={styles.mobileListCard}>
@@ -230,7 +218,7 @@ function ProductListItemCard({
           </button>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
 

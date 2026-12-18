@@ -78,7 +78,7 @@ export default function Card({
   style = {},
   ...props
 }) {
-  const baseClasses = "transition-all duration-200";
+  const baseClasses = "transition-[transform,border-color,box-shadow] duration-200";
 
   const variantClassMap = {
     default:
@@ -88,7 +88,7 @@ export default function Card({
     elevated:
       "bg-white dark:bg-[var(--surface)] border border-slate-200/90 dark:border-[var(--border-subtle)] text-[var(--text-primary)] rounded-[var(--radius-card,8px)] shadow-[var(--shadow-3-down)]",
     interactive:
-      "bg-[var(--bg-surface)] dark:bg-[var(--surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-[var(--radius-card,8px)] shadow-[var(--shadow-3-down)] hover:-translate-y-1 hover:shadow-[var(--shadow-3-down)] hover:border-[var(--brand-primary)]/50 transition-all duration-300 cursor-pointer",
+      "bg-[var(--bg-surface)] dark:bg-[var(--surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-[var(--radius-card,8px)] shadow-[var(--shadow-3-down)] hover:-translate-y-1 hover:shadow-[var(--shadow-3-down)] hover:border-[var(--brand-primary)]/50 transition-[transform,border-color,box-shadow] duration-200 cursor-pointer",
     glass:
       "bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-white/10 text-[var(--text-primary)] rounded-[var(--radius-card,8px)] shadow-[var(--shadow-3-down)]",
     dark:

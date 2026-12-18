@@ -10,10 +10,11 @@ class ProductRepository {
    */
   async findAll(isAdmin, limit = 50, offset = 0) {
     const whereClause = isAdmin ? "" : "WHERE (p.published = 1 OR p.published IS NULL)";
-    const countSql = `SELECT COUNT(*) as total FROM products p ${whereClause}`;
+    const indexHint = isAdmin ? "" : "INDEXED BY idx_products_public_created";
+    const countSql = `SELECT COUNT(*) as total FROM products p ${indexHint} ${whereClause}`;
     const sql = `
       SELECT p.*, c.name AS category_name 
-      FROM products p 
+      FROM products p ${indexHint}
       LEFT JOIN categories c ON c.id = p.category 
       ${whereClause} 
       ORDER BY p.created_at DESC 

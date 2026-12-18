@@ -1,6 +1,4 @@
-/* eslint-disable no-unused-vars */
 import React from "react";
-import { motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 import { CustomSelect } from "@/shared/ui";
 import { sortByOptions } from "../../constants";
@@ -220,39 +218,32 @@ export default function ProductSearchHeader({
             onChange={(e) => setSearchQuery(e.target.value)}
             className={styles.searchInputField}
           />
-          <AnimatePresence>
-            {searchQuery && (
-              <motion.button
-                type="button"
-                className={styles.searchClearBtn}
-                onClick={() => setSearchQuery("")}
-                title="Clear Search"
-                aria-label="Clear Search"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                whileTap={{ scale: 0.9 }}
-              >
-                <Icon icon="hugeicons:cancel-circle" className="w-4 h-4" />
-              </motion.button>
-            )}
-          </AnimatePresence>
+          {searchQuery && (
+            <button
+              type="button"
+              className={`${styles.searchClearBtn} active:scale-90`}
+              onClick={() => setSearchQuery("")}
+              title="Clear Search"
+              aria-label="Clear Search"
+            >
+              <Icon icon="hugeicons:cancel-circle" className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         <div className={styles.controlsRightGroup}>
           {/* Mobile Filter Toggle Button with Badge Count (Matching Image 2) */}
-          <motion.button
+          <button
             type="button"
-            className={styles.mobileFilterToggleBtn}
+            className={`${styles.mobileFilterToggleBtn} active:scale-95`}
             onClick={() => setIsMobileFilterOpen(true)}
-            whileTap={{ scale: 0.95 }}
           >
             <Icon icon="hugeicons:sliders-vertical" className="w-4 h-4" />
             <span>Filters</span>
             {activeTags.length > 0 && (
               <span className={styles.filterCountBadge}>{activeTags.length}</span>
             )}
-          </motion.button>
+          </button>
 
           {/* Sort Select */}
           <div className={styles.sortSelectWrapper}>
@@ -267,26 +258,24 @@ export default function ProductSearchHeader({
 
           {/* View Switcher (Matching Image 2) */}
           <div className={styles.viewModeSwitcher}>
-            <motion.button
+            <button
               type="button"
-              className={`${styles.viewToggleBtn} ${viewMode === "grid" ? styles.viewToggleBtnActive : ""}`}
+              className={`${styles.viewToggleBtn} ${viewMode === "grid" ? styles.viewToggleBtnActive : ""} active:scale-90`}
               onClick={() => setViewMode("grid")}
               title="Grid View"
               aria-label="Grid View"
-              whileTap={{ scale: 0.9 }}
             >
               <Icon icon="hugeicons:grid-view" className="w-4 h-4" />
-            </motion.button>
-            <motion.button
+            </button>
+            <button
               type="button"
-              className={`${styles.viewToggleBtn} ${viewMode === "list" ? styles.viewToggleBtnActive : ""}`}
+              className={`${styles.viewToggleBtn} ${viewMode === "list" ? styles.viewToggleBtnActive : ""} active:scale-90`}
               onClick={() => setViewMode("list")}
               title="List View"
               aria-label="List View"
-              whileTap={{ scale: 0.9 }}
             >
               <Icon icon="hugeicons:layout-list" className="w-4 h-4" />
-            </motion.button>
+            </button>
           </div>
         </div>
       </div>
@@ -341,19 +330,18 @@ export default function ProductSearchHeader({
             };
 
             return (
-              <motion.button
+              <button
                 key={sug.id || sug.label}
                 type="button"
-                className={`${styles.quickSearchPillBtn} ${isSelected ? styles.quickSearchPillBtnActive : ""}`}
+                className={`${styles.quickSearchPillBtn} ${isSelected ? styles.quickSearchPillBtnActive : ""} active:scale-95`}
                 onClick={handleClick}
-                whileTap={{ scale: 0.94 }}
                 title={`Filter by ${sug.label}`}
               >
                 <span>{sug.label}</span>
                 {isSelected && (
                   <Icon icon="hugeicons:cancel-circle" className="w-3.5 h-3.5 ml-1 text-current opacity-80" />
                 )}
-              </motion.button>
+              </button>
             );
           })}
 
@@ -378,13 +366,9 @@ export default function ProductSearchHeader({
               return !isCoveredByQuickFilter;
             })
             .map((tag) => (
-              <motion.span
+              <span
                 key={tag.key}
                 className={styles.appliedFilterChip}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.12 }}
               >
                 <span className={styles.appliedFilterChipText}>{tag.label}</span>
                 <button
@@ -396,7 +380,7 @@ export default function ProductSearchHeader({
                 >
                   <Icon icon="hugeicons:cancel-circle" className="w-3.5 h-3.5" />
                 </button>
-              </motion.span>
+              </span>
             ))}
 
           {hasActiveFilters && (

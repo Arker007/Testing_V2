@@ -1,13 +1,9 @@
 import React, { useState } from "react";
 import { simplifyFeature } from "@/features/products/utils/product.utils";
 import DOMPurify from "dompurify";
-import { motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 import { FaqAccordion } from "@/shared/ui";
 import { buildTabsDatasheetHtml } from "../utils/datasheetHtml";
-
-const MotionDiv = motion.div;
-const MotionSpan = motion.span;
 
 export default function ProductTabsSection({
   product = {},
@@ -293,7 +289,7 @@ export default function ProductTabsSection({
   return (
     <section
       id="product-tabs-section"
-      className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--radius-card,8px)] p-6 sm:p-8 shadow-xs transition-all duration-200"
+      className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--radius-card,8px)] p-6 sm:p-8 shadow-xs"
     >
       {/* 1. Tab Navigation Bar with Rounded-Full Unit Toggle */}
       <div className="flex flex-wrap items-center justify-between border-b border-[var(--border-subtle)] pb-0 gap-4 mb-6 sm:mb-8">
@@ -330,10 +326,8 @@ export default function ProductTabsSection({
                 />
                 <span>{t.label}</span>
                 {isActive && (
-                  <MotionSpan
-                    layoutId="activeProductTabUnderline"
+                  <span
                     className="absolute bottom-0 left-0 right-0 h-[3px] bg-[var(--text-brand)] rounded-[var(--radius-card,8px)]"
-                    transition={{ type: "spring", stiffness: 450, damping: 35 }}
                   />
                 )}
               </button>
@@ -383,19 +377,14 @@ export default function ProductTabsSection({
         )}
       </div>
 
-      {/* 2. Content Viewport with Motion Transitions */}
+      {/* 2. Content Viewport */}
       <div className="w-full">
-        <AnimatePresence mode="wait">
-          <MotionDiv
-            key={activeTab}
-            role="tabpanel"
-            id={`tabpanel-${activeTab}`}
-            aria-labelledby={`tab-${activeTab}`}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-          >
+        <div
+          key={activeTab}
+          role="tabpanel"
+          id={`tabpanel-${activeTab}`}
+          aria-labelledby={`tab-${activeTab}`}
+        >
             {/* TAB 1: TECHNICAL SPECIFICATIONS (2-column layout matching image.png) */}
             {activeTab === "specs" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -844,8 +833,7 @@ export default function ProductTabsSection({
                 />
               </div>
             )}
-          </MotionDiv>
-        </AnimatePresence>
+          </div>
       </div>
     </section>
   );

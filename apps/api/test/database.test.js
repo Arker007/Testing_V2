@@ -21,6 +21,17 @@ test("database migrations tracking table exists and tracks 001_initial_schema", 
   assert.ok(res.rows.length > 0);
   const names = res.rows.map((r) => r[0] || r.name);
   assert.ok(names.includes("001_initial_schema"));
+  assert.ok(names.includes("004_inquiry_composite_indexes"));
+
+  const planRes = await rawClient.execute(
+    "EXPLAIN QUERY PLAN SELECT p.id FROM products p INDEXED BY idx_products_public_created WHERE (p.published = 1 OR p.published IS NULL) ORDER BY p.created_at DESC LIMIT 50 OFFSET 0"
+  );
+  const details = planRes.rows.map((r) => String(r[3] ?? r.detail ?? ""));
+  assert.ok(details.some((d) => d.includes("idx_products_public_created")));
+  assert.equal(
+    details.some((d) => d.includes("TEMP B-TREE")),
+    false
+  );
 });
 
 test("executeWithRetry retries transient errors and resolves on eventual success", async () => {

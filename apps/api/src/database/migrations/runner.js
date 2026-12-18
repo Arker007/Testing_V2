@@ -38,6 +38,20 @@ const MIGRATION_LIST = [
       }
     },
   },
+  {
+    name: "004_inquiry_composite_indexes",
+    up: async (client) => {
+      await client.execute(
+        "CREATE INDEX IF NOT EXISTS idx_inquiries_created_id ON inquiries(created_at DESC, id DESC)"
+      );
+      await client.execute(
+        "CREATE INDEX IF NOT EXISTS idx_contact_messages_created_id ON contact_messages(created_at DESC, id DESC)"
+      );
+      await client.execute(
+        "CREATE INDEX IF NOT EXISTS idx_products_public_created ON products(created_at DESC) WHERE (published = 1 OR published IS NULL)"
+      );
+    },
+  },
 ];
 
 const EXPECTED_MIGRATION_NAMES = MIGRATION_LIST.map((m) => m.name);

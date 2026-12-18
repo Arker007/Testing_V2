@@ -1,7 +1,5 @@
-/* eslint-disable no-unused-vars */
 import React, { useState, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 import { Badge } from "@/shared/ui";
 import styles from "../../products.module.css";
@@ -328,61 +326,53 @@ export default function ProductFilterSidebar({
           />
         </button>
 
-        <AnimatePresence initial={false}>
-          {sectionsOpen.category && (
-            <motion.div
-              className={styles.accordionContent}
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              {dynamicCategories.map((cat) => {
-                const isChecked =
-                  selectedCategories.includes(cat.id) ||
-                  selectedCategories.includes(cat.name) ||
-                  selectedCategories.includes(cat.key);
-                const rawCount =
-                  categoryCounts[cat.name] ??
-                  categoryCounts[cat.id] ??
-                  categoryCounts[cat.key];
-                const count = typeof rawCount === "number" ? rawCount : 0;
-                const hasCount = count > 0;
+        {sectionsOpen.category && (
+          <div className={styles.accordionContent}>
+            {dynamicCategories.map((cat) => {
+              const isChecked =
+                selectedCategories.includes(cat.id) ||
+                selectedCategories.includes(cat.name) ||
+                selectedCategories.includes(cat.key);
+              const rawCount =
+                categoryCounts[cat.name] ??
+                categoryCounts[cat.id] ??
+                categoryCounts[cat.key];
+              const count = typeof rawCount === "number" ? rawCount : 0;
+              const hasCount = count > 0;
 
-                return (
-                  <label
-                    key={cat.key}
-                    className={`${styles.checkboxRow} ${!hasCount ? styles.checkboxRowEmpty : ""}`}
+              return (
+                <label
+                  key={cat.key}
+                  className={`${styles.checkboxRow} ${!hasCount ? styles.checkboxRowEmpty : ""}`}
+                >
+                  <input
+                    type="checkbox"
+                    className={styles.checkboxInputHidden}
+                    checked={isChecked}
+                    onChange={() => toggleCategory(cat.name)}
+                  />
+                  <span
+                    className={`${styles.customCheckboxSquare} ${
+                      isChecked ? styles.customCheckboxChecked : ""
+                    }`}
                   >
-                    <input
-                      type="checkbox"
-                      className={styles.checkboxInputHidden}
-                      checked={isChecked}
-                      onChange={() => toggleCategory(cat.name)}
-                    />
-                    <span
-                      className={`${styles.customCheckboxSquare} ${
-                        isChecked ? styles.customCheckboxChecked : ""
-                      }`}
-                    >
-                      {isChecked && <CheckboxCheck />}
-                    </span>
-                    <span className={styles.checkboxLabelText}>
-                      {cat.name}
-                    </span>
-                    <span
-                      className={`${styles.categoryCountBadge} ${
-                        !hasCount ? styles.categoryCountBadgeZero : ""
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  </label>
-                );
-              })}
-            </motion.div>
-          )}
-        </AnimatePresence>
+                    {isChecked && <CheckboxCheck />}
+                  </span>
+                  <span className={styles.checkboxLabelText}>
+                    {cat.name}
+                  </span>
+                  <span
+                    className={`${styles.categoryCountBadge} ${
+                      !hasCount ? styles.categoryCountBadgeZero : ""
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* 2. ATTRIBUTES */}
@@ -404,39 +394,31 @@ export default function ProductFilterSidebar({
           />
         </button>
 
-        <AnimatePresence initial={false}>
-          {sectionsOpen.attributes && (
-            <motion.div
-              className={styles.accordionContent}
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              {ATTRIBUTE_ITEMS.map((attr) => {
-                const isChecked = selectedAttributes.includes(attr);
-                return (
-                  <label key={attr} className={styles.checkboxRow}>
-                    <input
-                      type="checkbox"
-                      className={styles.checkboxInputHidden}
-                      checked={isChecked}
-                      onChange={() => toggleAttribute(attr)}
-                    />
-                    <span
-                      className={`${styles.customCheckboxSquare} ${
-                        isChecked ? styles.customCheckboxChecked : ""
-                      }`}
-                    >
-                      {isChecked && <CheckboxCheck />}
-                    </span>
-                    <span className={styles.checkboxLabelText}>{attr}</span>
-                  </label>
-                );
-              })}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {sectionsOpen.attributes && (
+          <div className={styles.accordionContent}>
+            {ATTRIBUTE_ITEMS.map((attr) => {
+              const isChecked = selectedAttributes.includes(attr);
+              return (
+                <label key={attr} className={styles.checkboxRow}>
+                  <input
+                    type="checkbox"
+                    className={styles.checkboxInputHidden}
+                    checked={isChecked}
+                    onChange={() => toggleAttribute(attr)}
+                  />
+                  <span
+                    className={`${styles.customCheckboxSquare} ${
+                      isChecked ? styles.customCheckboxChecked : ""
+                    }`}
+                  >
+                    {isChecked && <CheckboxCheck />}
+                  </span>
+                  <span className={styles.checkboxLabelText}>{attr}</span>
+                </label>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* 3. DIMENSIONS */}
@@ -458,39 +440,31 @@ export default function ProductFilterSidebar({
           />
         </button>
 
-        <AnimatePresence initial={false}>
-          {sectionsOpen.dimensions && (
-            <motion.div
-              className={styles.accordionContent}
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              {DIMENSION_ITEMS.map((dim) => {
-                const isChecked = selectedDimensions.includes(dim);
-                return (
-                  <label key={dim} className={styles.checkboxRow}>
-                    <input
-                      type="checkbox"
-                      className={styles.checkboxInputHidden}
-                      checked={isChecked}
-                      onChange={() => toggleDimension(dim)}
-                    />
-                    <span
-                      className={`${styles.customCheckboxSquare} ${
-                        isChecked ? styles.customCheckboxChecked : ""
-                      }`}
-                    >
-                      {isChecked && <CheckboxCheck />}
-                    </span>
-                    <span className={styles.checkboxLabelText}>{dim}</span>
-                  </label>
-                );
-              })}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {sectionsOpen.dimensions && (
+          <div className={styles.accordionContent}>
+            {DIMENSION_ITEMS.map((dim) => {
+              const isChecked = selectedDimensions.includes(dim);
+              return (
+                <label key={dim} className={styles.checkboxRow}>
+                  <input
+                    type="checkbox"
+                    className={styles.checkboxInputHidden}
+                    checked={isChecked}
+                    onChange={() => toggleDimension(dim)}
+                  />
+                  <span
+                    className={`${styles.customCheckboxSquare} ${
+                      isChecked ? styles.customCheckboxChecked : ""
+                    }`}
+                  >
+                    {isChecked && <CheckboxCheck />}
+                  </span>
+                  <span className={styles.checkboxLabelText}>{dim}</span>
+                </label>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* 4. MAX DYNAMIC LOAD */}
@@ -512,30 +486,22 @@ export default function ProductFilterSidebar({
           />
         </button>
 
-        <AnimatePresence initial={false}>
-          {sectionsOpen.dynamicLoad && (
-            <motion.div
-              className={styles.accordionContent}
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <p className="text-[11px] text-[var(--text-muted)] -mt-1 mb-2">Weight supported during forklift transport</p>
-              <RangeSliderWidget
-                min={1000}
-                max={9000}
-                step={500}
-                value={dynamicLoadRange}
-                onChange={setDynamicLoadRange}
-                onApply={(range) => {
-                  if (applyLoadFilter) applyLoadFilter("dynamic", range);
-                }}
-                unit="kg"
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {sectionsOpen.dynamicLoad && (
+          <div className={styles.accordionContent}>
+            <p className="text-[11px] text-[var(--text-muted)] -mt-1 mb-2">Weight supported during forklift transport</p>
+            <RangeSliderWidget
+              min={1000}
+              max={9000}
+              step={500}
+              value={dynamicLoadRange}
+              onChange={setDynamicLoadRange}
+              onApply={(range) => {
+                if (applyLoadFilter) applyLoadFilter("dynamic", range);
+              }}
+              unit="kg"
+            />
+          </div>
+        )}
       </div>
 
       {/* 5. MAX STATIC LOAD */}
@@ -557,30 +523,22 @@ export default function ProductFilterSidebar({
           />
         </button>
 
-        <AnimatePresence initial={false}>
-          {sectionsOpen.staticLoad && (
-            <motion.div
-              className={styles.accordionContent}
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <p className="text-[11px] text-[var(--text-muted)] -mt-1 mb-2">Stationary floor storage capacity</p>
-              <RangeSliderWidget
-                min={1000}
-                max={15000}
-                step={500}
-                value={staticLoadRange}
-                onChange={setStaticLoadRange}
-                onApply={(range) => {
-                  if (applyLoadFilter) applyLoadFilter("static", range);
-                }}
-                unit="kg"
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {sectionsOpen.staticLoad && (
+          <div className={styles.accordionContent}>
+            <p className="text-[11px] text-[var(--text-muted)] -mt-1 mb-2">Stationary floor storage capacity</p>
+            <RangeSliderWidget
+              min={1000}
+              max={15000}
+              step={500}
+              value={staticLoadRange}
+              onChange={setStaticLoadRange}
+              onApply={(range) => {
+                if (applyLoadFilter) applyLoadFilter("static", range);
+              }}
+              unit="kg"
+            />
+          </div>
+        )}
       </div>
 
       {/* 6. MAX RACK LOAD */}
@@ -602,30 +560,22 @@ export default function ProductFilterSidebar({
           />
         </button>
 
-        <AnimatePresence initial={false}>
-          {sectionsOpen.rackLoad && (
-            <motion.div
-              className={styles.accordionContent}
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <p className="text-[11px] text-[var(--text-muted)] -mt-1 mb-2">High-bay unsupported beam rack capacity</p>
-              <RangeSliderWidget
-                min={500}
-                max={1500}
-                step={100}
-                value={rackLoadRange}
-                onChange={setRackLoadRange}
-                onApply={(range) => {
-                  if (applyLoadFilter) applyLoadFilter("rack", range);
-                }}
-                unit="kg"
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {sectionsOpen.rackLoad && (
+          <div className={styles.accordionContent}>
+            <p className="text-[11px] text-[var(--text-muted)] -mt-1 mb-2">High-bay unsupported beam rack capacity</p>
+            <RangeSliderWidget
+              min={500}
+              max={1500}
+              step={100}
+              value={rackLoadRange}
+              onChange={setRackLoadRange}
+              onApply={(range) => {
+                if (applyLoadFilter) applyLoadFilter("rack", range);
+              }}
+              unit="kg"
+            />
+          </div>
+        )}
       </div>
 
       {/* 7. CUSTOM PROFILES TOGGLE */}
@@ -673,13 +623,12 @@ export default function ProductFilterSidebar({
 
             <div className={styles.headerActions}>
               {/* Collapse / Expand All Button */}
-              <motion.button
+              <button
                 type="button"
-                className={styles.sidebarCollapseAllBtn}
+                className={`${styles.sidebarCollapseAllBtn} active:scale-95`}
                 onClick={toggleCollapseAll}
                 title={areAllCollapsed ? "Expand All Sections" : "Collapse All Sections"}
                 aria-label={areAllCollapsed ? "Expand All Sections" : "Collapse All Sections"}
-                whileTap={{ scale: 0.95 }}
               >
                 <span className={styles.collapseBtnText}>
                   {areAllCollapsed ? "Expand All" : "Collapse All"}
@@ -688,7 +637,7 @@ export default function ProductFilterSidebar({
                   icon={areAllCollapsed ? "hugeicons:arrow-down-01" : "hugeicons:arrow-up-01"}
                   className={styles.collapseActionIcon}
                 />
-              </motion.button>
+              </button>
             </div>
           </div>
 
@@ -700,98 +649,84 @@ export default function ProductFilterSidebar({
 
       {/* Mobile Drawer (Portaled to document.body to break free from layout stacking context) */}
       {typeof document !== "undefined" &&
+        isMobileFilterOpen &&
         createPortal(
-          <AnimatePresence>
-            {isMobileFilterOpen && (
-              <div className={styles.mobileDrawerWrapper}>
-                {/* Backdrop */}
-                <motion.div
-                  className={styles.mobileDrawerBackdrop}
-                  onClick={() => setIsMobileFilterOpen(false)}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  aria-hidden="true"
-                />
+          <div className={styles.mobileDrawerWrapper}>
+            {/* Backdrop */}
+            <div
+              className={styles.mobileDrawerBackdrop}
+              onClick={() => setIsMobileFilterOpen(false)}
+              aria-hidden="true"
+            />
 
-                {/* Drawer Container Panel */}
-                <motion.aside
-                  id="product-filter-mobile-drawer"
-                  className={styles.mobileDrawerPanel}
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label="Filter Products"
-                  initial={{ x: "100%" }}
-                  animate={{ x: 0 }}
-                  exit={{ x: "100%" }}
-                  transition={{ type: "spring", damping: 30, stiffness: 320 }}
-                >
-                  {/* Top Mobile Header */}
-                  <div className={styles.mobileDrawerHeader}>
-                    <div className={styles.mobileDrawerTitleGroup}>
-                      <Icon icon="hugeicons:filter" className={styles.mobileDrawerHeadingIcon} />
-                      <h2 className={styles.mobileDrawerTitle}>Filters</h2>
-                      {activeFiltersCount > 0 && (
-                        <span className={styles.filterActiveCountBadge}>{activeFiltersCount}</span>
-                      )}
-                    </div>
+            {/* Drawer Container Panel */}
+            <aside
+              id="product-filter-mobile-drawer"
+              className={styles.mobileDrawerPanel}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Filter Products"
+            >
+              {/* Top Mobile Header */}
+              <div className={styles.mobileDrawerHeader}>
+                <div className={styles.mobileDrawerTitleGroup}>
+                  <Icon icon="hugeicons:filter" className={styles.mobileDrawerHeadingIcon} />
+                  <h2 className={styles.mobileDrawerTitle}>Filters</h2>
+                  {activeFiltersCount > 0 && (
+                    <span className={styles.filterActiveCountBadge}>{activeFiltersCount}</span>
+                  )}
+                </div>
 
-                    <div className={styles.mobileDrawerHeaderActions}>
-                      {hasActiveFilters && (
-                        <button
-                          type="button"
-                          className={styles.mobileDrawerClearTextBtn}
-                          onClick={resetFilters}
-                        >
-                          Clear all
-                        </button>
-                      )}
-                      <motion.button
-                        type="button"
-                        className={styles.mobileDrawerCloseBtn}
-                        onClick={() => setIsMobileFilterOpen(false)}
-                        aria-label="Close filters"
-                        whileTap={{ scale: 0.9 }}
-                      >
-                        <Icon icon="hugeicons:cancel-circle" className="w-5 h-5" />
-                      </motion.button>
-                    </div>
-                  </div>
-
-                  {/* Scrollable Content Body */}
-                  <div className={styles.mobileDrawerBody}>
-                    {renderFilterSections()}
-                  </div>
-
-                  {/* Pinned Bottom Action Footer */}
-                  <div className={styles.mobileDrawerFooter}>
-                    {hasActiveFilters && (
-                      <motion.button
-                        type="button"
-                        className={styles.mobileDrawerResetBtn}
-                        onClick={resetFilters}
-                        whileTap={{ scale: 0.96 }}
-                      >
-                        <Icon icon="hugeicons:refresh" className="w-4 h-4" />
-                        <span>Reset</span>
-                      </motion.button>
-                    )}
-                    <motion.button
+                <div className={styles.mobileDrawerHeaderActions}>
+                  {hasActiveFilters && (
+                    <button
                       type="button"
-                      className={styles.mobileDrawerApplyBtn}
-                      onClick={() => setIsMobileFilterOpen(false)}
-                      whileTap={{ scale: 0.98 }}
+                      className={styles.mobileDrawerClearTextBtn}
+                      onClick={resetFilters}
                     >
-                      {filteredCount !== undefined
-                        ? `Show ${filteredCount} ${filteredCount === 1 ? "Product" : "Products"}`
-                        : "Apply Filters"}
-                    </motion.button>
-                  </div>
-                </motion.aside>
+                      Clear all
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className={`${styles.mobileDrawerCloseBtn} active:scale-90`}
+                    onClick={() => setIsMobileFilterOpen(false)}
+                    aria-label="Close filters"
+                  >
+                    <Icon icon="hugeicons:cancel-circle" className="w-5 h-5" />
+                  </button>
+                </div>
               </div>
-            )}
-          </AnimatePresence>,
+
+              {/* Scrollable Content Body */}
+              <div className={styles.mobileDrawerBody}>
+                {renderFilterSections()}
+              </div>
+
+              {/* Pinned Bottom Action Footer */}
+              <div className={styles.mobileDrawerFooter}>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    className={`${styles.mobileDrawerResetBtn} active:scale-96`}
+                    onClick={resetFilters}
+                  >
+                    <Icon icon="hugeicons:refresh" className="w-4 h-4" />
+                    <span>Reset</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={styles.mobileDrawerApplyBtn}
+                  onClick={() => setIsMobileFilterOpen(false)}
+                >
+                  {filteredCount !== undefined
+                    ? `Show ${filteredCount} ${filteredCount === 1 ? "Product" : "Products"}`
+                    : "Apply Filters"}
+                </button>
+              </div>
+            </aside>
+          </div>,
           document.body
         )}
     </>

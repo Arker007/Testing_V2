@@ -1,8 +1,6 @@
-/* eslint-disable no-unused-vars */
 import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 import { OptimizedImage, QuoteButton, Button, Badge } from "@/shared/ui";
 import { getSkuCode } from "../../utils/product.utils";
@@ -52,39 +50,29 @@ export default function QuickViewModal({
   const title = product?.name || product?.title || "";
   const skuId = product ? getSkuCode(product) : "";
 
+  if (!product) return null;
+
   const modalContent = (
-    <AnimatePresence>
-      {product && (
-        <motion.div
-          className={styles.modalOverlay}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          onClick={(e) => e.target === e.currentTarget && onClose()}
+    <div
+      className={styles.modalOverlay}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        className={styles.modalCard}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quick-view-title"
+      >
+        {/* Close button */}
+        <button
+          ref={closeBtnRef}
+          type="button"
+          onClick={onClose}
+          className={`${styles.modalCloseBtn} hover:scale-105 active:scale-95`}
+          aria-label="Close modal"
         >
-          <motion.div
-            className={styles.modalCard}
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 16 }}
-            transition={{ type: "spring", damping: 28, stiffness: 380 }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="quick-view-title"
-          >
-            {/* Close button */}
-            <motion.button
-              ref={closeBtnRef}
-              type="button"
-              onClick={onClose}
-              className={styles.modalCloseBtn}
-              aria-label="Close modal"
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.92 }}
-            >
-              <Icon icon="hugeicons:cancel-circle" className="w-5 h-5" />
-            </motion.button>
+          <Icon icon="hugeicons:cancel-circle" className="w-5 h-5" />
+        </button>
 
             {/* Header category and SKU row */}
             <div className={styles.modalHeaderRow}>
@@ -173,10 +161,8 @@ export default function QuickViewModal({
                 <Icon icon="hugeicons:arrow-right-01" className="w-4 h-4" />
               </Link>
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      </div>
+    </div>
   );
 
   return typeof document !== "undefined"

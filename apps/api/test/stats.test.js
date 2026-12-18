@@ -30,6 +30,8 @@ test("StatsRepository returns non-negative count values for tables", async () =>
   assert.ok(typeof categories === "number" && categories >= 0);
   assert.ok(typeof media === "number" && media >= 0);
   assert.ok(typeof inquiries === "number" && inquiries >= 0);
+  const counts = await statsRepository.getDashboardCounts();
+  assert.deepEqual(counts, { products, categories, media, inquiries });
 });
 
 test("StatsService computes composite dashboard stats object", async () => {

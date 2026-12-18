@@ -13,12 +13,8 @@ class StatsService {
     const { value } = await getOrSet(
       "stats",
       async () => {
-        const [products, categories, media, inquiries] = await Promise.all([
-          statsRepository.countProducts(),
-          statsRepository.countCategories(),
-          statsRepository.countMedia(),
-          statsRepository.countInquiries(),
-        ]);
+        const { products, categories, media, inquiries } =
+          await statsRepository.getDashboardCounts();
 
         return statsMapper.toDashboardStatsDTO({
           products,

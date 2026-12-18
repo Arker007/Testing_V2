@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 import { QuoteButton, CtaCard, EmptyState, Button, Divider } from "@/shared/ui";
 import InquiryModal from "@/features/inquiries/components/InquiryModal";
@@ -240,9 +239,7 @@ export default function ProductDetailView() {
         </div>
       </div>
 
-      <AnimatePresence>
-        {showInquiry && <InquiryModal product={product} onClose={() => setShowInquiry(false)} />}
-      </AnimatePresence>
+      {showInquiry && <InquiryModal product={product} onClose={() => setShowInquiry(false)} />}
 
       <ProductImageFullscreenModal
         images={images}

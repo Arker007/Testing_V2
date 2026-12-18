@@ -314,7 +314,7 @@
   color: var(--navy-950) !important;
   border-radius: var(--radius-btn, 6px);
   box-shadow: var(--shadow-md);
-  transition: all var(--motion-fast) var(--ease-standard);
+  transition: transform var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard);
   transform-origin: center;
 }
 
@@ -336,7 +336,7 @@
   color: var(--text-secondary);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-btn, 6px);
-  transition: all var(--motion-fast) var(--ease-standard);
+  transition: color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
 }
 
 .action-secondary-muted:hover {

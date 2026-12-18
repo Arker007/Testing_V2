@@ -40,13 +40,13 @@ export default function WhatsAppButton({
 
   const variantClasses = {
     solid:
-      "bg-[var(--color-whatsapp)] hover:brightness-95 text-[var(--white)] font-bold shadow-xs transition-all hover:scale-[1.02] active:scale-[0.98]",
+      "bg-[var(--color-whatsapp)] hover:brightness-95 text-[var(--white)] font-bold shadow-xs transition-[transform,filter] hover:scale-[1.02] active:scale-[0.98]",
     outline:
-      "bg-transparent border border-[var(--color-whatsapp)] text-[var(--color-whatsapp)] font-bold hover:bg-[var(--color-whatsapp)]/10 active:scale-[0.98] transition-all",
+      "bg-transparent border border-[var(--color-whatsapp)] text-[var(--color-whatsapp)] font-bold hover:bg-[var(--color-whatsapp)]/10 active:scale-[0.98] transition-[transform,background-color]",
     subtle:
-      "bg-[var(--color-whatsapp)]/15 text-[var(--color-whatsapp)] font-bold hover:bg-[var(--color-whatsapp)]/25 active:scale-[0.98] transition-all",
-    dark: "bg-[var(--navy-900)] hover:bg-[var(--navy-800)] text-[var(--white)] border border-[var(--border-dark)] font-bold shadow-xs active:scale-[0.98] transition-all",
-    pill: "bg-[var(--color-whatsapp)] hover:brightness-95 text-[var(--white)] font-bold rounded-[var(--radius-btn,6px)] shadow-md transition-all hover:scale-105 active:scale-[0.98]",
+      "bg-[var(--color-whatsapp)]/15 text-[var(--color-whatsapp)] font-bold hover:bg-[var(--color-whatsapp)]/25 active:scale-[0.98] transition-[transform,background-color]",
+    dark: "bg-[var(--navy-900)] hover:bg-[var(--navy-800)] text-[var(--white)] border border-[var(--border-dark)] font-bold shadow-xs active:scale-[0.98] transition-[transform,background-color]",
+    pill: "bg-[var(--color-whatsapp)] hover:brightness-95 text-[var(--white)] font-bold rounded-[var(--radius-btn,6px)] shadow-md transition-[transform,filter] hover:scale-105 active:scale-[0.98]",
   };
 
   const selectedSize = sizeClasses[size] || sizeClasses.md;

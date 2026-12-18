@@ -1,7 +1,5 @@
-/* eslint-disable no-unused-vars */
-import React, { useState, useMemo, useEffect, useDeferredValue } from "react";
+import React, { useState, useMemo, useEffect, useDeferredValue, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
-import { motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 import useDocumentTitle from "../../../../shared/hooks/useDocumentTitle";
 import { useProducts } from "../../hooks/useProducts";
@@ -49,33 +47,79 @@ function matchesDimension(productDim, filterDim) {
   return false;
 }
 
-// Cache searchable text string on the product object to avoid repeated JSON.stringify on every filter pass
-const productSearchCache = new WeakMap();
+function buildProductIndexEntry(p) {
+  if (!p) return null;
+  const nameLower = String(p.name || p.title || "").toLowerCase();
+  const descLower = String(p.description || "").toLowerCase();
+  const skuLower = String(p.sku || "").toLowerCase();
+  const catLower = String(p.category || "").toLowerCase().trim();
+  const catIdLower = String(p.category_id || "").toLowerCase().trim();
+  const catSlugLower = String(p.category_slug || "").toLowerCase().trim();
+  const catNameLower = String(p.category_name || p.category || "").toLowerCase().trim();
 
-function getProductSearchableText(p) {
-  if (!p) return "";
-  let cached = productSearchCache.get(p);
-  if (cached !== undefined) return cached;
+  const specsText = p.specifications
+    ? typeof p.specifications === "object"
+      ? Object.values(p.specifications).join(" ")
+      : String(p.specifications)
+    : "";
+  const featuresText = Array.isArray(p.features)
+    ? p.features.join(" ")
+    : String(p.features || "");
 
-  const text = [
-    p.name,
+  const attrSearchText = [
+    nameLower,
     p.type,
-    p.description,
+    descLower,
     p.applications,
     p.technical_blurb,
-    Array.isArray(p.features) ? p.features.join(" ") : String(p.features || ""),
-    p.specifications ? (typeof p.specifications === "object" ? Object.values(p.specifications).join(" ") : String(p.specifications)) : "",
+    featuresText,
+    specsText,
   ]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
 
-  productSearchCache.set(p, text);
-  return text;
+  const catSearchText = [
+    catLower,
+    catNameLower,
+    nameLower,
+    p.type,
+    descLower,
+    p.applications,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  const customText = [catLower, nameLower, p.customization, descLower]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  return {
+    product: p,
+    nameLower,
+    descLower,
+    skuLower,
+    catLower,
+    catIdLower,
+    catSlugLower,
+    catNameLower,
+    attrSearchText,
+    catSearchText,
+    staticLoad: getStaticLoadKg(p),
+    dynamicLoad: getDynamicLoadKg(p),
+    rackLoad: getRackLoadKg(p),
+    dimensionsStr: getDimensionsStr(p),
+    isCustomCapable:
+      customText.includes("custom") ||
+      customText.includes("bespoke") ||
+      Boolean(p.customization),
+  };
 }
 
-function matchesAttribute(p, attr) {
-  const text = getProductSearchableText(p);
+function matchesIndexedAttribute(entry, attr) {
+  const text = entry.attrSearchText;
   const lowerAttr = attr.toLowerCase();
   if (lowerAttr === "nestable") {
     return text.includes("nestable") || text.includes("nest") || text.includes("stackable");
@@ -84,41 +128,28 @@ function matchesAttribute(p, attr) {
     return (text.includes("stackable") || text.includes("pallet")) && !text.includes("non-stackable");
   }
   if (lowerAttr === "stackable loads") {
-    return text.includes("stackable") || text.includes("load") || getStaticLoadKg(p) >= 1000;
+    return text.includes("stackable") || text.includes("load") || entry.staticLoad >= 1000;
   }
   if (lowerAttr === "rackable") {
-    return text.includes("rackable") || text.includes("racking") || text.includes("high-bay") || getRackLoadKg(p) > 0;
+    return text.includes("rackable") || text.includes("racking") || text.includes("high-bay") || entry.rackLoad > 0;
   }
   return text.includes(lowerAttr);
 }
 
-function matchesCategory(p, catIdentifier) {
-  if (!p || !catIdentifier) return false;
+function matchesIndexedCategory(entry, catIdentifier) {
+  if (!entry || !catIdentifier) return false;
   const target = String(catIdentifier).toLowerCase().trim();
 
-  // Match by category ID, slug, or category code
-  if (p.category && String(p.category).toLowerCase().trim() === target) return true;
-  if (p.category_id && String(p.category_id).toLowerCase().trim() === target) return true;
-  if (p.category_slug && String(p.category_slug).toLowerCase().trim() === target) return true;
+  if (entry.catLower && entry.catLower === target) return true;
+  if (entry.catIdLower && entry.catIdLower === target) return true;
+  if (entry.catSlugLower && entry.catSlugLower === target) return true;
 
-  // Match by category name
-  const pCatName = (p.category_name || p.category || "").toLowerCase().trim();
+  const pCatName = entry.catNameLower;
   if (pCatName && (pCatName === target || pCatName.includes(target) || target.includes(pCatName))) {
     return true;
   }
 
-  const text = [
-    p.category,
-    p.category_name,
-    p.name,
-    p.type,
-    p.description,
-    p.applications,
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-
+  const text = entry.catSearchText;
   if (target === "closed loop") {
     return (
       text.includes("closed loop") ||
@@ -176,6 +207,56 @@ export default function ProductCatalog() {
   const [activeRackFilter, setActiveRackFilter] = useState(null);
   const [isCustom, setIsCustom] = useState(false);
 
+  // Wrap filter state updates so currentPage resets in the same commit (no post-render useEffect double pass)
+  const updateSelectedCategory = useCallback((val) => {
+    setSelectedCategory(val);
+    setCurrentPage(1);
+  }, []);
+  const updateSearchQuery = useCallback((val) => {
+    setSearchQuery(val);
+    setCurrentPage(1);
+  }, []);
+  const updateMinStaticLoad = useCallback((val) => {
+    setMinStaticLoad(val);
+    setCurrentPage(1);
+  }, []);
+  const updateSelectedApplication = useCallback((val) => {
+    setSelectedApplication(val);
+    setCurrentPage(1);
+  }, []);
+  const updateSortBy = useCallback((val) => {
+    setSortBy(val);
+    setCurrentPage(1);
+  }, []);
+  const updateSelectedCategories = useCallback((val) => {
+    setSelectedCategories(val);
+    setCurrentPage(1);
+  }, []);
+  const updateSelectedAttributes = useCallback((val) => {
+    setSelectedAttributes(val);
+    setCurrentPage(1);
+  }, []);
+  const updateSelectedDimensions = useCallback((val) => {
+    setSelectedDimensions(val);
+    setCurrentPage(1);
+  }, []);
+  const updateActiveDynamicFilter = useCallback((val) => {
+    setActiveDynamicFilter(val);
+    setCurrentPage(1);
+  }, []);
+  const updateActiveStaticFilter = useCallback((val) => {
+    setActiveStaticFilter(val);
+    setCurrentPage(1);
+  }, []);
+  const updateActiveRackFilter = useCallback((val) => {
+    setActiveRackFilter(val);
+    setCurrentPage(1);
+  }, []);
+  const updateIsCustom = useCallback((val) => {
+    setIsCustom(val);
+    setCurrentPage(1);
+  }, []);
+
   // Sync category state from URL query params
   useEffect(() => {
     if (activeCatParam && activeCatParam !== "All") {
@@ -184,15 +265,25 @@ export default function ProductCatalog() {
           String(cat.id) === String(activeCatParam) ||
           cat.name.toLowerCase() === activeCatParam.toLowerCase()
       );
-      setSelectedCategory(match ? match.name : activeCatParam);
+      const resolved = match ? match.name : activeCatParam;
+      setSelectedCategory((prev) => {
+        if (prev !== resolved) setCurrentPage(1);
+        return resolved;
+      });
     } else {
-      setSelectedCategory("All");
+      setSelectedCategory((prev) => {
+        if (prev !== "All") setCurrentPage(1);
+        return "All";
+      });
     }
   }, [activeCatParam, categories]);
 
   // Sync search state from URL query params
   useEffect(() => {
-    setSearchQuery(activeSearchParam);
+    setSearchQuery((prev) => {
+      if (prev !== activeSearchParam) setCurrentPage(1);
+      return activeSearchParam;
+    });
   }, [activeSearchParam]);
 
   useDocumentTitle(
@@ -249,131 +340,101 @@ export default function ProductCatalog() {
     return Array.from(map.values());
   }, [categories, products]);
 
+  // Pre-compute normalized search/spec metadata once per products load
+  const indexedProducts = useMemo(() => {
+    return products.map(buildProductIndexEntry).filter(Boolean);
+  }, [products]);
+
   const categoryCounts = useMemo(() => {
-    const counts = { All: products.length };
+    const counts = { All: indexedProducts.length };
     categoryOptions.forEach((catName) => {
       if (catName === "All") return;
-      counts[catName] = products.filter((p) => {
-        if (!p) return false;
-        return matchesCategory(p, catName);
-      }).length;
+      let count = 0;
+      for (let i = 0; i < indexedProducts.length; i++) {
+        if (matchesIndexedCategory(indexedProducts[i], catName)) count++;
+      }
+      counts[catName] = count;
     });
     return counts;
-  }, [products, categoryOptions]);
+  }, [indexedProducts, categoryOptions]);
 
-  const applyLoadFilter = (type, range) => {
+  const applyLoadFilter = useCallback((type, range) => {
     if (type === "dynamic") setActiveDynamicFilter(range);
     if (type === "static") setActiveStaticFilter(range);
     if (type === "rack") setActiveRackFilter(range);
-  };
+    setCurrentPage(1);
+  }, []);
 
   const filteredProducts = useMemo(() => {
-    return products
-      .filter((p) => {
-        if (!p) return false;
+    const queryLower = deferredSearchQuery.trim().toLowerCase();
+    const selectedCatLower = selectedCategory && selectedCategory !== "All" ? selectedCategory.toLowerCase() : "";
 
-        // Multi-Select Category Filtering (Supports multiple simultaneous selected categories)
-        if (selectedCategories.length > 0) {
-          const matchesAnyCat = selectedCategories.some((cat) => matchesCategory(p, cat));
-          if (!matchesAnyCat) return false;
-        } else if (selectedCategory && selectedCategory !== "All") {
-          const pCatName = p.category_name || p.category || "";
-          if (!pCatName.toLowerCase().includes(selectedCategory.toLowerCase()) && !matchesCategory(p, selectedCategory)) {
-            return false;
-          }
+    const matches = indexedProducts.filter((entry) => {
+      if (selectedCategories.length > 0) {
+        if (!selectedCategories.some((cat) => matchesIndexedCategory(entry, cat))) return false;
+      } else if (selectedCatLower) {
+        if (!entry.catNameLower.includes(selectedCatLower) && !matchesIndexedCategory(entry, selectedCategory)) {
+          return false;
         }
+      }
 
-        // Search Query (Uses deferred search query to avoid dropping typing frames)
-        if (deferredSearchQuery.trim()) {
-          const q = deferredSearchQuery.toLowerCase();
-          const name = (p.name || p.title || "").toLowerCase();
-          const desc = (p.description || "").toLowerCase();
-          const sku = (p.sku || "").toLowerCase();
-          if (!name.includes(q) && !desc.includes(q) && !sku.includes(q)) return false;
+      if (queryLower) {
+        if (
+          !entry.nameLower.includes(queryLower) &&
+          !entry.descLower.includes(queryLower) &&
+          !entry.skuLower.includes(queryLower)
+        ) {
+          return false;
         }
+      }
 
-        // Legacy Min Static Load
-        if (minStaticLoad > 0) {
-          const load = getStaticLoadKg(p);
-          if (load < minStaticLoad) return false;
+      if (minStaticLoad > 0 && entry.staticLoad < minStaticLoad) return false;
+
+      if (selectedAttributes.length > 0) {
+        if (!selectedAttributes.every((attr) => matchesIndexedAttribute(entry, attr))) return false;
+      }
+
+      if (selectedDimensions.length > 0) {
+        if (!selectedDimensions.some((dim) => matchesDimension(entry.dimensionsStr, dim))) return false;
+      }
+
+      if (activeDynamicFilter) {
+        if (entry.dynamicLoad > 0 && (entry.dynamicLoad < activeDynamicFilter[0] || entry.dynamicLoad > activeDynamicFilter[1])) {
+          return false;
         }
+      }
 
-        // Sidebar Attributes Checkboxes
-        if (selectedAttributes.length > 0) {
-          const matchesAllAttrs = selectedAttributes.every((attr) => matchesAttribute(p, attr));
-          if (!matchesAllAttrs) return false;
+      if (activeStaticFilter) {
+        if (entry.staticLoad > 0 && (entry.staticLoad < activeStaticFilter[0] || entry.staticLoad > activeStaticFilter[1])) {
+          return false;
         }
+      }
 
-        // Sidebar Dimensions Checkboxes
-        if (selectedDimensions.length > 0) {
-          const productDim = getDimensionsStr(p);
-          const matchesAnyDim = selectedDimensions.some((dim) => matchesDimension(productDim, dim));
-          if (!matchesAnyDim) return false;
+      if (activeRackFilter) {
+        if (entry.rackLoad > 0 && (entry.rackLoad < activeRackFilter[0] || entry.rackLoad > activeRackFilter[1])) {
+          return false;
         }
+      }
 
-        // Dynamic Load Filter
-        if (activeDynamicFilter) {
-          const dLoad = getDynamicLoadKg(p);
-          if (dLoad > 0 && (dLoad < activeDynamicFilter[0] || dLoad > activeDynamicFilter[1])) {
-            return false;
-          }
-        }
+      if (isCustom && !entry.isCustomCapable) return false;
 
-        // Static Load Filter
-        if (activeStaticFilter) {
-          const sLoad = getStaticLoadKg(p);
-          if (sLoad > 0 && (sLoad < activeStaticFilter[0] || sLoad > activeStaticFilter[1])) {
-            return false;
-          }
-        }
+      return true;
+    });
 
-        // Rack Load Filter
-        if (activeRackFilter) {
-          const rLoad = getRackLoadKg(p);
-          if (rLoad > 0 && (rLoad < activeRackFilter[0] || rLoad > activeRackFilter[1])) {
-            return false;
-          }
-        }
+    if (sortBy === "load-high") {
+      matches.sort((a, b) => b.staticLoad - a.staticLoad);
+    } else if (sortBy === "load-low") {
+      matches.sort((a, b) => a.staticLoad - b.staticLoad);
+    } else if (sortBy === "name") {
+      matches.sort((a, b) => a.nameLower.localeCompare(b.nameLower));
+    }
 
-        // Custom Only
-        if (isCustom) {
-          const text = [p.category, p.name, p.customization, p.description].filter(Boolean).join(" ").toLowerCase();
-          if (!text.includes("custom") && !text.includes("bespoke") && !p.customization) {
-            return false;
-          }
-        }
-
-        return true;
-      })
-      .sort((a, b) => {
-        if (sortBy === "load-high") return getStaticLoadKg(b) - getStaticLoadKg(a);
-        if (sortBy === "load-low") return getStaticLoadKg(a) - getStaticLoadKg(b);
-        if (sortBy === "name") return (a.name || a.title || "").localeCompare(b.name || b.title || "");
-        return 0;
-      });
+    return matches.map((entry) => entry.product);
   }, [
-    products,
+    indexedProducts,
     selectedCategory,
     deferredSearchQuery,
     minStaticLoad,
-    selectedCategories,
-    selectedAttributes,
-    selectedDimensions,
-    activeDynamicFilter,
-    activeStaticFilter,
-    activeRackFilter,
-    isCustom,
-    sortBy,
-  ]);
-
-  // Reset pagination to page 1 whenever any filter or sorting criteria change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [
-    selectedCategory,
-    deferredSearchQuery,
-    minStaticLoad,
-    selectedApplication,
     selectedCategories,
     selectedAttributes,
     selectedDimensions,
@@ -385,11 +446,12 @@ export default function ProductCatalog() {
   ]);
 
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
+  const effectivePage = Math.min(currentPage, Math.max(1, totalPages));
 
   const paginatedProducts = useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    const startIndex = (effectivePage - 1) * ITEMS_PER_PAGE;
     return filteredProducts.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-  }, [filteredProducts, currentPage]);
+  }, [filteredProducts, effectivePage]);
 
   const hasActiveFilters =
     selectedCategory !== "All" ||
@@ -435,45 +497,45 @@ export default function ProductCatalog() {
           <MobileCategoryBar
             categoryOptions={categoryOptions}
             selectedCategory={selectedCategory}
-            setSelectedCategory={setSelectedCategory}
-            setSelectedCategories={setSelectedCategories}
+            setSelectedCategory={updateSelectedCategory}
+            setSelectedCategories={updateSelectedCategories}
             categoryCounts={categoryCounts}
           />
 
           {/* Search & Toolbar Control Box */}
           <ProductSearchHeader
             searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
+            setSearchQuery={updateSearchQuery}
             sortBy={sortBy}
-            setSortBy={setSortBy}
+            setSortBy={updateSortBy}
             viewMode={viewMode}
             setViewMode={setViewMode}
             filteredCount={filteredProducts.length}
             totalCount={products.length}
-            currentPage={currentPage}
+            currentPage={effectivePage}
             itemsPerPage={ITEMS_PER_PAGE}
             hasActiveFilters={hasActiveFilters}
             resetFilters={resetFilters}
             selectedCategory={selectedCategory}
-            setSelectedCategory={setSelectedCategory}
+            setSelectedCategory={updateSelectedCategory}
             minStaticLoad={minStaticLoad}
-            setMinStaticLoad={setMinStaticLoad}
+            setMinStaticLoad={updateMinStaticLoad}
             selectedApplication={selectedApplication}
-            setSelectedApplication={setSelectedApplication}
+            setSelectedApplication={updateSelectedApplication}
             selectedCategories={selectedCategories}
-            setSelectedCategories={setSelectedCategories}
+            setSelectedCategories={updateSelectedCategories}
             selectedAttributes={selectedAttributes}
-            setSelectedAttributes={setSelectedAttributes}
+            setSelectedAttributes={updateSelectedAttributes}
             selectedDimensions={selectedDimensions}
-            setSelectedDimensions={setSelectedDimensions}
+            setSelectedDimensions={updateSelectedDimensions}
             activeDynamicFilter={activeDynamicFilter}
-            setActiveDynamicFilter={setActiveDynamicFilter}
+            setActiveDynamicFilter={updateActiveDynamicFilter}
             activeStaticFilter={activeStaticFilter}
-            setActiveStaticFilter={setActiveStaticFilter}
+            setActiveStaticFilter={updateActiveStaticFilter}
             activeRackFilter={activeRackFilter}
-            setActiveRackFilter={setActiveRackFilter}
+            setActiveRackFilter={updateActiveRackFilter}
             isCustom={isCustom}
-            setIsCustom={setIsCustom}
+            setIsCustom={updateIsCustom}
             setIsMobileFilterOpen={setIsMobileFilterOpen}
           />
 
@@ -483,11 +545,11 @@ export default function ProductCatalog() {
             categories={sidebarCategories}
             categoryCounts={categoryCounts}
             selectedCategories={selectedCategories}
-            setSelectedCategories={setSelectedCategories}
+            setSelectedCategories={updateSelectedCategories}
             selectedAttributes={selectedAttributes}
-            setSelectedAttributes={setSelectedAttributes}
+            setSelectedAttributes={updateSelectedAttributes}
             selectedDimensions={selectedDimensions}
-            setSelectedDimensions={setSelectedDimensions}
+            setSelectedDimensions={updateSelectedDimensions}
             dynamicLoadRange={dynamicLoadRange}
             setDynamicLoadRange={setDynamicLoadRange}
             staticLoadRange={staticLoadRange}
@@ -495,7 +557,7 @@ export default function ProductCatalog() {
             rackLoadRange={rackLoadRange}
             setRackLoadRange={setRackLoadRange}
             isCustom={isCustom}
-            setIsCustom={setIsCustom}
+            setIsCustom={updateIsCustom}
             hasActiveFilters={hasActiveFilters}
             resetFilters={resetFilters}
             isMobileFilterOpen={isMobileFilterOpen}
@@ -520,12 +582,7 @@ export default function ProductCatalog() {
                 </div>
               )
             ) : filteredProducts.length === 0 ? (
-              <motion.div
-                className={styles.emptyState}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.25 }}
-              >
+              <div className={styles.emptyState}>
                 <div className={styles.emptyIconCircle}>
                   <Icon icon="hugeicons:search-01" className="w-8 h-8 text-slate-400" />
                 </div>
@@ -665,16 +722,15 @@ export default function ProductCatalog() {
 
                 {/* Primary Recovery Action Buttons */}
                 <div className="flex flex-col sm:flex-row items-center gap-3 mt-1">
-                  <motion.button
+                  <button
                     type="button"
                     onClick={resetFilters}
-                    className={styles.emptyResetBtn}
-                    whileTap={{ scale: 0.95 }}
+                    className={`${styles.emptyResetBtn} active:scale-95`}
                   >
                     <Icon icon="hugeicons:refresh" className="w-4 h-4" />
                     <span>Reset All Filters</span>
-                  </motion.button>
-                  <motion.button
+                  </button>
+                  <button
                     type="button"
                     onClick={() => {
                       setInquiryProduct({
@@ -685,12 +741,11 @@ export default function ProductCatalog() {
                         sku: "CUSTOM-RFP",
                       });
                     }}
-                    className={styles.emptyCustomCtaBtn}
-                    whileTap={{ scale: 0.95 }}
+                    className={`${styles.emptyCustomCtaBtn} active:scale-95`}
                   >
                     <Icon icon="hugeicons:wrench-01" className="w-4 h-4 text-[var(--brand-primary)]" />
                     <span>Request Custom Machining / Sourcing</span>
-                  </motion.button>
+                  </button>
                 </div>
 
                 {/* Suggested Search Terms */}
@@ -720,53 +775,41 @@ export default function ProductCatalog() {
                     ))}
                   </div>
                 </div>
-              </motion.div>
+              </div>
+            ) : viewMode === "grid" ? (
+              <div
+                key={`grid-view-p${effectivePage}`}
+                className={styles.prodGrid}
+              >
+                {paginatedProducts.map((p, index) => (
+                  <ProductGridCard
+                    key={p.id}
+                    index={index}
+                    product={p}
+                    img={getImg(p)}
+                    staticLoad={getStaticLoadKg(p)}
+                    dimStr={getDimensionsStr(p)}
+                    onQuickView={setQuickViewProduct}
+                  />
+                ))}
+              </div>
             ) : (
-              <AnimatePresence mode="wait">
-                {viewMode === "grid" ? (
-                  <motion.div
-                    key={`grid-view-p${currentPage}`}
-                    className={styles.prodGrid}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.16, ease: "easeOut" }}
-                  >
-                    {paginatedProducts.map((p, index) => (
-                      <ProductGridCard
-                        key={p.id}
-                        index={index}
-                        product={p}
-                        img={getImg(p)}
-                        staticLoad={getStaticLoadKg(p)}
-                        dimStr={getDimensionsStr(p)}
-                        onQuickView={setQuickViewProduct}
-                      />
-                    ))}
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key={`list-view-p${currentPage}`}
-                    className={styles.prodList}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.16, ease: "easeOut" }}
-                  >
-                    {paginatedProducts.map((p, idx) => (
-                      <ProductListItemCard
-                        key={p.id}
-                        product={p}
-                        img={getImg(p)}
-                        staticLoad={getStaticLoadKg(p)}
-                        dimStr={getDimensionsStr(p)}
-                        onQuickView={setQuickViewProduct}
-                        index={idx}
-                      />
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <div
+                key={`list-view-p${effectivePage}`}
+                className={styles.prodList}
+              >
+                {paginatedProducts.map((p, idx) => (
+                  <ProductListItemCard
+                    key={p.id}
+                    product={p}
+                    img={getImg(p)}
+                    staticLoad={getStaticLoadKg(p)}
+                    dimStr={getDimensionsStr(p)}
+                    onQuickView={setQuickViewProduct}
+                    index={idx}
+                  />
+                ))}
+              </div>
             )}
           </section>
         </div>
@@ -775,7 +818,7 @@ export default function ProductCatalog() {
         {totalPages > 1 && (
           <div className="mt-4 sm:mt-6 flex justify-center w-full overflow-x-auto no-scrollbar py-1" id="catalog-pagination">
             <Pagination
-              currentPage={currentPage}
+              currentPage={effectivePage}
               totalPages={totalPages}
               onPageChange={(page) => {
                 setCurrentPage(page);
@@ -812,14 +855,12 @@ export default function ProductCatalog() {
       />
 
       {/* Inquiry Modal */}
-      <AnimatePresence>
-        {inquiryProduct && (
-          <InquiryModal
-            product={inquiryProduct}
-            onClose={() => setInquiryProduct(null)}
-          />
-        )}
-      </AnimatePresence>
+      {inquiryProduct && (
+        <InquiryModal
+          product={inquiryProduct}
+          onClose={() => setInquiryProduct(null)}
+        />
+      )}
 
       {/* Back to top floating button for long listing navigation */}
       <BackToTop />

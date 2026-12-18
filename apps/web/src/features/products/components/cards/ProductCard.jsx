@@ -1,7 +1,5 @@
-/* eslint-disable no-unused-vars */
 import React, { useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "motion/react";
 import { Icon } from "@iconify/react";
 import OptimizedImage from "@/shared/ui/media/OptimizedImage";
 import Badge from "@/shared/ui/data-display/Badge";
@@ -183,7 +181,7 @@ function ProductCard({
         to={`/products/${product.id}`}
         onMouseEnter={triggerPrefetch}
         onFocus={triggerPrefetch}
-        className={`group flex flex-col bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[12px] p-3 shadow-[var(--shadow-3-down)] hover:border-[var(--brand-primary)] hover:shadow-[var(--shadow-3-down)] transition-all duration-300 no-underline ${className}`.trim()}
+        className={`group flex flex-col bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[12px] p-3 shadow-[var(--shadow-3-down)] hover:border-[var(--brand-primary)] hover:shadow-[var(--shadow-3-down)] transition-[border-color,box-shadow] duration-300 no-underline ${className}`.trim()}
       >
         <div className="relative aspect-4/3 w-full bg-[var(--bg-surface-secondary)] dark:bg-slate-900/60 rounded-[8px] overflow-hidden border border-[var(--border-subtle)] flex items-center justify-center">
           {badgeText && (
@@ -235,7 +233,7 @@ function ProductCard({
               </span>
             </div>
 
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-primary)] group-hover:underline transition-all shrink-0">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-primary)] group-hover:underline shrink-0">
               <span>Specs</span>
               <Icon icon="hugeicons:arrow-right-01" className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </span>
@@ -245,25 +243,14 @@ function ProductCard({
     );
   }
 
-  // Grid Variant (Catalog & Products Page)
-  const staggerDelay = (index % 3) * 0.04;
   const specsList = getProductCardSpecs ? getProductCardSpecs(product, propStaticLoad) : [];
 
   return (
-    <motion.article
+    <article
       ref={cardRef}
       onMouseEnter={triggerPrefetch}
       onFocus={triggerPrefetch}
-      className={`${styles.gridCard || "flex flex-col bg-[var(--bg-surface)] rounded-card border border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-3-down)] hover:border-[var(--brand-primary)]/50 transition-all duration-300"} ${className}`.trim()}
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "60px 0px" }}
-      exit={{ opacity: 0, scale: 0.98 }}
-      transition={{
-        duration: 0.28,
-        delay: staggerDelay,
-        ease: [0.16, 1, 0.3, 1],
-      }}
+      className={`${styles.gridCard || "flex flex-col bg-[var(--bg-surface)] rounded-card border border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-3-down)] hover:border-[var(--brand-primary)]/50 transition-[border-color,box-shadow,transform] duration-300"} ${className}`.trim()}
     >
       <div className={styles.gridCardThumbWrap}>
         <div className={styles.gridCardThumb}>
@@ -339,7 +326,7 @@ function ProductCard({
           </button>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
 

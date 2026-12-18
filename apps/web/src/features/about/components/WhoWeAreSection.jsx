@@ -1,10 +1,7 @@
 import React from "react";
-// eslint-disable-next-line no-unused-vars
-import { motion } from "motion/react";
 import { Icon } from "@iconify/react";
 import { useSite } from "../../../shared/context/SiteContext";
 import { SectionHeader } from "@/shared/ui";
-import { containerVariants, itemVariants } from "../constants";
 
 export default function WhoWeAreSection() {
   const { c } = useSite();
@@ -40,18 +37,9 @@ export default function WhoWeAreSection() {
         </div>
 
         {/* Right Column: Core Values Stack (Mission, Vision, Commitment) */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-50px" }}
-          className="lg:col-span-7 flex flex-col gap-6"
-        >
+        <div className="lg:col-span-7 flex flex-col gap-6">
           {/* Card 1: Mission */}
-          <motion.div
-            variants={itemVariants}
-            className="group flex flex-col p-6 bg-[var(--bg-surface)] rounded-[var(--radius-card,8px)] border border-[var(--border-subtle)] hover:border-[var(--border-brand)] shadow-xs dark:shadow-xl hover:shadow-md transition-all duration-300 hover:-translate-y-1"
-          >
+          <div className="group flex flex-col p-6 bg-[var(--bg-surface)] rounded-[var(--radius-card,8px)] border border-[var(--border-subtle)] hover:border-[var(--border-brand)] shadow-xs dark:shadow-xl hover:shadow-md transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1">
             <div className="flex items-center justify-between gap-3 mb-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-11 h-11 rounded-[var(--radius-icon,8px)] bg-[var(--brand-soft)] border border-[var(--border-brand)] text-[var(--text-brand)] dark:text-[var(--brand-primary)] shadow-xs flex items-center justify-center shrink-0">
@@ -68,13 +56,10 @@ export default function WhoWeAreSection() {
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed font-normal">
               {c("about_mission_text", "To supply durable, factory-grade recycled plastic products that reduce material handling costs and eliminate industrial waste.")}
             </p>
-          </motion.div>
+          </div>
 
           {/* Card 2: Vision */}
-          <motion.div
-            variants={itemVariants}
-            className="group flex flex-col p-6 bg-[var(--bg-surface)] rounded-[var(--radius-card,8px)] border border-[var(--border-subtle)] hover:border-[var(--border-brand)] shadow-xs dark:shadow-xl hover:shadow-md transition-all duration-300 hover:-translate-y-1"
-          >
+          <div className="group flex flex-col p-6 bg-[var(--bg-surface)] rounded-[var(--radius-card,8px)] border border-[var(--border-subtle)] hover:border-[var(--border-brand)] shadow-xs dark:shadow-xl hover:shadow-md transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1">
             <div className="flex items-center justify-between gap-3 mb-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-11 h-11 rounded-[var(--radius-icon,8px)] bg-[var(--brand-soft)] border border-[var(--border-brand)] text-[var(--text-brand)] dark:text-[var(--brand-primary)] shadow-xs flex items-center justify-center shrink-0">
@@ -91,13 +76,10 @@ export default function WhoWeAreSection() {
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed font-normal">
               {c("about_vision_text", "To be the premier B2B manufacturer of industrial recycled pallets, crates, and polymer compounds in India.")}
             </p>
-          </motion.div>
+          </div>
 
           {/* Card 3: Commitment */}
-          <motion.div
-            variants={itemVariants}
-            className="group flex flex-col p-6 bg-[var(--bg-surface)] rounded-[var(--radius-card,8px)] border border-[var(--border-subtle)] hover:border-[var(--border-brand)] shadow-xs dark:shadow-xl hover:shadow-md transition-all duration-300 hover:-translate-y-1"
-          >
+          <div className="group flex flex-col p-6 bg-[var(--bg-surface)] rounded-[var(--radius-card,8px)] border border-[var(--border-subtle)] hover:border-[var(--border-brand)] shadow-xs dark:shadow-xl hover:shadow-md transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1">
             <div className="flex items-center justify-between gap-3 mb-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-11 h-11 rounded-[var(--radius-icon,8px)] bg-[var(--brand-soft)] border border-[var(--border-brand)] text-[var(--text-brand)] dark:text-[var(--brand-primary)] shadow-xs flex items-center justify-center shrink-0">
@@ -114,8 +96,8 @@ export default function WhoWeAreSection() {
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed font-normal">
               {c("about_commitment_text", "Factory-tested for racking load, impact resistance, and durability — backed by direct manufacturer warranty.")}
             </p>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -1,9 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import { Icon } from "@iconify/react";
 import { OptimizedImage } from "@/shared/ui";
-
-const MotionDiv = motion.div;
 
 function ImageZoom({ src, alt, onOpenModal }) {
   const [showLens, setShowLens] = useState(false);
@@ -90,42 +87,36 @@ function ImageZoom({ src, alt, onOpenModal }) {
         </div>
       )}
 
-      <AnimatePresence>
-        {!isTouchDevice && showLens && dimensions.width > 0 && (
-          <MotionDiv
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.12, ease: "easeOut" }}
-            className="absolute rounded-[var(--radius-card,8px)] border-2 border-[var(--brand-primary)] shadow-2xl pointer-events-none z-20 bg-[var(--bg-surface)] overflow-hidden"
+      {!isTouchDevice && showLens && dimensions.width > 0 && (
+        <div
+          className="absolute rounded-[var(--radius-card,8px)] border-2 border-[var(--brand-primary)] shadow-2xl pointer-events-none z-20 bg-[var(--bg-surface)] overflow-hidden"
+          style={{
+            left: `${lensPos.x}px`,
+            top: `${lensPos.y}px`,
+            width: `${lensSize}px`,
+            height: `${lensSize}px`,
+          }}
+        >
+          <div
+            className="absolute transform-gpu"
             style={{
-              left: `${lensPos.x}px`,
-              top: `${lensPos.y}px`,
-              width: `${lensSize}px`,
-              height: `${lensSize}px`,
+              width: `${dimensions.width}px`,
+              height: `${dimensions.height}px`,
+              transformOrigin: "top left",
+              transform: innerImgTransform,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}
           >
-            <div
-              className="absolute transform-gpu"
-              style={{
-                width: `${dimensions.width}px`,
-                height: `${dimensions.height}px`,
-                transformOrigin: "top left",
-                transform: innerImgTransform,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <img
-                src={src}
-                alt={alt}
-                className="w-full h-full object-cover block"
-              />
-            </div>
-          </MotionDiv>
-        )}
-      </AnimatePresence>
+            <img
+              src={src}
+              alt={alt}
+              className="w-full h-full object-cover block"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -145,7 +136,7 @@ export default function ProductGallery({
       id="product-gallery-panel"
       onMouseEnter={() => onHoverChange?.(true)}
       onMouseLeave={() => onHoverChange?.(false)}
-      className="flex flex-col md:flex-row gap-4 items-start w-full transition-all duration-200"
+      className="flex flex-col md:flex-row gap-4 items-start w-full"
     >
       {/* 1. Left Vertical Thumbnails Column (Stacked vertically on desktop, horizontal scroll on mobile) */}
       {images.length > 0 && (
@@ -154,7 +145,7 @@ export default function ProductGallery({
             <button
               key={i}
               type="button"
-              className={`w-16 h-16 md:w-20 md:h-20 shrink-0 rounded-[var(--radius-card,8px)] overflow-hidden border-2 transition-all bg-[var(--bg-surface)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+              className={`w-16 h-16 md:w-20 md:h-20 shrink-0 rounded-[var(--radius-card,8px)] overflow-hidden border-2 transition-[border-color,opacity,box-shadow] bg-[var(--bg-surface)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
                 i === currentImgIdx
                   ? "border-[var(--brand-primary)] ring-1 ring-[var(--brand-primary)] shadow-sm"
                   : "border-[var(--border-subtle)] hover:border-[var(--border-strong)] opacity-70 hover:opacity-100"
